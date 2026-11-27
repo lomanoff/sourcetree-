@@ -8,15 +8,24 @@ enum FrameMath {
       && abs(a.height - b.height) <= epsilon
   }
 
-  static func lerp(_ current: CGRect, toward target: CGRect, factor: CGFloat) -> CGRect {
+  static func lerpOrigin(
+    from current: CGRect,
+    toward target: CGRect,
+    factor: CGFloat,
+    size: CGSize
+  ) -> CGRect {
     let t = min(1, max(0, factor))
     func mix(_ a: CGFloat, _ b: CGFloat) -> CGFloat { a + (b - a) * t }
     return CGRect(
       x: mix(current.origin.x, target.origin.x),
       y: mix(current.origin.y, target.origin.y),
-      width: mix(current.width, target.width),
-      height: mix(current.height, target.height)
+      width: size.width,
+      height: size.height
     )
+  }
+
+  static func isOriginClose(_ a: CGRect, _ b: CGRect, epsilon: CGFloat) -> Bool {
+    abs(a.origin.x - b.origin.x) <= epsilon && abs(a.origin.y - b.origin.y) <= epsilon
   }
 
   static func followSmoothing(from current: CGRect, to target: CGRect) -> CGFloat {

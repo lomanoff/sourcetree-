@@ -14,6 +14,9 @@ final class SidecarStore: ObservableObject {
   @Published private(set) var canStickToSourcetree = false
   @Published var stickPermissionMissing: [SidecarPermissions.Kind] = []
   @Published var searchText = ""
+  @Published var expandedBookmarkIDs: Set<String> = HelpersPersistence.Bookmarks.load() {
+    didSet { HelpersPersistence.Bookmarks.save(expandedBookmarkIDs) }
+  }
 
   private var sourcetreeMonitorTimer: Timer?
 
@@ -82,6 +85,7 @@ final class SidecarStore: ObservableObject {
         throw SourceTreeBookmarksReader.ReaderError.fileMissing
       }
       roots = try SourceTreeBookmarksReader.load(from: url)
+      syncExpandedBookmarkState()
       errorMessage = nil
     } catch {
       roots = []
@@ -91,6 +95,19 @@ final class SidecarStore: ObservableObject {
 
   func openInFinder(_ path: String) {
     NSWorkspace.shared.selectFile(nil, inFileViewerRootedAtPath: path)
+  }
+
+  private func syncExpandedBookmarkState() {
+    let folderIDs = HelpersPersistence.Bookmarks.allFolderIDs(in: roots)
+    if !HelpersPersistence.Bookmarks.hasSaved {
+      expandedBookmarkIDs = folderIDs
+      HelpersPersistence.Bookmarks.save(expandedBookmarkIDs)
+      return
+    }
+    let pruned = HelpersPersistence.Bookmarks.prune(expandedBookmarkIDs, validFolderIDs: folderIDs)
+    if pruned != expandedBookmarkIDs {
+      expandedBookmarkIDs = pruned
+    }
   }
 
   private func countRepos(in item: BookmarkItem) -> Int {
@@ -108,7 +125,7 @@ final class SidecarStore: ObservableObject {
 
     let filteredChildren = item.children.compactMap { filter($0, query: query) }
     if nameMatches || !filteredChildren.isEmpty {
-      return .folder(name: item.name, children: filteredChildren)
+      return .folder(id: item.id, name: item.name, children: filteredChildren)
     }
     return nil
   }

@@ -19,6 +19,7 @@ final class FloatingPanelController: NSObject, SidecarPanelLayoutHandling, NSWin
   private var stickResolveFailures = 0
   private var stickMotionTarget: CGRect?
   private var isStickMotionAnimating = false
+  private var isProgrammaticResize = false
 
   private let stickMotionInterval: TimeInterval = 1.0 / 60.0
   private let stickResolveInterval: TimeInterval = 1.0 / 15.0
@@ -37,8 +38,9 @@ final class FloatingPanelController: NSObject, SidecarPanelLayoutHandling, NSWin
     self.stickVerticalAlignment = store.stickVerticalAlignment
     self.statusBarButtonProvider = statusBarButton
 
-    let initialSize = SidecarWindowLayout.compactDefault
-    let initialFrame = WindowPlacement.centeredFrame(size: initialSize)
+    let initialFrame = HelpersPersistence.Window.load()
+      ?? WindowPlacement.centeredFrame(size: SidecarWindowLayout.compactDefault)
+    let initialSize = initialFrame.size
 
     panel = SidecarPanel(
       contentRect: initialFrame,
@@ -55,6 +57,11 @@ final class FloatingPanelController: NSObject, SidecarPanelLayoutHandling, NSWin
     hostingView.wantsLayer = true
     hostingView.layer?.backgroundColor = NSColor.clear.cgColor
     hostingView.translatesAutoresizingMaskIntoConstraints = false
+    hostingView.sizingOptions = [.minSize]
+    hostingView.setContentHuggingPriority(.defaultLow, for: .horizontal)
+    hostingView.setContentHuggingPriority(.defaultLow, for: .vertical)
+    hostingView.setContentCompressionResistancePriority(.defaultLow, for: .horizontal)
+    hostingView.setContentCompressionResistancePriority(.defaultLow, for: .vertical)
     backingView.addSubview(hostingView)
     NSLayoutConstraint.activate([
       hostingView.leadingAnchor.constraint(equalTo: backingView.leadingAnchor),
@@ -80,6 +87,11 @@ final class FloatingPanelController: NSObject, SidecarPanelLayoutHandling, NSWin
   func show() {
     WindowPlacement.ensureOnScreen(panel)
     presentPanelAggressively()
+  }
+
+  func saveWindowLayout() {
+    guard !isExpandedLayout else { return }
+    HelpersPersistence.Window.save(panel.frame)
   }
 
   func toggleStick(_ enabled: Bool) {
@@ -173,10 +185,19 @@ final class FloatingPanelController: NSObject, SidecarPanelLayoutHandling, NSWin
 
   func windowDidResize(_ notification: Notification) {
     refreshChromeForCurrentSize()
+    guard !isProgrammaticResize, !isExpandedLayout else { return }
+    compactFrame = panel.frame
+    HelpersPersistence.Window.save(panel.frame)
+  }
+
+  func windowDidMove(_ notification: Notification) {
+    guard !isProgrammaticResize, !isExpandedLayout, !stickToSourcetree else { return }
+    compactFrame = panel.frame
+    HelpersPersistence.Window.save(panel.frame)
   }
 
   private func configurePanel() {
-    panel.title = "SourceTree Sidecar"
+    panel.title = AppBranding.name
     panel.level = .normal
     panel.hidesOnDeactivate = false
     panel.collectionBehavior = [.canJoinAllSpaces]
@@ -187,7 +208,7 @@ final class FloatingPanelController: NSObject, SidecarPanelLayoutHandling, NSWin
     panel.titlebarAppearsTransparent = true
     panel.titleVisibility = .hidden
     panel.isReleasedWhenClosed = false
-    panel.minSize = NSSize(width: 260, height: 360)
+    panel.minSize = SidecarWindowLayout.minSize
   }
 
   private func presentPanelAggressively() {
@@ -230,11 +251,12 @@ final class FloatingPanelController: NSObject, SidecarPanelLayoutHandling, NSWin
       force: force
     ) else { return }
 
-    stickMotionTarget = target
-    SourcetreeWindowTracker.markStickApplied(sourcetree: snap.sourcetreeFrame, sidecar: target)
+    let sizedTarget = framePreservingUserSize(target)
+    stickMotionTarget = sizedTarget
+    SourcetreeWindowTracker.markStickApplied(sourcetree: snap.sourcetreeFrame, sidecar: sizedTarget)
 
     if animateAlignment {
-      animateStickFrame(to: target, duration: 0.34)
+      animateStickFrame(to: sizedTarget, duration: 0.34)
     }
   }
 
@@ -249,16 +271,25 @@ final class FloatingPanelController: NSObject, SidecarPanelLayoutHandling, NSWin
 
     guard let target = stickMotionTarget else { return }
     let current = panel.frame
-
-    if FrameMath.isClose(current, target, epsilon: stickSnapEpsilon) {
-      if !FrameMath.isClose(current, target, epsilon: 0.05) {
-        setPanelFrame(target)
+    let size = panel.frame.size
+    if FrameMath.isOriginClose(current, target, epsilon: stickSnapEpsilon) {
+      if !FrameMath.isOriginClose(current, target, epsilon: 0.05) {
+        setPanelFrame(target, preserveUserSize: true)
       }
       return
     }
 
-    let next = FrameMath.lerp(current, toward: target, factor: FrameMath.followSmoothing(from: current, to: target))
-    setPanelFrame(next)
+    let next = FrameMath.lerpOrigin(
+      from: current,
+      toward: target,
+      factor: FrameMath.followSmoothing(from: current, to: target),
+      size: size
+    )
+    setPanelFrame(next, preserveUserSize: true)
+  }
+
+  private func framePreservingUserSize(_ frame: CGRect) -> CGRect {
+    CGRect(origin: frame.origin, size: panel.frame.size)
   }
 
   private func handleStickLost() {
@@ -272,25 +303,33 @@ final class FloatingPanelController: NSObject, SidecarPanelLayoutHandling, NSWin
     applyStickMovability()
   }
 
-  private func setPanelFrame(_ frame: CGRect) {
-    guard !FrameMath.isClose(panel.frame, frame, epsilon: 0.05) else { return }
-    panel.setFrame(frame, display: true)
-    compactFrame = frame
+  private func setPanelFrame(_ frame: CGRect, preserveUserSize: Bool = false) {
+    var applied = frame
+    if preserveUserSize {
+      applied = framePreservingUserSize(frame)
+    }
+    guard !FrameMath.isClose(panel.frame, applied, epsilon: 0.05) else { return }
+    isProgrammaticResize = true
+    panel.setFrame(applied, display: true)
+    isProgrammaticResize = false
+    if !preserveUserSize { compactFrame = applied }
   }
 
   private func animateStickFrame(to frame: CGRect, duration: TimeInterval) {
+    let applied = framePreservingUserSize(frame)
     isStickMotionAnimating = true
+    isProgrammaticResize = true
     NSAnimationContext.runAnimationGroup { context in
       context.duration = duration
       context.timingFunction = CAMediaTimingFunction(name: .easeInEaseOut)
       context.allowsImplicitAnimation = true
-      panel.animator().setFrame(frame, display: true)
+      panel.animator().setFrame(applied, display: true)
     } completionHandler: { [weak self] in
       Task { @MainActor in
         guard let self else { return }
         self.isStickMotionAnimating = false
-        self.compactFrame = frame
-        self.stickMotionTarget = frame
+        self.isProgrammaticResize = false
+        self.stickMotionTarget = applied
       }
     }
   }

@@ -10,7 +10,7 @@ struct StickPermissionGuideView: View {
         .symbolRenderingMode(.hierarchical)
         .foregroundStyle(.secondary)
 
-      Text("Включите пункты ниже и добавьте SourceTree Sidecar в список. Системные диалоги не показываем — только переход в «Системные настройки».")
+      Text("Включите пункты ниже и добавьте \(AppBranding.name) в список. Системные диалоги не показываем — только переход в «Системные настройки».")
         .font(.system(size: 11))
         .foregroundStyle(.secondary)
         .fixedSize(horizontal: false, vertical: true)

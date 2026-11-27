@@ -17,7 +17,7 @@ targets:
     settings:
       base:
         PRODUCT_BUNDLE_IDENTIFIER: com.local.SourceTreeSidecar
-        INFOPLIST_KEY_CFBundleDisplayName: SourceTree Sidecar
+        INFOPLIST_KEY_CFBundleDisplayName: SourceTree Helpers
         INFOPLIST_KEY_NSAccessibilityUsageDescription: "Нужно, чтобы видеть окно Sourcetree на экране и прилеплять панель."
         INFOPLIST_KEY_NSAppleEventsUsageDescription: "Чтобы определять положение окна Sourcetree, если другие способы недоступны."
         INFOPLIST_KEY_NSScreenCaptureUsageDescription: "Нужно видеть положение окна Sourcetree на экране для прилипания панели."

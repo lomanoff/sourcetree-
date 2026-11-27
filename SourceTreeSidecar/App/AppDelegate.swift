@@ -31,15 +31,19 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
     return true
   }
 
+  func applicationWillTerminate(_ notification: Notification) {
+    panelController?.saveWindowLayout()
+  }
+
   private func setupStatusItem() {
     statusItem = NSStatusBar.system.statusItem(withLength: NSStatusItem.squareLength)
     guard let button = statusItem?.button else { return }
 
-    let icon = NSImage(systemSymbolName: "arrow.triangle.branch", accessibilityDescription: "SourceTree Sidecar")
+    let icon = NSImage(systemSymbolName: "arrow.triangle.branch", accessibilityDescription: AppBranding.name)
     icon?.isTemplate = true
     button.image = icon
     button.imagePosition = .imageOnly
-    button.toolTip = "SourceTree Sidecar"
+    button.toolTip = AppBranding.name
     button.action = #selector(statusItemClicked(_:))
     button.target = self
     button.sendAction(on: [.leftMouseUp, .rightMouseUp])

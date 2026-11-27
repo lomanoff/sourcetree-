@@ -11,16 +11,20 @@
 		025A07E3E28F5314B4462734 /* SidecarPanel.swift in Sources */ = {isa = PBXBuildFile; fileRef = B455EDD303C16EECF7406EED /* SidecarPanel.swift */; };
 		05D12179A0FE784444C48900 /* StickPermissionGuideView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 4A5DFBA3E7F47DC05AA4BE4D /* StickPermissionGuideView.swift */; };
 		285B4F7CDA25BC6CB84AAFAC /* BookmarkItem.swift in Sources */ = {isa = PBXBuildFile; fileRef = A001ACDA33121D1B516EC092 /* BookmarkItem.swift */; };
+		3BA878B54289FFFF4C7A324E /* AppBranding.swift in Sources */ = {isa = PBXBuildFile; fileRef = 00491A54B8FA157CDC5296AE /* AppBranding.swift */; };
 		43F408BC753D09D125636FE1 /* SourcetreeWindowTracker.swift in Sources */ = {isa = PBXBuildFile; fileRef = BBD5EE991E3FE9C2F941CE81 /* SourcetreeWindowTracker.swift */; };
 		4B2AE562F8FA4947A85DE890 /* GlassPanelBackingView.swift in Sources */ = {isa = PBXBuildFile; fileRef = F5E51B35CBBEB0714D9BD256 /* GlassPanelBackingView.swift */; };
 		4CC9F21ADB7EBCC0081F6A75 /* SidecarPermissions.swift in Sources */ = {isa = PBXBuildFile; fileRef = A8AA84E5D7F28E94A452AD6C /* SidecarPermissions.swift */; };
 		5678222D5759DE74D7554266 /* SourceTreeBookmarksReader.swift in Sources */ = {isa = PBXBuildFile; fileRef = D093814CCEF4708565C06B80 /* SourceTreeBookmarksReader.swift */; };
 		58D1C309315E71063380AE07 /* SidecarWindowLayout.swift in Sources */ = {isa = PBXBuildFile; fileRef = 0C86038521631AFFC6891AE2 /* SidecarWindowLayout.swift */; };
+		686074818DC12A87E6F1122D /* BookmarkTreeView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 8E1F7BBE3B7A6F006667496D /* BookmarkTreeView.swift */; };
 		7E148A82A16EF08781E1D046 /* AppMain.swift in Sources */ = {isa = PBXBuildFile; fileRef = 834CDCA5BADB642FC447CE14 /* AppMain.swift */; };
 		7EC626082CA6FAD613A1416D /* StickDockingSection.swift in Sources */ = {isa = PBXBuildFile; fileRef = 4A09A66F60DC26C91E9800B1 /* StickDockingSection.swift */; };
 		ACED3B277C00C5B21B90FFD0 /* SidecarStore.swift in Sources */ = {isa = PBXBuildFile; fileRef = AA453C874E62EF0FE7AAAA08 /* SidecarStore.swift */; };
 		B4C1816E33E20349BA616D39 /* ContentView.swift in Sources */ = {isa = PBXBuildFile; fileRef = E1ED82EB82A4019DE4B261A0 /* ContentView.swift */; };
 		B751A04B8EA334E0799CCBB4 /* GlassChrome.swift in Sources */ = {isa = PBXBuildFile; fileRef = F78FA4B587A94624ED5A47F1 /* GlassChrome.swift */; };
+		CD06B9E2185D5ADE910C0DFE /* HelpersPersistence.swift in Sources */ = {isa = PBXBuildFile; fileRef = 4AB60C374EF7F385F90C1B5B /* HelpersPersistence.swift */; };
+		D687D5426320E03F79A6E7F7 /* BookmarkActionsMenuButton.swift in Sources */ = {isa = PBXBuildFile; fileRef = F81C09F6AF87BC4A08ED18B2 /* BookmarkActionsMenuButton.swift */; };
 		D875176B69EC9DBBA7A88F67 /* AppDelegate.swift in Sources */ = {isa = PBXBuildFile; fileRef = 29136224FBA5B2E270B0E184 /* AppDelegate.swift */; };
 		E68AE28ADA198231FC2C093A /* FloatingPanelController.swift in Sources */ = {isa = PBXBuildFile; fileRef = 5D6784C2656CDEC91B4CA7F6 /* FloatingPanelController.swift */; };
 		EFF57C4B83AD381712BC6A35 /* StickVerticalAlignment.swift in Sources */ = {isa = PBXBuildFile; fileRef = AED46149B6C2D913C0EDEB4B /* StickVerticalAlignment.swift */; };
@@ -28,15 +32,18 @@
 /* End PBXBuildFile section */
 
 /* Begin PBXFileReference section */
+		00491A54B8FA157CDC5296AE /* AppBranding.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = AppBranding.swift; sourceTree = "<group>"; };
 		0C86038521631AFFC6891AE2 /* SidecarWindowLayout.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = SidecarWindowLayout.swift; sourceTree = "<group>"; };
 		29136224FBA5B2E270B0E184 /* AppDelegate.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = AppDelegate.swift; sourceTree = "<group>"; };
 		4A09A66F60DC26C91E9800B1 /* StickDockingSection.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = StickDockingSection.swift; sourceTree = "<group>"; };
 		4A5DFBA3E7F47DC05AA4BE4D /* StickPermissionGuideView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = StickPermissionGuideView.swift; sourceTree = "<group>"; };
+		4AB60C374EF7F385F90C1B5B /* HelpersPersistence.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = HelpersPersistence.swift; sourceTree = "<group>"; };
 		5AAF6118820B0A18A53174A7 /* SourceTreeSidecar.app */ = {isa = PBXFileReference; explicitFileType = wrapper.application; includeInIndex = 0; path = SourceTreeSidecar.app; sourceTree = BUILT_PRODUCTS_DIR; };
 		5D6784C2656CDEC91B4CA7F6 /* FloatingPanelController.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = FloatingPanelController.swift; sourceTree = "<group>"; };
 		5D75573182E06A5D3D63F69A /* WindowPlacement.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = WindowPlacement.swift; sourceTree = "<group>"; };
 		5FFE74B4E7732ADD7F652AFD /* SourceTreeSidecar.entitlements */ = {isa = PBXFileReference; lastKnownFileType = text.plist.entitlements; path = SourceTreeSidecar.entitlements; sourceTree = "<group>"; };
 		834CDCA5BADB642FC447CE14 /* AppMain.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = AppMain.swift; sourceTree = "<group>"; };
+		8E1F7BBE3B7A6F006667496D /* BookmarkTreeView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = BookmarkTreeView.swift; sourceTree = "<group>"; };
 		98220F3A50169993EB60A2C2 /* FrameMath.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = FrameMath.swift; sourceTree = "<group>"; };
 		A001ACDA33121D1B516EC092 /* BookmarkItem.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = BookmarkItem.swift; sourceTree = "<group>"; };
 		A8AA84E5D7F28E94A452AD6C /* SidecarPermissions.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = SidecarPermissions.swift; sourceTree = "<group>"; };
@@ -48,12 +55,14 @@
 		E1ED82EB82A4019DE4B261A0 /* ContentView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ContentView.swift; sourceTree = "<group>"; };
 		F5E51B35CBBEB0714D9BD256 /* GlassPanelBackingView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = GlassPanelBackingView.swift; sourceTree = "<group>"; };
 		F78FA4B587A94624ED5A47F1 /* GlassChrome.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = GlassChrome.swift; sourceTree = "<group>"; };
+		F81C09F6AF87BC4A08ED18B2 /* BookmarkActionsMenuButton.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = BookmarkActionsMenuButton.swift; sourceTree = "<group>"; };
 /* End PBXFileReference section */
 
 /* Begin PBXGroup section */
 		2BE6B9FFAC6225983EEF6C7B /* Support */ = {
 			isa = PBXGroup;
 			children = (
+				00491A54B8FA157CDC5296AE /* AppBranding.swift */,
 				98220F3A50169993EB60A2C2 /* FrameMath.swift */,
 			);
 			path = Support;
@@ -91,6 +100,7 @@
 		6A843EE950975791735F90B3 /* Store */ = {
 			isa = PBXGroup;
 			children = (
+				4AB60C374EF7F385F90C1B5B /* HelpersPersistence.swift */,
 				AA453C874E62EF0FE7AAAA08 /* SidecarStore.swift */,
 			);
 			path = Store;
@@ -118,6 +128,8 @@
 		95F9E21888F590F226CAFB0E /* Views */ = {
 			isa = PBXGroup;
 			children = (
+				F81C09F6AF87BC4A08ED18B2 /* BookmarkActionsMenuButton.swift */,
+				8E1F7BBE3B7A6F006667496D /* BookmarkTreeView.swift */,
 				E1ED82EB82A4019DE4B261A0 /* ContentView.swift */,
 				F78FA4B587A94624ED5A47F1 /* GlassChrome.swift */,
 				4A09A66F60DC26C91E9800B1 /* StickDockingSection.swift */,
@@ -207,14 +219,18 @@
 			isa = PBXSourcesBuildPhase;
 			buildActionMask = 2147483647;
 			files = (
+				3BA878B54289FFFF4C7A324E /* AppBranding.swift in Sources */,
 				D875176B69EC9DBBA7A88F67 /* AppDelegate.swift in Sources */,
 				7E148A82A16EF08781E1D046 /* AppMain.swift in Sources */,
+				D687D5426320E03F79A6E7F7 /* BookmarkActionsMenuButton.swift in Sources */,
 				285B4F7CDA25BC6CB84AAFAC /* BookmarkItem.swift in Sources */,
+				686074818DC12A87E6F1122D /* BookmarkTreeView.swift in Sources */,
 				B4C1816E33E20349BA616D39 /* ContentView.swift in Sources */,
 				E68AE28ADA198231FC2C093A /* FloatingPanelController.swift in Sources */,
 				FC8D782A6ECA0BCD0BBFE3C0 /* FrameMath.swift in Sources */,
 				B751A04B8EA334E0799CCBB4 /* GlassChrome.swift in Sources */,
 				4B2AE562F8FA4947A85DE890 /* GlassPanelBackingView.swift in Sources */,
+				CD06B9E2185D5ADE910C0DFE /* HelpersPersistence.swift in Sources */,
 				025A07E3E28F5314B4462734 /* SidecarPanel.swift in Sources */,
 				4CC9F21ADB7EBCC0081F6A75 /* SidecarPermissions.swift in Sources */,
 				ACED3B277C00C5B21B90FFD0 /* SidecarStore.swift in Sources */,
@@ -241,7 +257,7 @@
 				CURRENT_PROJECT_VERSION = 1;
 				ENABLE_HARDENED_RUNTIME = NO;
 				GENERATE_INFOPLIST_FILE = YES;
-				INFOPLIST_KEY_CFBundleDisplayName = "SourceTree Sidecar";
+				INFOPLIST_KEY_CFBundleDisplayName = "SourceTree Helpers";
 				INFOPLIST_KEY_LSUIElement = YES;
 				INFOPLIST_KEY_NSAccessibilityUsageDescription = "Нужно, чтобы видеть окно Sourcetree на экране и прилеплять панель.";
 				INFOPLIST_KEY_NSAppleEventsUsageDescription = "Чтобы определять положение окна Sourcetree, если другие способы недоступны.";
@@ -330,7 +346,7 @@
 				CURRENT_PROJECT_VERSION = 1;
 				ENABLE_HARDENED_RUNTIME = NO;
 				GENERATE_INFOPLIST_FILE = YES;
-				INFOPLIST_KEY_CFBundleDisplayName = "SourceTree Sidecar";
+				INFOPLIST_KEY_CFBundleDisplayName = "SourceTree Helpers";
 				INFOPLIST_KEY_LSUIElement = YES;
 				INFOPLIST_KEY_NSAccessibilityUsageDescription = "Нужно, чтобы видеть окно Sourcetree на экране и прилеплять панель.";
 				INFOPLIST_KEY_NSAppleEventsUsageDescription = "Чтобы определять положение окна Sourcetree, если другие способы недоступны.";

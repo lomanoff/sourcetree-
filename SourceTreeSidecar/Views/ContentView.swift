@@ -16,6 +16,7 @@ struct ContentView: View {
       glassDivider
       footer
     }
+    .frame(maxWidth: .infinity, maxHeight: .infinity)
     .frame(minWidth: 260, minHeight: 360)
     .onAppear {
       store.reload()
@@ -44,7 +45,7 @@ struct ContentView: View {
         .foregroundStyle(Color.accentColor)
 
       VStack(alignment: .leading, spacing: 2) {
-        Text("SourceTree Sidecar")
+        Text(AppBranding.name)
           .font(.system(size: 14, weight: .semibold))
         Text("\(store.repositoryCount) репозиториев")
           .font(.caption2)
@@ -112,16 +113,17 @@ struct ContentView: View {
           .symbolRenderingMode(.hierarchical)
       } else {
         List {
-          ForEach(store.filteredRoots) { root in
-            BookmarkOutlineRow(item: root, store: store)
-              .listRowBackground(Color.clear)
-              .listRowSeparator(.hidden)
-          }
+          BookmarkTreeView(items: store.filteredRoots, store: store)
+            .listRowInsets(EdgeInsets(top: 3, leading: 4, bottom: 3, trailing: 6))
+            .listRowBackground(Color.clear)
+            .listRowSeparator(.hidden)
         }
         .listStyle(.sidebar)
         .scrollContentBackground(.hidden)
+        .environment(\.controlSize, .regular)
       }
     }
+    .frame(maxWidth: .infinity, maxHeight: .infinity)
     .padding(.horizontal, 6)
   }
 
@@ -163,7 +165,7 @@ private struct DockingSettingsPopover: View {
 private struct GlassIconButtonStyle: ButtonStyle {
   func makeBody(configuration: Configuration) -> some View {
     configuration.label
-      .foregroundStyle(.primary)
+      .foregroundStyle(Color.white.opacity(0.9))
       .background {
         Circle()
           .fill(Color.white.opacity(configuration.isPressed ? 0.08 : 0.14))
@@ -175,41 +177,4 @@ private struct GlassIconButtonStyle: ButtonStyle {
   }
 }
 
-private struct BookmarkOutlineRow: View {
-  let item: BookmarkItem
-  @ObservedObject var store: SidecarStore
 
-  var body: some View {
-    if item.isRepository, let path = item.path {
-      HStack(spacing: 6) {
-        Label(item.name, systemImage: "externaldrive.fill")
-          .font(.system(size: 12))
-          .lineLimit(1)
-        Spacer(minLength: 0)
-        Menu {
-          Button("Finder") { store.openInFinder(path) }
-          Button("Скопировать путь") {
-            NSPasteboard.general.setString(path, forType: .string)
-          }
-        } label: {
-          Image(systemName: "ellipsis.circle")
-            .foregroundStyle(.secondary)
-        }
-        .menuStyle(.borderlessButton)
-        .frame(width: 18)
-      }
-      .padding(.vertical, 2)
-    } else {
-      DisclosureGroup {
-        ForEach(item.children) { child in
-          BookmarkOutlineRow(item: child, store: store)
-        }
-      } label: {
-        Label(item.name, systemImage: "folder.fill")
-          .font(.system(size: 12, weight: .medium))
-          .symbolRenderingMode(.hierarchical)
-          .foregroundStyle(Color.accentColor.opacity(0.9))
-      }
-    }
-  }
-}

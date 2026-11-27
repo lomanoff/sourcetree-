@@ -24,7 +24,7 @@ enum SidecarPermissions {
     var subtitle: String {
       switch self {
       case .accessibility:
-        return "Чтобы Sidecar видел окно Sourcetree"
+        return "Чтобы \(AppBranding.name) видел окно Sourcetree"
       case .screenRecording:
         return "Если координаты окна всё ещё не определяются"
       case .automation:
