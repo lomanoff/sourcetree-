@@ -13,6 +13,12 @@ enum L10n {
   case helpNewMenu
   case noBookmarks
   case favoritesSection
+  case favoriteGroupDefault
+  case favoriteGroupMenuRename
+  case favoriteGroupMenuDelete
+  case favoriteGroupRenamePromptTitle
+  case favoriteGroupRenameConfirm
+  case favoriteGroupRenameCancel
   case searchPlaceholder
   case searchClearAction
   case searchResultsHeader
@@ -131,6 +137,12 @@ enum L10n {
     .helpNewMenu: "New…",
     .noBookmarks: "No bookmarks",
     .favoritesSection: "Favorites",
+    .favoriteGroupDefault: "Group",
+    .favoriteGroupMenuRename: "Rename Group",
+    .favoriteGroupMenuDelete: "Remove Group",
+    .favoriteGroupRenamePromptTitle: "Group name",
+    .favoriteGroupRenameConfirm: "OK",
+    .favoriteGroupRenameCancel: "Cancel",
     .bookmarksSection: "Bookmarks",
     .searchPlaceholder: "Search",
     .searchClearAction: "Clear search",
@@ -229,6 +241,12 @@ enum L10n {
     .helpNewMenu: "Создать…",
     .noBookmarks: "Нет закладок",
     .favoritesSection: "Избранное",
+    .favoriteGroupDefault: "Группа",
+    .favoriteGroupMenuRename: "Переименовать группу",
+    .favoriteGroupMenuDelete: "Удалить группу",
+    .favoriteGroupRenamePromptTitle: "Название группы",
+    .favoriteGroupRenameConfirm: "OK",
+    .favoriteGroupRenameCancel: "Отмена",
     .bookmarksSection: "Закладки",
     .searchPlaceholder: "Поиск",
     .searchClearAction: "Сбросить поиск",

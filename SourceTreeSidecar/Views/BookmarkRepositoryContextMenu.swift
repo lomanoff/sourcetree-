@@ -175,6 +175,15 @@ enum BookmarkRepositoryContextMenu {
       language: language
     )
 
+    let fav = NSMenuItem(
+      title: SourceTreeRepositoryMenuCopy.favoriteTitle(isFavorite: isFavorite, language: language),
+      action: #selector(BookmarkRepositoryMenuActions.toggleFavorite),
+      keyEquivalent: ""
+    )
+    fav.target = handler
+    fav.image = menuSymbol(named: "star")
+    menu.addItem(fav)
+
     menu.addItem(.separator())
 
     append(menu, title: SourceTreeRepositoryMenuCopy.rename(language), action: #selector(BookmarkRepositoryMenuActions.rename), target: handler)
@@ -186,15 +195,6 @@ enum BookmarkRepositoryContextMenu {
     append(menu, title: SourceTreeRepositoryMenuCopy.viewRemote(language), action: #selector(BookmarkRepositoryMenuActions.viewRemote), target: handler)
     append(menu, title: SourceTreeRepositoryMenuCopy.refreshAvatar(language), action: #selector(BookmarkRepositoryMenuActions.refreshAvatar), target: handler)
     menu.addItem(.separator())
-
-    let fav = NSMenuItem(
-      title: SourceTreeRepositoryMenuCopy.favoriteTitle(isFavorite: isFavorite, language: language),
-      action: #selector(BookmarkRepositoryMenuActions.toggleFavorite),
-      keyEquivalent: ""
-    )
-    fav.target = handler
-    fav.image = menuSymbol(named: "star")
-    menu.addItem(fav)
 
     append(menu, title: SourceTreeRepositoryMenuCopy.copyPath(language), action: #selector(BookmarkRepositoryMenuActions.copyPath), target: handler)
     menu.addItem(.separator())

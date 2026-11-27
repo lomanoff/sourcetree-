@@ -136,7 +136,7 @@ struct ContentView: View {
         ProgressView().controlSize(.small).frame(maxWidth: .infinity, maxHeight: .infinity)
       } else if store.isSearchActive {
         searchResultsPanel
-      } else if store.browseRoots.isEmpty && !store.showsFavoritesSection {
+      } else if store.repositoryCount == 0 {
         ContentUnavailableView(languageStore.t(.noBookmarks), systemImage: "tray")
           .symbolRenderingMode(.hierarchical)
       } else {
@@ -151,11 +151,10 @@ struct ContentView: View {
 
   private var browseTreePanel: some View {
     List {
-      if store.showsFavoritesSection {
-        FavoritesListSection(store: store)
-      }
-
       if store.favoritesLayout == .manual {
+        if store.showsFavoritesSection {
+          FavoritesListSection(store: store)
+        }
         if !store.showsFavoritesSection, !store.browseRoots.isEmpty {
           Section {
             browseTreeRows
@@ -166,10 +165,7 @@ struct ContentView: View {
           browseTreeRows
         }
       } else {
-        BrowseByTagSection(
-          store: store,
-          showsLayoutPicker: !store.showsFavoritesSection
-        )
+        BrowseByTagSection(store: store)
       }
     }
     .listStyle(.sidebar)

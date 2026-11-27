@@ -18,8 +18,8 @@ final class SidecarStore: ObservableObject {
   @Published var expandedBookmarkIDs: Set<String> = HelpersPersistence.Bookmarks.load() {
     didSet { HelpersPersistence.Bookmarks.save(expandedBookmarkIDs) }
   }
-  @Published var favoriteBookmarkOrder: [String] = HelpersPersistence.Favorites.loadOrder() {
-    didSet { HelpersPersistence.Favorites.saveOrder(favoriteBookmarkOrder) }
+  @Published var favoriteList: [FavoriteListItem] = HelpersPersistence.Favorites.loadList() {
+    didSet { HelpersPersistence.Favorites.saveList(favoriteList) }
   }
   @Published var repositoryTagByBookmarkID: [String: RepositoryTagColor] = HelpersPersistence.RepositoryTags.load() {
     didSet { HelpersPersistence.RepositoryTags.save(repositoryTagByBookmarkID) }
@@ -31,7 +31,7 @@ final class SidecarStore: ObservableObject {
   @Published var contextMenuBookmarkID: String?
 
   private var favoriteBookmarkIDs: Set<String> {
-    Set(favoriteBookmarkOrder)
+    FavoriteListEditor.allRepositoryIDs(favoriteList)
   }
 
   private var sourcetreeMonitorTimer: Timer?
@@ -61,11 +61,7 @@ final class SidecarStore: ObservableObject {
   }
 
   var showsFavoritesSection: Bool {
-    !isSearchActive && !favoriteRepositories.isEmpty
-  }
-
-  var favoriteRepositories: [BookmarkItem] {
-    favoriteBookmarkOrder.compactMap { repository(bookmarkID: $0) }
+    !isSearchActive && !favoriteList.isEmpty
   }
 
   func repository(bookmarkID: String) -> BookmarkItem? {
@@ -77,25 +73,36 @@ final class SidecarStore: ObservableObject {
   }
 
   func moveFavorites(from source: IndexSet, to destination: Int) {
-    favoriteBookmarkOrder.move(fromOffsets: source, toOffset: destination)
+    FavoriteListEditor.move(&favoriteList, parentGroupID: nil, from: source, to: destination)
   }
 
-  var favoriteTagSections: [BookmarkTagSection] {
+  func moveFavorites(inGroup groupID: String, from source: IndexSet, to destination: Int) {
+    FavoriteListEditor.move(&favoriteList, parentGroupID: groupID, from: source, to: destination)
+  }
+
+  func renameFavoriteGroup(groupID: String, title: String) {
+    _ = FavoriteListEditor.renameGroup(id: groupID, title: title, in: &favoriteList)
+  }
+
+  func dissolveFavoriteGroup(groupID: String) {
+    _ = FavoriteListEditor.dissolveGroup(id: groupID, in: &favoriteList)
+  }
+
+  func groupFavorites(draggedRepositoryID: String, onto targetID: String) {
+    let title = L10n.string(.favoriteGroupDefault, language: AppLanguageStore.shared.language)
+    _ = FavoriteListEditor.group(
+      &favoriteList,
+      draggedRepositoryID: draggedRepositoryID,
+      onto: targetID,
+      defaultGroupTitle: title
+    )
+  }
+
+  /// Все репозитории в порядке дерева, без отдельного блока «Избранное».
+  var tagGroupedSections: [BookmarkTagSection] {
     guard favoritesLayout == .byTag else { return [] }
-    return tagSections(scope: .favorites, orderedBookmarkIDs: favoriteBookmarkOrder)
-  }
-
-  var browseTagSections: [BookmarkTagSection] {
-    guard favoritesLayout == .byTag else { return [] }
-    let ids = BookmarkTreeSupport.depthFirst(browseRoots).filter(\.isRepository).map(\.id)
-    return tagSections(scope: .browse, orderedBookmarkIDs: ids)
-  }
-
-  func moveFavorites(inSectionTag tag: RepositoryTagColor?, from source: IndexSet, to destination: Int) {
-    var sections = favoriteTagSections
-    guard let index = sections.firstIndex(where: { $0.tag == tag }) else { return }
-    sections[index].bookmarkIDs.move(fromOffsets: source, toOffset: destination)
-    favoriteBookmarkOrder = sections.flatMap(\.bookmarkIDs)
+    let ids = BookmarkTreeSupport.depthFirst(roots).filter(\.isRepository).map(\.id)
+    return tagSections(orderedBookmarkIDs: ids)
   }
 
   func tag(for bookmarkID: String) -> RepositoryTagColor? {
@@ -106,10 +113,7 @@ final class SidecarStore: ObservableObject {
     section.bookmarkIDs.compactMap { repository(bookmarkID: $0) }
   }
 
-  private func tagSections(
-    scope: BookmarkTagSectionScope,
-    orderedBookmarkIDs: [String]
-  ) -> [BookmarkTagSection] {
+  private func tagSections(orderedBookmarkIDs: [String]) -> [BookmarkTagSection] {
     var buckets: [RepositoryTagColor?: [String]] = [:]
     for id in orderedBookmarkIDs {
       let tag = repositoryTagByBookmarkID[id]
@@ -119,11 +123,11 @@ final class SidecarStore: ObservableObject {
     var sections: [BookmarkTagSection] = []
     for color in RepositoryTagColor.allCases {
       if let ids = buckets[color], !ids.isEmpty {
-        sections.append(BookmarkTagSection(scope: scope, tag: color, bookmarkIDs: ids))
+        sections.append(BookmarkTagSection(tag: color, bookmarkIDs: ids))
       }
     }
     if let untagged = buckets[nil], !untagged.isEmpty {
-      sections.append(BookmarkTagSection(scope: scope, tag: nil, bookmarkIDs: untagged))
+      sections.append(BookmarkTagSection(tag: nil, bookmarkIDs: untagged))
     }
     return sections
   }
@@ -251,10 +255,10 @@ final class SidecarStore: ObservableObject {
   }
 
   func toggleFavorite(bookmarkID: String) {
-    if let index = favoriteBookmarkOrder.firstIndex(of: bookmarkID) {
-      favoriteBookmarkOrder.remove(at: index)
+    if favoriteBookmarkIDs.contains(bookmarkID) {
+      FavoriteListEditor.removeRepositoryFromTree(bookmarkID: bookmarkID, from: &favoriteList)
     } else {
-      favoriteBookmarkOrder.append(bookmarkID)
+      FavoriteListEditor.appendRepository(bookmarkID, to: &favoriteList)
     }
   }
 
@@ -277,9 +281,9 @@ final class SidecarStore: ObservableObject {
 
   private func syncFavoriteBookmarkState() {
     let repoIDs = BookmarkTreeSupport.allRepositoryIDs(in: roots)
-    let pruned = HelpersPersistence.Favorites.pruneOrder(favoriteBookmarkOrder, validRepositoryIDs: repoIDs)
-    if pruned != favoriteBookmarkOrder {
-      favoriteBookmarkOrder = pruned
+    let pruned = FavoriteListEditor.prune(favoriteList, validRepositoryIDs: repoIDs)
+    if pruned != favoriteList {
+      favoriteList = pruned
     }
   }
 

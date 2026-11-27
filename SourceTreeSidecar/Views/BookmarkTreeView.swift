@@ -92,7 +92,8 @@ struct BookmarkOutlineRow: View {
         title: item.name,
         systemImage: "arrow.triangle.branch",
         style: .repository,
-        tag: store.tag(for: item.id)
+        tag: store.tag(for: item.id),
+        showsFavoriteStar: store.favoritesLayout == .byTag && isFavorite
       )
       .frame(maxWidth: .infinity, alignment: .leading)
 
@@ -144,6 +145,7 @@ struct BookmarkRowLabel: View {
   let systemImage: String
   let style: Style
   var tag: RepositoryTagColor?
+  var showsFavoriteStar = false
 
   var body: some View {
     HStack(spacing: 8) {
@@ -154,9 +156,19 @@ struct BookmarkRowLabel: View {
         .lineLimit(1)
         .truncationMode(.middle)
       Spacer(minLength: 4)
-      if let tag {
-        RepositoryTagDot(color: tag)
-          .accessibilityLabel(tag.localizedName(language: AppLanguageStore.shared.language))
+      if showsFavoriteStar || tag != nil {
+        HStack(spacing: 5) {
+          if showsFavoriteStar {
+            Image(systemName: "star")
+              .font(.system(size: 10, weight: .medium))
+              .foregroundStyle(.secondary)
+              .accessibilityLabel(AppLanguageStore.shared.t(.favoritesSection))
+          }
+          if let tag {
+            RepositoryTagDot(color: tag)
+              .accessibilityLabel(tag.localizedName(language: AppLanguageStore.shared.language))
+          }
+        }
       }
     }
   }

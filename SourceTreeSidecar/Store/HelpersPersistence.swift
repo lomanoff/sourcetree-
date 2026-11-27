@@ -62,10 +62,25 @@ enum HelpersPersistence {
 
   enum Favorites {
     private static let orderKey = "Helpers.favoriteRepositoryOrder"
+    private static let listKey = "Helpers.favoriteListV1"
     private static let legacySetKey = "Helpers.favoriteRepositoryIDs"
     private static let layoutKey = "Helpers.favoritesLayoutMode"
 
-    static func loadOrder() -> [String] {
+    static func loadList() -> [FavoriteListItem] {
+      if let data = UserDefaults.standard.data(forKey: listKey),
+         let list = try? JSONDecoder().decode([FavoriteListItem].self, from: data)
+      {
+        return list
+      }
+      return loadLegacyOrder().map { FavoriteListItem.repository($0) }
+    }
+
+    static func saveList(_ items: [FavoriteListItem]) {
+      guard let data = try? JSONEncoder().encode(items) else { return }
+      UserDefaults.standard.set(data, forKey: listKey)
+    }
+
+    private static func loadLegacyOrder() -> [String] {
       if let order = UserDefaults.standard.array(forKey: orderKey) as? [String] {
         return order
       }
@@ -73,14 +88,6 @@ enum HelpersPersistence {
         return legacy
       }
       return []
-    }
-
-    static func saveOrder(_ ids: [String]) {
-      UserDefaults.standard.set(ids, forKey: orderKey)
-    }
-
-    static func pruneOrder(_ order: [String], validRepositoryIDs: Set<String>) -> [String] {
-      order.filter { validRepositoryIDs.contains($0) }
     }
 
     static func loadLayout() -> FavoritesLayoutMode {
