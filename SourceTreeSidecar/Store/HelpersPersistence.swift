@@ -38,6 +38,29 @@ enum HelpersPersistence {
     }
   }
 
+  enum Favorites {
+    private static let orderKey = "Helpers.favoriteRepositoryOrder"
+    private static let legacySetKey = "Helpers.favoriteRepositoryIDs"
+
+    static func loadOrder() -> [String] {
+      if let order = UserDefaults.standard.array(forKey: orderKey) as? [String] {
+        return order
+      }
+      if let legacy = UserDefaults.standard.array(forKey: legacySetKey) as? [String] {
+        return legacy
+      }
+      return []
+    }
+
+    static func saveOrder(_ ids: [String]) {
+      UserDefaults.standard.set(ids, forKey: orderKey)
+    }
+
+    static func pruneOrder(_ order: [String], validRepositoryIDs: Set<String>) -> [String] {
+      order.filter { validRepositoryIDs.contains($0) }
+    }
+  }
+
   enum Window {
     private static let frameKey = "Helpers.compactWindowFrame"
 

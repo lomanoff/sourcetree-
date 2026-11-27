@@ -19,6 +19,7 @@ private struct BookmarkTreeNode: View {
   var body: some View {
     if item.isRepository, let path = item.path {
       BookmarkOutlineRow(item: item, store: store)
+        .moveDisabled(true)
     } else {
       DisclosureGroup(isExpanded: isExpanded) {
         if !item.children.isEmpty {
@@ -32,6 +33,7 @@ private struct BookmarkTreeNode: View {
           style: .folder
         )
       }
+      .moveDisabled(true)
     }
   }
 
@@ -49,26 +51,64 @@ private struct BookmarkTreeNode: View {
   }
 }
 
+enum BookmarkRowInteraction {
+  /// Drag папки в другие приложения + меню через AppKit overlay.
+  case tree
+  /// Drag reorder в `List` + SwiftUI context menu / onDrag.
+  case favoritesList
+}
+
 struct BookmarkOutlineRow: View {
   let item: BookmarkItem
   @ObservedObject var store: SidecarStore
+  var interaction: BookmarkRowInteraction = .tree
 
   var body: some View {
     if item.isRepository, let path = item.path {
-      BookmarkRowLabel(
+      let isFavorite = store.isFavorite(bookmarkID: item.id)
+      let rowLabel = BookmarkRowLabel(
         title: item.name,
         systemImage: "arrow.triangle.branch",
         style: .repository
       )
       .frame(maxWidth: .infinity, alignment: .leading)
-      .padding(.trailing, 28)
-      .overlay(alignment: .trailing) {
-        BookmarkActionsMenuButton(
-          path: path,
-          onShowInFinder: { store.openInFinder($0) },
-          onCopyPath: { NSPasteboard.general.setString($0, forType: .string) }
-        )
-        .frame(width: 24, height: 22, alignment: .trailing)
+
+      Group {
+        switch interaction {
+        case .tree:
+          rowLabel
+            .frame(maxWidth: .infinity, alignment: .leading)
+            .overlay {
+              BookmarkFileDragSource(
+                path: path,
+                isFavorite: isFavorite,
+                onToggleFavorite: { store.toggleFavorite(bookmarkID: item.id) },
+                onOpenInSourceTree: { store.openInSourceTree($0) },
+                onShowInFinder: { store.openInFinder($0) },
+                onCopyPath: { NSPasteboard.general.setString($0, forType: .string) }
+              )
+              .frame(maxWidth: .infinity, maxHeight: .infinity)
+            }
+            .help("Двойной клик — Sourcetree. Перетащите — в другое приложение. Правый клик — меню.")
+
+        case .favoritesList:
+          rowLabel
+            .frame(maxWidth: .infinity, alignment: .leading)
+            .contentShape(Rectangle())
+            .bookmarkRepositoryContextMenu(
+              isFavorite: isFavorite,
+              path: path,
+              onToggleFavorite: { store.toggleFavorite(bookmarkID: item.id) },
+              onShowInFinder: { store.openInFinder($0) },
+              onCopyPath: { NSPasteboard.general.setString($0, forType: .string) }
+            )
+            .highPriorityGesture(
+              TapGesture(count: 2).onEnded {
+                store.openInSourceTree(path)
+              }
+            )
+            .help("Двойной клик — Sourcetree. Перетащите строку — порядок. Правый клик — меню.")
+        }
       }
     }
   }

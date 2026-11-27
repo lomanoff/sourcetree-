@@ -14,12 +14,6 @@ enum SourcetreeWindowTracker {
   private static var lastSourcetreeFrame: CGRect?
   private static var lastSidecarFrame: CGRect?
 
-  private static let bundleIDs = [
-    "com.torusknot.SourceTreeNotMAS",
-    "com.torusknot.SourceTreeMac",
-    "com.atlassian.sourcetree",
-  ]
-
   static var canStickNow: Bool { resolveStickSnapshot() != nil }
 
   static func resolveStickSnapshot() -> StickSnapshot? {
@@ -187,14 +181,7 @@ enum SourcetreeWindowTracker {
   }
 
   static func runningSourcetreeApplication() -> NSRunningApplication? {
-    for id in bundleIDs {
-      if let app = NSRunningApplication.runningApplications(withBundleIdentifier: id).first {
-        return app
-      }
-    }
-    return NSWorkspace.shared.runningApplications.first {
-      ($0.localizedName ?? "").lowercased() == "sourcetree"
-    }
+    SourcetreeApp.runningApplication()
   }
 
   private static func isAXMinimized(_ element: AXUIElement) -> Bool {

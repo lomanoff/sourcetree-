@@ -108,11 +108,39 @@ struct ContentView: View {
     Group {
       if store.isLoading {
         ProgressView().controlSize(.small).frame(maxWidth: .infinity, maxHeight: .infinity)
-      } else if store.filteredRoots.isEmpty {
+      } else if store.filteredRoots.isEmpty && !store.showsFavoritesSection {
         ContentUnavailableView("Нет закладок", systemImage: "tray")
           .symbolRenderingMode(.hierarchical)
       } else {
         List {
+          if store.showsFavoritesSection {
+            Section {
+              ForEach(store.favoriteRepositories) { item in
+                BookmarkOutlineRow(item: item, store: store, interaction: .favoritesList)
+                  .listRowInsets(EdgeInsets(top: 3, leading: 4, bottom: 3, trailing: 6))
+                  .listRowBackground(Color.clear)
+                  .listRowSeparator(.hidden)
+              }
+              .onMove { source, destination in
+                withAnimation(.spring(response: 0.32, dampingFraction: 0.86)) {
+                  store.moveFavorites(from: source, to: destination)
+                }
+              }
+            } header: {
+              HStack(spacing: 6) {
+                Text("Избранное")
+                  .font(.caption.weight(.semibold))
+                  .foregroundStyle(.secondary)
+                Spacer(minLength: 4)
+                Image(systemName: "star")
+                  .font(.system(size: 11, weight: .medium))
+                  .foregroundStyle(Color.secondary.opacity(0.72))
+                  .accessibilityHidden(true)
+              }
+              .textCase(nil)
+            }
+          }
+
           BookmarkTreeView(items: store.filteredRoots, store: store)
             .listRowInsets(EdgeInsets(top: 3, leading: 4, bottom: 3, trailing: 6))
             .listRowBackground(Color.clear)

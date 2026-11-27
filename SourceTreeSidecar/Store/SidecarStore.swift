@@ -17,12 +17,41 @@ final class SidecarStore: ObservableObject {
   @Published var expandedBookmarkIDs: Set<String> = HelpersPersistence.Bookmarks.load() {
     didSet { HelpersPersistence.Bookmarks.save(expandedBookmarkIDs) }
   }
+  @Published var favoriteBookmarkOrder: [String] = HelpersPersistence.Favorites.loadOrder() {
+    didSet { HelpersPersistence.Favorites.saveOrder(favoriteBookmarkOrder) }
+  }
+
+  private var favoriteBookmarkIDs: Set<String> {
+    Set(favoriteBookmarkOrder)
+  }
 
   private var sourcetreeMonitorTimer: Timer?
 
+  private var trimmedSearch: String {
+    searchText.trimmingCharacters(in: .whitespacesAndNewlines)
+  }
+
+  var showsFavoritesSection: Bool {
+    trimmedSearch.isEmpty && !favoriteRepositories.isEmpty
+  }
+
+  var favoriteRepositories: [BookmarkItem] {
+    favoriteBookmarkOrder.compactMap { repository(bookmarkID: $0) }
+  }
+
+  func repository(bookmarkID: String) -> BookmarkItem? {
+    BookmarkTreeSupport.repositories(in: roots) { $0.id == bookmarkID }.first
+  }
+
+  func moveFavorites(from source: IndexSet, to destination: Int) {
+    favoriteBookmarkOrder.move(fromOffsets: source, toOffset: destination)
+  }
+
   var filteredRoots: [BookmarkItem] {
-    let query = searchText.trimmingCharacters(in: .whitespacesAndNewlines)
-    guard !query.isEmpty else { return roots }
+    let query = trimmedSearch
+    guard !query.isEmpty else {
+      return BookmarkTreeSupport.excludingFavoriteRepositories(from: roots, favorites: favoriteBookmarkIDs)
+    }
     return roots.compactMap { filter($0, query: query.lowercased()) }
   }
 
@@ -86,6 +115,7 @@ final class SidecarStore: ObservableObject {
       }
       roots = try SourceTreeBookmarksReader.load(from: url)
       syncExpandedBookmarkState()
+      syncFavoriteBookmarkState()
       errorMessage = nil
     } catch {
       roots = []
@@ -95,6 +125,22 @@ final class SidecarStore: ObservableObject {
 
   func openInFinder(_ path: String) {
     NSWorkspace.shared.selectFile(nil, inFileViewerRootedAtPath: path)
+  }
+
+  func openInSourceTree(_ path: String) {
+    SourcetreeLauncher.openRepository(at: path)
+  }
+
+  func toggleFavorite(bookmarkID: String) {
+    if let index = favoriteBookmarkOrder.firstIndex(of: bookmarkID) {
+      favoriteBookmarkOrder.remove(at: index)
+    } else {
+      favoriteBookmarkOrder.append(bookmarkID)
+    }
+  }
+
+  func isFavorite(bookmarkID: String) -> Bool {
+    favoriteBookmarkIDs.contains(bookmarkID)
   }
 
   private func syncExpandedBookmarkState() {
@@ -107,6 +153,14 @@ final class SidecarStore: ObservableObject {
     let pruned = HelpersPersistence.Bookmarks.prune(expandedBookmarkIDs, validFolderIDs: folderIDs)
     if pruned != expandedBookmarkIDs {
       expandedBookmarkIDs = pruned
+    }
+  }
+
+  private func syncFavoriteBookmarkState() {
+    let repoIDs = BookmarkTreeSupport.allRepositoryIDs(in: roots)
+    let pruned = HelpersPersistence.Favorites.pruneOrder(favoriteBookmarkOrder, validRepositoryIDs: repoIDs)
+    if pruned != favoriteBookmarkOrder {
+      favoriteBookmarkOrder = pruned
     }
   }
 
