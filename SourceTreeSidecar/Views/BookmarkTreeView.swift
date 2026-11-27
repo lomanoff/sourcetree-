@@ -29,12 +29,9 @@ private struct BookmarkTreeNode: View {
             .padding(.leading, 2)
         }
       } label: {
-        BookmarkRowLabel(
-          title: item.name,
-          systemImage: "folder.fill",
-          style: .folder
-        )
+        BookmarkFolderRow(item: item, store: store)
       }
+      .bookmarkContextMenuListRowHighlight(bookmarkID: item.id, store: store)
       .moveDisabled(true)
     }
   }
@@ -61,6 +58,25 @@ enum BookmarkRowInteraction {
   case tree
   /// Drag reorder в `List` + SwiftUI context menu / onDrag.
   case favoritesList
+}
+
+struct BookmarkFolderRow: View {
+  let item: BookmarkItem
+  @ObservedObject var store: SidecarStore
+
+  var body: some View {
+    BookmarkRowLabel(
+      title: item.name,
+      systemImage: "folder.fill",
+      style: .folder,
+      tag: store.tag(for: item.id)
+    )
+    .frame(maxWidth: .infinity, alignment: .leading)
+    .overlay {
+      BookmarkTagContextOverlay(store: store, bookmarkID: item.id)
+        .frame(maxWidth: .infinity, maxHeight: .infinity)
+    }
+  }
 }
 
 struct BookmarkOutlineRow: View {
@@ -115,6 +131,7 @@ struct BookmarkOutlineRow: View {
             )
         }
       }
+      .bookmarkContextMenuListRowHighlight(bookmarkID: item.id, store: store)
     }
   }
 }

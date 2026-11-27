@@ -155,14 +155,42 @@ struct ContentView: View {
         FavoritesListSection(store: store)
       }
 
-      BookmarkTreeView(items: store.browseRoots, store: store)
-        .listRowInsets(EdgeInsets(top: 3, leading: 4, bottom: 3, trailing: 6))
-        .listRowBackground(Color.clear)
-        .listRowSeparator(.hidden)
+      if store.favoritesLayout == .manual {
+        if !store.showsFavoritesSection, !store.browseRoots.isEmpty {
+          Section {
+            browseTreeRows
+          } header: {
+            browseManualHeader
+          }
+        } else {
+          browseTreeRows
+        }
+      } else {
+        BrowseByTagSection(
+          store: store,
+          showsLayoutPicker: !store.showsFavoritesSection
+        )
+      }
     }
     .listStyle(.sidebar)
     .scrollContentBackground(.hidden)
     .environment(\.controlSize, .regular)
+  }
+
+  private var browseTreeRows: some View {
+    BookmarkTreeView(items: store.browseRoots, store: store)
+      .bookmarkListRowStyle()
+  }
+
+  private var browseManualHeader: some View {
+    HStack(spacing: 6) {
+      Text(languageStore.t(.bookmarksSection))
+        .font(.caption.weight(.semibold))
+        .foregroundStyle(.secondary)
+      Spacer(minLength: 4)
+      BookmarksLayoutPicker(selection: $store.favoritesLayout)
+    }
+    .textCase(nil)
   }
 
   @ViewBuilder
@@ -175,9 +203,7 @@ struct ContentView: View {
       List {
         Section {
           BookmarkTreeView(items: store.searchResults, store: store, expandAllFolders: true)
-            .listRowInsets(EdgeInsets(top: 3, leading: 4, bottom: 3, trailing: 6))
-            .listRowBackground(Color.clear)
-            .listRowSeparator(.hidden)
+            .bookmarkListRowStyle()
         } header: {
           searchResultsSectionHeader
         }

@@ -6,10 +6,9 @@ struct RepositoryTagDot: View {
   var body: some View {
     Circle()
       .fill(color.swiftUIColor)
-      .frame(width: 9, height: 9)
+      .frame(width: 7, height: 7)
       .overlay {
-        Circle().stroke(Color.primary.opacity(0.18), lineWidth: 0.5)
+        Circle().stroke(Color.primary.opacity(0.16), lineWidth: 0.35)
       }
-      .shadow(color: .black.opacity(0.12), radius: 0.5, y: 0.5)
   }
 }

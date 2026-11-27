@@ -5,11 +5,27 @@ final class RepositoryTagToken: NSObject {
   init(_ tag: RepositoryTagColor?) { self.tag = tag }
 }
 
+@MainActor
+final class BookmarkTagMenuActions: NSObject {
+  private weak var store: SidecarStore?
+  private let bookmarkID: String
+
+  init(store: SidecarStore, bookmarkID: String) {
+    self.store = store
+    self.bookmarkID = bookmarkID
+  }
+
+  @objc func setRepositoryTag(_ sender: NSMenuItem) {
+    guard let token = sender.representedObject as? RepositoryTagToken else { return }
+    store?.setTag(token.tag, for: bookmarkID)
+  }
+}
+
 enum RepositoryTagsContextMenu {
   @MainActor
   static func appendTagSubmenu(
     to menu: NSMenu,
-    handler: BookmarkRepositoryMenuActions,
+    handler: NSObject,
     store: SidecarStore,
     bookmarkID: String,
     language: AppLanguage
@@ -49,12 +65,12 @@ enum RepositoryTagsContextMenu {
     icon: NSImage,
     showsCheckmark: Bool,
     tag: RepositoryTagColor?,
-    handler: BookmarkRepositoryMenuActions
+    handler: NSObject
   ) -> NSMenuItem {
     let item = NSMenuItem()
     item.title = title
     item.target = handler
-    item.action = #selector(BookmarkRepositoryMenuActions.setRepositoryTag(_:))
+    item.action = #selector(BookmarkTagMenuActions.setRepositoryTag(_:))
     item.representedObject = RepositoryTagToken(tag)
     item.view = TagMenuRowView(title: title, icon: icon, showsCheckmark: showsCheckmark)
     return item
@@ -121,44 +137,104 @@ private enum TagCircleImage {
 private final class TagMenuRowView: NSView {
   private static let rowHeight: CGFloat = 22
   private static let menuWidth: CGFloat = 172
+  private static let iconColumnSize: CGFloat = 16
+
+  private let titleField: NSTextField
+  private let checkField: NSTextField?
 
   init(title: String, icon: NSImage, showsCheckmark: Bool) {
-    super.init(frame: NSRect(x: 0, y: 0, width: Self.menuWidth, height: Self.rowHeight))
-
-    let imageView = NSImageView(frame: NSRect(x: 10, y: (Self.rowHeight - 16) / 2, width: 16, height: 16))
-    imageView.image = icon
-    imageView.imageScaling = .scaleProportionallyDown
-    addSubview(imageView)
-
+    let font = NSFont.menuFont(ofSize: NSFont.systemFontSize)
     let checkWidth: CGFloat = showsCheckmark ? 18 : 0
     let titleX: CGFloat = 32
     let trailingPad: CGFloat = 10
+    let titleWidth = Self.menuWidth - titleX - trailingPad - checkWidth
 
-    let titleField = NSTextField(labelWithString: title)
-    titleField.font = NSFont.menuFont(ofSize: NSFont.systemFontSize)
+    titleField = NSTextField(labelWithString: title)
+    titleField.font = font
     titleField.lineBreakMode = .byTruncatingTail
     titleField.maximumNumberOfLines = 1
-    titleField.frame = NSRect(
-      x: titleX,
-      y: 0,
-      width: Self.menuWidth - titleX - trailingPad - checkWidth,
-      height: Self.rowHeight
-    )
-    addSubview(titleField)
+    titleField.frame = Self.centeredTextFrame(x: titleX, width: titleWidth, font: font)
+    titleField.refusesFirstResponder = true
+    titleField.isEnabled = false
+    Self.configureLabelField(titleField)
 
     if showsCheckmark {
       let check = NSTextField(labelWithString: "✓")
-      check.font = NSFont.menuFont(ofSize: NSFont.systemFontSize)
+      check.font = font
       check.textColor = .secondaryLabelColor
       check.alignment = .right
-      check.frame = NSRect(
+      check.frame = Self.centeredTextFrame(
         x: Self.menuWidth - trailingPad - checkWidth,
-        y: 0,
         width: checkWidth,
-        height: Self.rowHeight
+        font: font
       )
-      addSubview(check)
+      check.refusesFirstResponder = true
+      check.isEnabled = false
+      Self.configureLabelField(check)
+      checkField = check
+    } else {
+      checkField = nil
     }
+
+    super.init(frame: NSRect(x: 0, y: 0, width: Self.menuWidth, height: Self.rowHeight))
+
+    let iconY = (Self.rowHeight - Self.iconColumnSize) / 2
+    let imageView = NSImageView(frame: NSRect(x: 10, y: iconY, width: Self.iconColumnSize, height: Self.iconColumnSize))
+    imageView.image = icon
+    imageView.imageScaling = .scaleProportionallyDown
+    addSubview(imageView)
+    addSubview(titleField)
+    checkField.map { addSubview($0) }
+
+    updateHighlightAppearance()
+  }
+
+  override func draw(_ dirtyRect: NSRect) {
+    let highlighted = enclosingMenuItem?.isHighlighted == true
+    let fill = highlighted ? NSColor.selectedContentBackgroundColor : .clear
+    fill.setFill()
+    NSBezierPath(roundedRect: bounds.insetBy(dx: 6, dy: 1), xRadius: 4, yRadius: 4).fill()
+    updateHighlightAppearance()
+  }
+
+  private func updateHighlightAppearance() {
+    let highlighted = enclosingMenuItem?.isHighlighted == true
+    let enabled = enclosingMenuItem?.isEnabled ?? true
+    if highlighted {
+      titleField.textColor = .alternateSelectedControlTextColor
+      checkField?.textColor = .alternateSelectedControlTextColor
+    } else {
+      titleField.textColor = enabled ? .labelColor : .secondaryLabelColor
+      checkField?.textColor = .secondaryLabelColor
+    }
+  }
+
+  override func hitTest(_ point: NSPoint) -> NSView? {
+    bounds.contains(point) ? self : nil
+  }
+
+  override func mouseDown(with event: NSEvent) {
+    guard let item = enclosingMenuItem, item.isEnabled, let action = item.action else { return }
+    NSApp.sendAction(action, to: item.target, from: item)
+    item.menu?.cancelTracking()
+  }
+
+  override func acceptsFirstMouse(for event: NSEvent?) -> Bool {
+    true
+  }
+
+  private static func centeredTextFrame(x: CGFloat, width: CGFloat, font: NSFont) -> NSRect {
+    let textHeight = ceil(font.ascender - font.descender + font.leading)
+    let y = (rowHeight - textHeight) / 2
+    return NSRect(x: x, y: y, width: width, height: textHeight)
+  }
+
+  private static func configureLabelField(_ field: NSTextField) {
+    field.isBezeled = false
+    field.isBordered = false
+    field.drawsBackground = false
+    field.cell?.wraps = false
+    field.cell?.isScrollable = false
   }
 
   @available(*, unavailable)

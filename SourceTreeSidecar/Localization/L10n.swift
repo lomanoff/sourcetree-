@@ -87,6 +87,7 @@ enum L10n {
   case tagMenu
   case tagClear
   case tagSectionUntagged
+  case bookmarksSection
   case favoritesLayoutManual
   case favoritesLayoutByTag
   case tagColorGray
@@ -130,6 +131,7 @@ enum L10n {
     .helpNewMenu: "New…",
     .noBookmarks: "No bookmarks",
     .favoritesSection: "Favorites",
+    .bookmarksSection: "Bookmarks",
     .searchPlaceholder: "Search",
     .searchClearAction: "Clear search",
     .searchResultsHeader: "Search",
@@ -227,6 +229,7 @@ enum L10n {
     .helpNewMenu: "Создать…",
     .noBookmarks: "Нет закладок",
     .favoritesSection: "Избранное",
+    .bookmarksSection: "Закладки",
     .searchPlaceholder: "Поиск",
     .searchClearAction: "Сбросить поиск",
     .searchResultsHeader: "Поиск",

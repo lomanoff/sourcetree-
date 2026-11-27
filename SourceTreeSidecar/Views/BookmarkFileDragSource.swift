@@ -113,7 +113,7 @@ final class FileDragHostView: NSView, NSDraggingSource {
       actions: actions,
       language: language
     )
-    NSMenu.popUpContextMenu(menu, with: event, for: self)
+    ContextMenuPresentation.popUp(menu, with: event, for: self, store: store, contextBookmarkID: bookmarkID)
   }
 
   override func mouseDown(with event: NSEvent) {

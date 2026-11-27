@@ -23,6 +23,28 @@ enum BookmarkTreeSupport {
     items.compactMap { pruneFavorites(from: $0, favorites: favorites) }
   }
 
+  static func depthFirst(_ items: [BookmarkItem]) -> [BookmarkItem] {
+    var result: [BookmarkItem] = []
+    func walk(_ nodes: [BookmarkItem]) {
+      for node in nodes {
+        result.append(node)
+        if !node.isRepository {
+          walk(node.children)
+        }
+      }
+    }
+    walk(items)
+    return result
+  }
+
+  static func bookmark(withID id: String, in items: [BookmarkItem]) -> BookmarkItem? {
+    for item in items {
+      if item.id == id { return item }
+      if let child = bookmark(withID: id, in: item.children) { return child }
+    }
+    return nil
+  }
+
   private static func collectRepositoryIDs(from item: BookmarkItem, into result: inout Set<String>) {
     if item.isRepository {
       result.insert(item.id)

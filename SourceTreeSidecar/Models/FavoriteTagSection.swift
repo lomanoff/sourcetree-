@@ -1,10 +1,17 @@
 import Foundation
 
-struct FavoriteTagSection: Identifiable, Equatable {
-  let tag: RepositoryTagColor?
-  var repositoryIDs: [String]
+enum BookmarkTagSectionScope: String {
+  case favorites
+  case browse
+}
 
+struct BookmarkTagSection: Identifiable, Equatable {
+  let scope: BookmarkTagSectionScope
+  let tag: RepositoryTagColor?
+  var bookmarkIDs: [String]
+
+  /// Уникален в одном `List` (избранное и закладки рядом — без коллизий `untagged` / цвета).
   var id: String {
-    tag?.rawValue ?? "untagged"
+    "\(scope.rawValue).\(tag?.rawValue ?? "untagged")"
   }
 }

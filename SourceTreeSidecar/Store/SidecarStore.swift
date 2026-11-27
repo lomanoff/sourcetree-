@@ -27,6 +27,8 @@ final class SidecarStore: ObservableObject {
   @Published var favoritesLayout: FavoritesLayoutMode = HelpersPersistence.Favorites.loadLayout() {
     didSet { HelpersPersistence.Favorites.saveLayout(favoritesLayout) }
   }
+  /// Строка под открытым контекстным меню (как выделение в Finder).
+  @Published var contextMenuBookmarkID: String?
 
   private var favoriteBookmarkIDs: Set<String> {
     Set(favoriteBookmarkOrder)
@@ -70,43 +72,60 @@ final class SidecarStore: ObservableObject {
     BookmarkTreeSupport.repositories(in: roots) { $0.id == bookmarkID }.first
   }
 
+  func bookmark(bookmarkID: String) -> BookmarkItem? {
+    BookmarkTreeSupport.bookmark(withID: bookmarkID, in: roots)
+  }
+
   func moveFavorites(from source: IndexSet, to destination: Int) {
     favoriteBookmarkOrder.move(fromOffsets: source, toOffset: destination)
   }
 
-  var favoriteTagSections: [FavoriteTagSection] {
+  var favoriteTagSections: [BookmarkTagSection] {
     guard favoritesLayout == .byTag else { return [] }
-    var buckets: [RepositoryTagColor?: [String]] = [:]
-    for id in favoriteBookmarkOrder {
-      let tag = repositoryTagByBookmarkID[id]
-      buckets[tag, default: []].append(id)
-    }
+    return tagSections(scope: .favorites, orderedBookmarkIDs: favoriteBookmarkOrder)
+  }
 
-    var sections: [FavoriteTagSection] = []
-    for color in RepositoryTagColor.allCases {
-      if let ids = buckets[color], !ids.isEmpty {
-        sections.append(FavoriteTagSection(tag: color, repositoryIDs: ids))
-      }
-    }
-    if let untagged = buckets[nil], !untagged.isEmpty {
-      sections.append(FavoriteTagSection(tag: nil, repositoryIDs: untagged))
-    }
-    return sections
+  var browseTagSections: [BookmarkTagSection] {
+    guard favoritesLayout == .byTag else { return [] }
+    let ids = BookmarkTreeSupport.depthFirst(browseRoots).filter(\.isRepository).map(\.id)
+    return tagSections(scope: .browse, orderedBookmarkIDs: ids)
   }
 
   func moveFavorites(inSectionTag tag: RepositoryTagColor?, from source: IndexSet, to destination: Int) {
     var sections = favoriteTagSections
     guard let index = sections.firstIndex(where: { $0.tag == tag }) else { return }
-    sections[index].repositoryIDs.move(fromOffsets: source, toOffset: destination)
-    favoriteBookmarkOrder = sections.flatMap(\.repositoryIDs)
+    sections[index].bookmarkIDs.move(fromOffsets: source, toOffset: destination)
+    favoriteBookmarkOrder = sections.flatMap(\.bookmarkIDs)
   }
 
   func tag(for bookmarkID: String) -> RepositoryTagColor? {
     repositoryTagByBookmarkID[bookmarkID]
   }
 
-  func favoriteRepositories(in section: FavoriteTagSection) -> [BookmarkItem] {
-    section.repositoryIDs.compactMap { repository(bookmarkID: $0) }
+  func repositories(in section: BookmarkTagSection) -> [BookmarkItem] {
+    section.bookmarkIDs.compactMap { repository(bookmarkID: $0) }
+  }
+
+  private func tagSections(
+    scope: BookmarkTagSectionScope,
+    orderedBookmarkIDs: [String]
+  ) -> [BookmarkTagSection] {
+    var buckets: [RepositoryTagColor?: [String]] = [:]
+    for id in orderedBookmarkIDs {
+      let tag = repositoryTagByBookmarkID[id]
+      buckets[tag, default: []].append(id)
+    }
+
+    var sections: [BookmarkTagSection] = []
+    for color in RepositoryTagColor.allCases {
+      if let ids = buckets[color], !ids.isEmpty {
+        sections.append(BookmarkTagSection(scope: scope, tag: color, bookmarkIDs: ids))
+      }
+    }
+    if let untagged = buckets[nil], !untagged.isEmpty {
+      sections.append(BookmarkTagSection(scope: scope, tag: nil, bookmarkIDs: untagged))
+    }
+    return sections
   }
 
   func setTag(_ tag: RepositoryTagColor?, for bookmarkID: String) {
@@ -265,8 +284,8 @@ final class SidecarStore: ObservableObject {
   }
 
   private func syncRepositoryTagState() {
-    let repoIDs = BookmarkTreeSupport.allRepositoryIDs(in: roots)
-    let pruned = repositoryTagByBookmarkID.filter { repoIDs.contains($0.key) }
+    let validIDs = Set(BookmarkTreeSupport.depthFirst(roots).map(\.id))
+    let pruned = repositoryTagByBookmarkID.filter { validIDs.contains($0.key) }
     if pruned != repositoryTagByBookmarkID {
       repositoryTagByBookmarkID = pruned
     }
