@@ -29,6 +29,16 @@ final class SidecarStore: ObservableObject {
   }
   /// Строка под открытым контекстным меню (как выделение в Finder).
   @Published var contextMenuBookmarkID: String?
+  @Published var detailSelection: BookmarkDetailSelection? {
+    didSet { onDetailLayoutNeeded?(detailSelection != nil) }
+  }
+  @Published private(set) var gitStatusByBookmarkID: [String: RepositoryGitSnapshot] = [:]
+  @Published private(set) var gitStatusLoadingBookmarkID: String?
+
+  /// Панель подстраивает ширину окна при открытии деталей.
+  var onDetailLayoutNeeded: ((Bool) -> Void)?
+
+  private var gitStatusLoadTask: Task<Void, Never>?
 
   private var favoriteBookmarkIDs: Set<String> {
     FavoriteListEditor.allRepositoryIDs(favoriteList)
@@ -264,6 +274,119 @@ final class SidecarStore: ObservableObject {
 
   func isFavorite(bookmarkID: String) -> Bool {
     favoriteBookmarkIDs.contains(bookmarkID)
+  }
+
+  var detailHighlightRowID: String? {
+    switch detailSelection {
+    case let .repository(bookmarkID): return bookmarkID
+    case let .favoriteGroup(groupID): return groupID
+    case let .bookmarkFolder(bookmarkID): return bookmarkID
+    case nil: return nil
+    }
+  }
+
+  func selectRepositoryDetail(bookmarkID: String) {
+    detailSelection = .repository(bookmarkID: bookmarkID)
+    refreshGitStatus(bookmarkID: bookmarkID)
+    refreshCustomActions()
+  }
+
+  func selectFavoriteGroupDetail(groupID: String) {
+    detailSelection = .favoriteGroup(groupID: groupID)
+  }
+
+  func selectBookmarkFolderDetail(bookmarkID: String) {
+    detailSelection = .bookmarkFolder(bookmarkID: bookmarkID)
+  }
+
+  func closeDetailPanel() {
+    gitStatusLoadTask?.cancel()
+    gitStatusLoadingBookmarkID = nil
+    detailSelection = nil
+  }
+
+  func refreshGitStatus(bookmarkID: String) {
+    guard let path = repository(bookmarkID: bookmarkID)?.path else { return }
+    gitStatusLoadTask?.cancel()
+    gitStatusLoadingBookmarkID = bookmarkID
+    gitStatusLoadTask = Task { [weak self] in
+      defer {
+        Task { @MainActor in
+          guard let self, self.gitStatusLoadingBookmarkID == bookmarkID else { return }
+          self.gitStatusLoadingBookmarkID = nil
+        }
+      }
+      let snapshot = await Task.detached(priority: .utility) {
+        RepositoryGitStatusReader.load(path: path)
+      }.value
+      guard !Task.isCancelled, let self else { return }
+      gitStatusByBookmarkID[bookmarkID] = snapshot
+    }
+  }
+
+  func isGitStatusLoading(bookmarkID: String) -> Bool {
+    gitStatusLoadingBookmarkID == bookmarkID
+  }
+
+  func runGitCommand(bookmarkID: String, command: RepositoryGitCommand) {
+    guard let path = repository(bookmarkID: bookmarkID)?.path else { return }
+    let title = L10n.string(gitCommandTitleKey(command), language: AppLanguageStore.shared.language)
+    RepositoryActionRunner.runGitCommand(path: path, command: command, title: title)
+    refreshGitStatus(bookmarkID: bookmarkID)
+  }
+
+  func favoriteGroup(withID groupID: String) -> FavoriteListItem? {
+    FavoriteListEditor.findItem(withID: groupID, in: favoriteList)
+  }
+
+  func repositories(inFavoriteGroup groupID: String) -> [BookmarkItem] {
+    guard let group = favoriteGroup(withID: groupID) else { return [] }
+    return repositoryBookmarkIDs(in: group).compactMap { repository(bookmarkID: $0) }
+  }
+
+  func favoriteGroupStats(groupID: String) -> GroupDetailStats {
+    guard let group = favoriteGroup(withID: groupID) else {
+      return GroupDetailStats()
+    }
+    return FavoriteGroupDetailStats.build(
+      group: group,
+      tagLookup: { tag(for: $0) },
+      isFavorite: { isFavorite(bookmarkID: $0) }
+    )
+  }
+
+  func repositories(inBookmarkFolder bookmarkID: String) -> [BookmarkItem] {
+    guard let folder = bookmark(bookmarkID: bookmarkID), !folder.isRepository else { return [] }
+    return BookmarkTreeSupport.depthFirst(folder.children).filter(\.isRepository)
+  }
+
+  func bookmarkFolderStats(bookmarkID: String) -> GroupDetailStats {
+    guard let folder = bookmark(bookmarkID: bookmarkID), !folder.isRepository else {
+      return GroupDetailStats()
+    }
+    return BookmarkFolderDetailStats.build(
+      folder: folder,
+      tagLookup: { tag(for: $0) },
+      isFavorite: { isFavorite(bookmarkID: $0) }
+    )
+  }
+
+  private func repositoryBookmarkIDs(in item: FavoriteListItem) -> [String] {
+    switch item.kind {
+    case let .repository(bookmarkID):
+      return [bookmarkID]
+    case let .group(_, children):
+      return children.flatMap { repositoryBookmarkIDs(in: $0) }
+    }
+  }
+
+  private func gitCommandTitleKey(_ command: RepositoryGitCommand) -> L10n.Key {
+    switch command {
+    case .pull: return .detailActionPull
+    case .fetch: return .detailActionFetch
+    case .push: return .detailActionPush
+    case .commit: return .detailActionCommit
+    }
   }
 
   private func syncExpandedBookmarkState() {

@@ -90,6 +90,9 @@ enum L10n {
   case repoMenuCustomActionsEmpty
   case repoMenuRemoveFavorite
   case repoMenuAddFavorite
+  case contextMenuShowDetails
+  case loadingBookmarks
+  case loadingGitStatus
   case tagMenu
   case tagClear
   case tagSectionUntagged
@@ -103,6 +106,35 @@ enum L10n {
   case tagColorGreen
   case tagColorBlue
   case tagColorPurple
+  case detailPanelTitle
+  case detailClose
+  case detailGitSection
+  case detailGitActionsSection
+  case detailActionsSection
+  case detailCustomActions
+  case detailNotGitRepo
+  case detailBranch
+  case detailRemote
+  case detailRemoteAvailable
+  case detailRemoteUnavailable
+  case detailRemoteNone
+  case detailChanges
+  case detailChangesClean
+  case detailChangesCount
+  case detailAheadBehind
+  case detailSyncState
+  case detailActionPull
+  case detailActionFetch
+  case detailActionPush
+  case detailActionCommit
+  case detailGitFailed
+  case detailGroupRepoCount
+  case detailGroupNestedCount
+  case detailGroupTaggedCount
+  case detailGroupUntaggedCount
+  case detailGroupRepositories
+  case detailGroupEmpty
+  case detailGroupFavoritesCount
   }
 
   static func string(_ key: Key, language: AppLanguage) -> String {
@@ -215,6 +247,9 @@ enum L10n {
     .repoMenuCustomActionsEmpty: "No custom actions",
     .repoMenuRemoveFavorite: "Remove from Favorites",
     .repoMenuAddFavorite: "Add to Favorites",
+    .contextMenuShowDetails: "Show Details",
+    .loadingBookmarks: "Loading bookmarks…",
+    .loadingGitStatus: "Loading status…",
     .tagMenu: "Tags",
     .tagClear: "Clear Tag",
     .tagSectionUntagged: "No Tag",
@@ -227,6 +262,35 @@ enum L10n {
     .tagColorGreen: "Green",
     .tagColorBlue: "Blue",
     .tagColorPurple: "Purple",
+    .detailPanelTitle: "Details",
+    .detailClose: "Close",
+    .detailGitSection: "Git status",
+    .detailGitActionsSection: "Git",
+    .detailActionsSection: "Actions",
+    .detailCustomActions: "Custom actions",
+    .detailNotGitRepo: "Not a git repository",
+    .detailBranch: "Branch",
+    .detailRemote: "Remote",
+    .detailRemoteAvailable: "Available",
+    .detailRemoteUnavailable: "Unavailable",
+    .detailRemoteNone: "No remote",
+    .detailChanges: "Changes",
+    .detailChangesClean: "Clean",
+    .detailChangesCount: "%d changed",
+    .detailAheadBehind: "↑%d ↓%d",
+    .detailSyncState: "Sync",
+    .detailActionPull: "Pull",
+    .detailActionFetch: "Fetch",
+    .detailActionPush: "Push",
+    .detailActionCommit: "Commit…",
+    .detailGitFailed: "Git command failed",
+    .detailGroupRepoCount: "Repositories",
+    .detailGroupNestedCount: "Nested groups",
+    .detailGroupTaggedCount: "Tagged",
+    .detailGroupUntaggedCount: "Untagged",
+    .detailGroupRepositories: "In this group",
+    .detailGroupEmpty: "No repositories in this group",
+    .detailGroupFavoritesCount: "In favorites",
   ]
 
   private static let russian: [Key: String] = [
@@ -319,6 +383,9 @@ enum L10n {
     .repoMenuCustomActionsEmpty: "Нет пользовательских действий",
     .repoMenuRemoveFavorite: "Убрать из избранного",
     .repoMenuAddFavorite: "В избранное",
+    .contextMenuShowDetails: "Показать детали",
+    .loadingBookmarks: "Загрузка закладок…",
+    .loadingGitStatus: "Загрузка статуса…",
     .tagMenu: "Теги",
     .tagClear: "Убрать тег",
     .tagSectionUntagged: "Без тега",
@@ -331,5 +398,34 @@ enum L10n {
     .tagColorGreen: "Зелёный",
     .tagColorBlue: "Синий",
     .tagColorPurple: "Фиолетовый",
+    .detailPanelTitle: "Детали",
+    .detailClose: "Закрыть",
+    .detailGitSection: "Состояние Git",
+    .detailGitActionsSection: "Git",
+    .detailActionsSection: "Действия",
+    .detailCustomActions: "Пользовательские действия",
+    .detailNotGitRepo: "Не git-репозиторий",
+    .detailBranch: "Ветка",
+    .detailRemote: "Remote",
+    .detailRemoteAvailable: "Доступен",
+    .detailRemoteUnavailable: "Недоступен",
+    .detailRemoteNone: "Нет remote",
+    .detailChanges: "Изменения",
+    .detailChangesClean: "Чисто",
+    .detailChangesCount: "Изменено: %d",
+    .detailAheadBehind: "↑%d ↓%d",
+    .detailSyncState: "Синхронизация",
+    .detailActionPull: "Pull",
+    .detailActionFetch: "Fetch",
+    .detailActionPush: "Push",
+    .detailActionCommit: "Commit…",
+    .detailGitFailed: "Команда git завершилась с ошибкой",
+    .detailGroupRepoCount: "Репозиториев",
+    .detailGroupNestedCount: "Вложенных групп",
+    .detailGroupTaggedCount: "С тегом",
+    .detailGroupUntaggedCount: "Без тега",
+    .detailGroupRepositories: "В группе",
+    .detailGroupEmpty: "В группе нет репозиториев",
+    .detailGroupFavoritesCount: "В избранном",
   ]
 }

@@ -55,6 +55,11 @@ final class FileDragHostView: NSView, NSDraggingSource {
     layer?.backgroundColor = NSColor.clear.cgColor
   }
 
+  override func viewDidMoveToSuperview() {
+    super.viewDidMoveToSuperview()
+    autoresizingMask = [.width, .height]
+  }
+
   @available(*, unavailable)
   required init?(coder: NSCoder) {
     nil
@@ -158,10 +163,13 @@ final class FileDragHostView: NSView, NSDraggingSource {
     beginDragging(fileURL: fileURL, event: event)
   }
 
-  override func mouseUp(with: NSEvent) {
-    RepositoryDragAccess.endAccessForActiveDrag()
-    mouseDownEvent = nil
-    dragSessionBegan = false
+  override func mouseUp(with event: NSEvent) {
+    defer {
+      RepositoryDragAccess.endAccessForActiveDrag()
+      mouseDownEvent = nil
+      dragSessionBegan = false
+    }
+
   }
 
   private func beginDragging(fileURL: URL, event: NSEvent) {

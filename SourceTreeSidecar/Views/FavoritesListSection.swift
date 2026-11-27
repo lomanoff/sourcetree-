@@ -52,14 +52,14 @@ private struct FavoriteListNodeView: View {
         }
       } label: {
         FavoriteGroupLabel(title: title)
-          .frame(maxWidth: .infinity, alignment: .leading)
-          .bookmarkContextMenuListRowHighlight(bookmarkID: node.id, store: store)
+          .bookmarkListRowInteractiveFrame()
           .favoriteDropTarget(targetID: node.id, store: store)
           .overlay {
             FavoriteGroupContextOverlay(store: store, groupID: node.id, groupTitle: title)
               .frame(maxWidth: .infinity, maxHeight: .infinity)
           }
       }
+      .bookmarkContextMenuListRowHighlight(bookmarkID: node.id, store: store)
     }
   }
 
@@ -85,6 +85,7 @@ private struct FavoriteGroupLabel: View {
         .font(.system(size: 13))
         .foregroundStyle(.primary)
         .lineLimit(1)
+      Spacer(minLength: 0)
     }
   }
 }

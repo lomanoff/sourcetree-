@@ -20,7 +20,10 @@ struct ContentView: View {
       footer
     }
     .frame(maxWidth: .infinity, maxHeight: .infinity)
-    .frame(minWidth: 260, minHeight: 360)
+    .frame(
+      minWidth: store.detailSelection == nil ? 260 : SidecarWindowLayout.compactWithDetailWidth,
+      minHeight: 360
+    )
     .onAppear {
       store.reload()
       store.refreshSourcetreeAvailability()
@@ -131,22 +134,31 @@ struct ContentView: View {
   }
 
   private var treeList: some View {
-    Group {
-      if store.isLoading {
-        ProgressView().controlSize(.small).frame(maxWidth: .infinity, maxHeight: .infinity)
-      } else if store.isSearchActive {
-        searchResultsPanel
-      } else if store.repositoryCount == 0 {
-        ContentUnavailableView(languageStore.t(.noBookmarks), systemImage: "tray")
-          .symbolRenderingMode(.hierarchical)
-      } else {
-        browseTreePanel
+    HStack(spacing: 0) {
+      Group {
+        if store.isLoading {
+          SidecarLoadingView(title: languageStore.t(.loadingBookmarks))
+        } else if store.isSearchActive {
+          searchResultsPanel
+        } else if store.repositoryCount == 0 {
+          ContentUnavailableView(languageStore.t(.noBookmarks), systemImage: "tray")
+            .symbolRenderingMode(.hierarchical)
+        } else {
+          browseTreePanel
+        }
+      }
+      .frame(maxWidth: .infinity, maxHeight: .infinity)
+
+      if store.detailSelection != nil {
+        BookmarkDetailPanel(store: store)
+          .frame(width: SidecarWindowLayout.detailPanelWidth)
       }
     }
     .frame(maxWidth: .infinity, maxHeight: .infinity)
     .padding(.horizontal, 6)
     .animation(.easeInOut(duration: 0.22), value: store.isSearchActive)
     .animation(.easeInOut(duration: 0.22), value: store.searchQuery)
+    .animation(.easeInOut(duration: 0.24), value: store.detailSelection != nil)
   }
 
   private var browseTreePanel: some View {

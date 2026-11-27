@@ -31,6 +31,10 @@ final class FavoriteGroupMenuActions: NSObject {
   @objc func deleteGroup() {
     store?.dissolveFavoriteGroup(groupID: groupID)
   }
+
+  @objc func showDetails() {
+    store?.selectFavoriteGroupDetail(groupID: groupID)
+  }
 }
 
 enum FavoriteGroupContextMenu {
@@ -41,6 +45,15 @@ enum FavoriteGroupContextMenu {
     language: AppLanguage
   ) -> NSMenu {
     let menu = NSMenu()
+
+    let details = NSMenuItem(
+      title: L10n.string(.contextMenuShowDetails, language: language),
+      action: #selector(FavoriteGroupMenuActions.showDetails),
+      keyEquivalent: ""
+    )
+    details.target = handler
+    menu.addItem(details)
+    menu.addItem(.separator())
 
     let rename = NSMenuItem(
       title: L10n.string(.favoriteGroupMenuRename, language: language),

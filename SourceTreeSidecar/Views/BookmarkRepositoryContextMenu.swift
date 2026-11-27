@@ -20,6 +20,10 @@ enum SourceTreeRepositoryMenuCopy {
     let key: L10n.Key = isFavorite ? .repoMenuRemoveFavorite : .repoMenuAddFavorite
     return L10n.string(key, language: language)
   }
+
+  static func showDetails(_ language: AppLanguage) -> String {
+    L10n.string(.contextMenuShowDetails, language: language)
+  }
 }
 
 @MainActor
@@ -53,6 +57,10 @@ final class BookmarkRepositoryMenuActions: NSObject {
 
   @objc func open() {
     store?.openInSourceTree(path)
+  }
+
+  @objc func showDetails() {
+    store?.selectRepositoryDetail(bookmarkID: bookmarkID)
   }
 
   @objc func quickLook() {
@@ -162,6 +170,12 @@ enum BookmarkRepositoryContextMenu {
     )
     menu.addItem(.separator())
 
+    append(
+      menu,
+      title: SourceTreeRepositoryMenuCopy.showDetails(language),
+      action: #selector(BookmarkRepositoryMenuActions.showDetails),
+      target: handler
+    )
     append(menu, title: SourceTreeRepositoryMenuCopy.open(language), action: #selector(BookmarkRepositoryMenuActions.open), target: handler)
     append(menu, title: SourceTreeRepositoryMenuCopy.quickLook(language), action: #selector(BookmarkRepositoryMenuActions.quickLook), target: handler)
     append(menu, title: SourceTreeRepositoryMenuCopy.showInFinder(language), action: #selector(BookmarkRepositoryMenuActions.showInFinder), target: handler)

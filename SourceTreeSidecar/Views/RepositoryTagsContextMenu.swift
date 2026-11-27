@@ -19,6 +19,15 @@ final class BookmarkTagMenuActions: NSObject {
     guard let token = sender.representedObject as? RepositoryTagToken else { return }
     store?.setTag(token.tag, for: bookmarkID)
   }
+
+  @objc func showDetails() {
+    guard let store else { return }
+    if let item = store.bookmark(bookmarkID: bookmarkID), item.isRepository {
+      store.selectRepositoryDetail(bookmarkID: bookmarkID)
+    } else {
+      store.selectBookmarkFolderDetail(bookmarkID: bookmarkID)
+    }
+  }
 }
 
 enum RepositoryTagsContextMenu {

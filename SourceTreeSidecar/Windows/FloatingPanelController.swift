@@ -124,6 +124,23 @@ final class FloatingPanelController: NSObject, SidecarPanelLayoutHandling, NSWin
     presentPanelAggressively()
   }
 
+  func setDetailLayoutActive(_ active: Bool) {
+    guard !isExpandedLayout else { return }
+    let minWidth = active
+      ? SidecarWindowLayout.compactWithDetailWidth
+      : SidecarWindowLayout.minSize.width
+    panel.minSize = NSSize(width: minWidth, height: SidecarWindowLayout.minSize.height)
+    if active, panel.frame.width < minWidth {
+      isProgrammaticResize = true
+      var frame = panel.frame
+      frame.size.width = minWidth
+      setPanelFrame(frame)
+      isProgrammaticResize = false
+      compactFrame = panel.frame
+    }
+    refreshChromeForCurrentSize()
+  }
+
   func toggleExpandedLayout() {
     if isExpandedLayout {
       exitExpandedLayout()

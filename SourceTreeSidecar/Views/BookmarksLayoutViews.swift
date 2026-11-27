@@ -2,12 +2,19 @@ import SwiftUI
 
 enum BookmarkListChrome {
   static let rowInsets = EdgeInsets(top: 3, leading: 4, bottom: 3, trailing: 6)
+  static let rowMinHeight: CGFloat = 28
 }
 
 extension View {
   func bookmarkListRowStyle() -> some View {
     listRowInsets(BookmarkListChrome.rowInsets)
       .listRowSeparator(.hidden)
+  }
+
+  /// Кликабельная область на всю ширину и высоту строки списка.
+  func bookmarkListRowInteractiveFrame(alignment: Alignment = .leading) -> some View {
+    frame(maxWidth: .infinity, minHeight: BookmarkListChrome.rowMinHeight, alignment: alignment)
+      .contentShape(Rectangle())
   }
 
   func bookmarkContextMenuListRowHighlight(bookmarkID: String, store: SidecarStore) -> some View {
@@ -21,17 +28,38 @@ private struct BookmarkContextMenuRowListBackground: View {
   let bookmarkID: String
   @ObservedObject var store: SidecarStore
 
+  private var isDetailSelected: Bool {
+    store.detailHighlightRowID == bookmarkID
+  }
+
+  private var isContextMenuSelected: Bool {
+    store.contextMenuBookmarkID == bookmarkID
+  }
+
   var body: some View {
     Group {
-      if store.contextMenuBookmarkID == bookmarkID {
-        RoundedRectangle(cornerRadius: 7, style: .continuous)
-          .fill(Color(nsColor: .selectedContentBackgroundColor).opacity(0.65))
-          .padding(.horizontal, -6)
-          .padding(.vertical, 2)
+      if isDetailSelected {
+        selectionBackground(fill: Color.accentColor.opacity(0.22), stroke: Color.accentColor.opacity(0.42))
+      } else if isContextMenuSelected {
+        selectionBackground(
+          fill: Color(nsColor: .selectedContentBackgroundColor).opacity(0.65),
+          stroke: Color.clear
+        )
       } else {
         Color.clear
       }
     }
+  }
+
+  private func selectionBackground(fill: Color, stroke: Color) -> some View {
+    RoundedRectangle(cornerRadius: 7, style: .continuous)
+      .fill(fill)
+      .overlay {
+        RoundedRectangle(cornerRadius: 7, style: .continuous)
+          .stroke(stroke, lineWidth: stroke == .clear ? 0 : 0.5)
+      }
+      .padding(.horizontal, -8)
+      .padding(.vertical, 1)
   }
 }
 

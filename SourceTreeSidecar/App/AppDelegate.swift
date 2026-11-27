@@ -19,6 +19,9 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
       self?.statusItem?.button?.state = expanded ? .on : .off
     }
     setupStoreObservation()
+    store.onDetailLayoutNeeded = { [weak self] active in
+      self?.panelController?.setDetailLayoutActive(active)
+    }
     store.beginSourcetreeAvailabilityMonitoring()
 
     DispatchQueue.main.async { [weak self] in

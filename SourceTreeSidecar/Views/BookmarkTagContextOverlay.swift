@@ -54,6 +54,14 @@ final class TagContextHostView: NSView {
     menuHandler = handler
     let language = AppLanguageStore.shared.language
     let menu = NSMenu()
+    let details = NSMenuItem(
+      title: L10n.string(.contextMenuShowDetails, language: language),
+      action: #selector(BookmarkTagMenuActions.showDetails),
+      keyEquivalent: ""
+    )
+    details.target = handler
+    menu.addItem(details)
+    menu.addItem(.separator())
     RepositoryTagsContextMenu.appendTagSubmenu(
       to: menu,
       handler: handler,

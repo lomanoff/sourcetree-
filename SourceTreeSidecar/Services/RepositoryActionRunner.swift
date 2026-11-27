@@ -112,6 +112,45 @@ enum RepositoryActionRunner {
     "'" + value.replacingOccurrences(of: "'", with: "'\\''") + "'"
   }
 
+  static func runGitCommand(path: String, command: RepositoryGitCommand, title: String) {
+    let expanded = NSString(string: path).expandingTildeInPath
+    guard command != .commit else {
+      SourcetreeLauncher.openRepository(at: path)
+      return
+    }
+    guard let arguments = command.gitArguments else { return }
+    runGitShowingOutput(repoPath: expanded, arguments: arguments, title: title)
+  }
+
+  static func runGitShowingOutput(repoPath: String, arguments: [String], title: String) {
+    let task = Process()
+    task.executableURL = URL(fileURLWithPath: "/usr/bin/git")
+    task.arguments = ["-C", repoPath] + arguments
+    task.currentDirectoryURL = URL(fileURLWithPath: repoPath, isDirectory: true)
+    let pipe = Pipe()
+    task.standardOutput = pipe
+    task.standardError = pipe
+    do {
+      try task.run()
+    } catch {
+      presentAlert(title: title, message: error.localizedDescription)
+      return
+    }
+    task.waitUntilExit()
+    let data = pipe.fileHandleForReading.readDataToEndOfFile()
+    let log = String(data: data, encoding: .utf8) ?? ""
+    if task.terminationStatus != 0 {
+      presentAlert(
+        title: title,
+        message: log.isEmpty
+          ? L10n.string(.detailGitFailed, language: AppLanguageStore.shared.language)
+          : log
+      )
+    } else if !log.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty {
+      presentAlert(title: title, message: log)
+    }
+  }
+
   private static func gitOutput(repoPath: String, arguments: [String]) -> String? {
     let task = Process()
     task.executableURL = URL(fileURLWithPath: "/usr/bin/git")

@@ -66,6 +66,16 @@ enum FavoriteListEditor {
     items.append(.repository(bookmarkID))
   }
 
+  static func findItem(withID id: String, in items: [FavoriteListItem]) -> FavoriteListItem? {
+    for node in items {
+      if node.id == id { return node }
+      if case let .group(_, children) = node.kind, let found = findItem(withID: id, in: children) {
+        return found
+      }
+    }
+    return nil
+  }
+
   static func renameGroup(id: String, title: String, in items: inout [FavoriteListItem]) -> Bool {
     mutateItem(id: id, in: &items) { item in
       guard case let .group(_, children) = item.kind else { return false }

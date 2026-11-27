@@ -71,7 +71,7 @@ struct BookmarkFolderRow: View {
       style: .folder,
       tag: store.tag(for: item.id)
     )
-    .frame(maxWidth: .infinity, alignment: .leading)
+    .bookmarkListRowInteractiveFrame()
     .overlay {
       BookmarkTagContextOverlay(store: store, bookmarkID: item.id)
         .frame(maxWidth: .infinity, maxHeight: .infinity)
@@ -95,13 +95,11 @@ struct BookmarkOutlineRow: View {
         tag: store.tag(for: item.id),
         showsFavoriteStar: store.favoritesLayout == .byTag && isFavorite
       )
-      .frame(maxWidth: .infinity, alignment: .leading)
 
       Group {
         switch interaction {
         case .tree:
           rowLabel
-            .frame(maxWidth: .infinity, alignment: .leading)
             .overlay {
               BookmarkFileDragSource(
                 store: store,
@@ -114,7 +112,6 @@ struct BookmarkOutlineRow: View {
 
         case .favoritesList:
           rowLabel
-            .frame(maxWidth: .infinity, alignment: .leading)
             .overlay {
               BookmarkFileDragSource(
                 store: store,
@@ -132,6 +129,7 @@ struct BookmarkOutlineRow: View {
             )
         }
       }
+      .bookmarkListRowInteractiveFrame()
       .bookmarkContextMenuListRowHighlight(bookmarkID: item.id, store: store)
     }
   }
