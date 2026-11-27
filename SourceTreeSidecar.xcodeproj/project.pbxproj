@@ -25,7 +25,6 @@
 		50617B01B6C8F271633EB259 /* SourceTreeCustomActionsReader.swift in Sources */ = {isa = PBXBuildFile; fileRef = 3EF335BBCF26D8D41DA8F53C /* SourceTreeCustomActionsReader.swift */; };
 		5290F697CF0B93DF39913E41 /* LanguageSettingsSection.swift in Sources */ = {isa = PBXBuildFile; fileRef = F5AE7B2FC6124772A66D451D /* LanguageSettingsSection.swift */; };
 		5546ACE1377258E206AE709F /* SearchEmptyResultsView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 0CBB2CE0B7F2710B6CBB07BA /* SearchEmptyResultsView.swift */; };
-		8A9B0C1D2E3F405162738495 /* SidecarLoadingView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 7B8A9C0D1E2F304150627384 /* SidecarLoadingView.swift */; };
 		5678222D5759DE74D7554266 /* SourceTreeBookmarksReader.swift in Sources */ = {isa = PBXBuildFile; fileRef = D093814CCEF4708565C06B80 /* SourceTreeBookmarksReader.swift */; };
 		58D1C309315E71063380AE07 /* SidecarWindowLayout.swift in Sources */ = {isa = PBXBuildFile; fileRef = 0C86038521631AFFC6891AE2 /* SidecarWindowLayout.swift */; };
 		5A1D9E3B7C4F6082A1B2C3D4 /* BookmarkDetailPanel.swift in Sources */ = {isa = PBXBuildFile; fileRef = 4B2C9D8E6F1A30591E0F4A2B /* BookmarkDetailPanel.swift */; };
@@ -33,14 +32,16 @@
 		620ECA1E51FF6C67B3CCE142 /* BookmarkFileDragSource.swift in Sources */ = {isa = PBXBuildFile; fileRef = B27DAAD29C347F42C570D6CA /* BookmarkFileDragSource.swift */; };
 		650EA6E31C8E165B484E528F /* FavoriteListItem.swift in Sources */ = {isa = PBXBuildFile; fileRef = FCA1E335DB96FF01211DF640 /* FavoriteListItem.swift */; };
 		686074818DC12A87E6F1122D /* BookmarkTreeView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 8E1F7BBE3B7A6F006667496D /* BookmarkTreeView.swift */; };
+		6C3F105D9E6172A4C3D4E5F6 /* RepositoryGitSnapshot.swift in Sources */ = {isa = PBXBuildFile; fileRef = 2F9A8B6C4D1E08370A9B2C3D /* RepositoryGitSnapshot.swift */; };
 		75D39B0F7A15E931AEF4FD76 /* FavoriteListEditor.swift in Sources */ = {isa = PBXBuildFile; fileRef = E1D4B48983D16B1C0BAF0D10 /* FavoriteListEditor.swift */; };
+		7D40216E0F7283B5D4E5F6A7 /* RepositoryGitStatusReader.swift in Sources */ = {isa = PBXBuildFile; fileRef = 1E8A7A5B3C0D97260B8A1B2C /* RepositoryGitStatusReader.swift */; };
 		7E148A82A16EF08781E1D046 /* AppMain.swift in Sources */ = {isa = PBXBuildFile; fileRef = 834CDCA5BADB642FC447CE14 /* AppMain.swift */; };
 		7E20BF82D645AE75F401150A /* BookmarkTreeSupport.swift in Sources */ = {isa = PBXBuildFile; fileRef = 79B2FFE9065506C1FE3E413C /* BookmarkTreeSupport.swift */; };
 		7EC626082CA6FAD613A1416D /* StickDockingSection.swift in Sources */ = {isa = PBXBuildFile; fileRef = 4A09A66F60DC26C91E9800B1 /* StickDockingSection.swift */; };
 		7F54258B9F7F8C5FAB901367 /* AppLanguage.swift in Sources */ = {isa = PBXBuildFile; fileRef = B2F8475C89298607DA3F54DB /* AppLanguage.swift */; };
-		6C3F105D9E6172A4C3D4E5F6 /* RepositoryGitSnapshot.swift in Sources */ = {isa = PBXBuildFile; fileRef = 2F9A8B6C4D1E08370A9B2C3D /* RepositoryGitSnapshot.swift */; };
-		7D40216E0F7283B5D4E5F6A7 /* RepositoryGitStatusReader.swift in Sources */ = {isa = PBXBuildFile; fileRef = 1E8A7A5B3C0D97260B8A1B2C /* RepositoryGitStatusReader.swift */; };
 		883420FDC052A4D50C10D932 /* RepositoryActionRunner.swift in Sources */ = {isa = PBXBuildFile; fileRef = D3303A007708152FC4F5A4F7 /* RepositoryActionRunner.swift */; };
+		8A9B0C1D2E3F405162738495 /* SidecarLoadingView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 7B8A9C0D1E2F304150627384 /* SidecarLoadingView.swift */; };
+		9C0D1E2F30415062738495A6 /* Assets.xcassets in Resources */ = {isa = PBXBuildFile; fileRef = 8B9C0D1E2F30415062738495A7 /* Assets.xcassets */; };
 		8CE74EF9E34169AFAFB5554C /* RefreshBookmarksSection.swift in Sources */ = {isa = PBXBuildFile; fileRef = 56E80233783A120928DC2216 /* RefreshBookmarksSection.swift */; };
 		98DD3D4D28E0BDD260B58B5F /* SourcetreeNewMenuActions.swift in Sources */ = {isa = PBXBuildFile; fileRef = D5B394F61051CF43359DBD47 /* SourcetreeNewMenuActions.swift */; };
 		991B2394A4EAC32422C38D91 /* RepositoryTagDot.swift in Sources */ = {isa = PBXBuildFile; fileRef = EE6BD463D9D4239A91427F28 /* RepositoryTagDot.swift */; };
@@ -71,21 +72,20 @@
 		00491A54B8FA157CDC5296AE /* AppBranding.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = AppBranding.swift; sourceTree = "<group>"; };
 		02DE31F8396563D384BA997C /* L10n.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = L10n.swift; sourceTree = "<group>"; };
 		08E9DD13C7B79A81535193C4 /* BookmarkRepositoryContextMenu.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = BookmarkRepositoryContextMenu.swift; sourceTree = "<group>"; };
-		1E8A7A5B3C0D97260B8A1B2C /* RepositoryGitStatusReader.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = RepositoryGitStatusReader.swift; sourceTree = "<group>"; };
-		2F9A8B6C4D1E08370A9B2C3D /* RepositoryGitSnapshot.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = RepositoryGitSnapshot.swift; sourceTree = "<group>"; };
-		3A1B8C7D5E0F29480D9E3F1A /* BookmarkDetailSelection.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = BookmarkDetailSelection.swift; sourceTree = "<group>"; };
-		4B2C9D8E6F1A30591E0F4A2B /* BookmarkDetailPanel.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = BookmarkDetailPanel.swift; sourceTree = "<group>"; };
 		0C5D5F3C0ED9C34A9C8E04D3 /* BrowseByTagSection.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = BrowseByTagSection.swift; sourceTree = "<group>"; };
 		0C86038521631AFFC6891AE2 /* SidecarWindowLayout.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = SidecarWindowLayout.swift; sourceTree = "<group>"; };
 		0CBB2CE0B7F2710B6CBB07BA /* SearchEmptyResultsView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = SearchEmptyResultsView.swift; sourceTree = "<group>"; };
-		7B8A9C0D1E2F304150627384 /* SidecarLoadingView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = SidecarLoadingView.swift; sourceTree = "<group>"; };
 		11859AEDE54202F98A8E9860 /* KeyedPlistObjectResolver.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = KeyedPlistObjectResolver.swift; sourceTree = "<group>"; };
+		1E8A7A5B3C0D97260B8A1B2C /* RepositoryGitStatusReader.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = RepositoryGitStatusReader.swift; sourceTree = "<group>"; };
 		20892BFAF2E22AD75023D8F0 /* FavoriteGroupContextMenu.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = FavoriteGroupContextMenu.swift; sourceTree = "<group>"; };
 		29136224FBA5B2E270B0E184 /* AppDelegate.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = AppDelegate.swift; sourceTree = "<group>"; };
+		2F9A8B6C4D1E08370A9B2C3D /* RepositoryGitSnapshot.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = RepositoryGitSnapshot.swift; sourceTree = "<group>"; };
+		3A1B8C7D5E0F29480D9E3F1A /* BookmarkDetailSelection.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = BookmarkDetailSelection.swift; sourceTree = "<group>"; };
 		3EF335BBCF26D8D41DA8F53C /* SourceTreeCustomActionsReader.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = SourceTreeCustomActionsReader.swift; sourceTree = "<group>"; };
 		4A09A66F60DC26C91E9800B1 /* StickDockingSection.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = StickDockingSection.swift; sourceTree = "<group>"; };
 		4A5DFBA3E7F47DC05AA4BE4D /* StickPermissionGuideView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = StickPermissionGuideView.swift; sourceTree = "<group>"; };
 		4AB60C374EF7F385F90C1B5B /* HelpersPersistence.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = HelpersPersistence.swift; sourceTree = "<group>"; };
+		4B2C9D8E6F1A30591E0F4A2B /* BookmarkDetailPanel.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = BookmarkDetailPanel.swift; sourceTree = "<group>"; };
 		4CE49BBA80122DCE25B453E6 /* BookmarkTagContextOverlay.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = BookmarkTagContextOverlay.swift; sourceTree = "<group>"; };
 		4DC40F0DD7FEA2976E99F6A7 /* MacTextInputAlert.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = MacTextInputAlert.swift; sourceTree = "<group>"; };
 		54CFCF29D2E4B6E647FFDB64 /* RepositoryTagsContextMenu.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = RepositoryTagsContextMenu.swift; sourceTree = "<group>"; };
@@ -96,6 +96,8 @@
 		5FFE74B4E7732ADD7F652AFD /* SourceTreeSidecar.entitlements */ = {isa = PBXFileReference; lastKnownFileType = text.plist.entitlements; path = SourceTreeSidecar.entitlements; sourceTree = "<group>"; };
 		7827B58B076130D85FF58A03 /* FavoriteTagSection.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = FavoriteTagSection.swift; sourceTree = "<group>"; };
 		79B2FFE9065506C1FE3E413C /* BookmarkTreeSupport.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = BookmarkTreeSupport.swift; sourceTree = "<group>"; };
+		7B8A9C0D1E2F304150627384 /* SidecarLoadingView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = SidecarLoadingView.swift; sourceTree = "<group>"; };
+		8B9C0D1E2F30415062738495A7 /* Assets.xcassets */ = {isa = PBXFileReference; lastKnownFileType = folder.assetcatalog; path = Assets.xcassets; sourceTree = "<group>"; };
 		834CDCA5BADB642FC447CE14 /* AppMain.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = AppMain.swift; sourceTree = "<group>"; };
 		84A363AE4E3B3F7DF776FEE0 /* SourcetreeApp.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = SourcetreeApp.swift; sourceTree = "<group>"; };
 		87C7DEB747167FBD477E7D70 /* SourcetreeLauncher.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = SourcetreeLauncher.swift; sourceTree = "<group>"; };
@@ -264,6 +266,7 @@
 		EDAD7C810B74586E533418BB /* SourceTreeSidecar */ = {
 			isa = PBXGroup;
 			children = (
+				8B9C0D1E2F30415062738495A7 /* Assets.xcassets */,
 				5FFE74B4E7732ADD7F652AFD /* SourceTreeSidecar.entitlements */,
 				6E9DEDC2F02F8DA6655AEF15 /* App */,
 				407BA8F74309E89558F9C0AF /* Localization */,
@@ -285,6 +288,7 @@
 			buildConfigurationList = E1191FBFE1557B7FAB111D1D /* Build configuration list for PBXNativeTarget "SourceTreeSidecar" */;
 			buildPhases = (
 				0E1782BA5FAC43B3EDC7B08A /* Sources */,
+				F1A2B3C4D5E60718293A4B5C /* Resources */,
 			);
 			buildRules = (
 			);
@@ -329,6 +333,17 @@
 			);
 		};
 /* End PBXProject section */
+
+/* Begin PBXResourcesBuildPhase section */
+		F1A2B3C4D5E60718293A4B5C /* Resources */ = {
+			isa = PBXResourcesBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+				9C0D1E2F30415062738495A6 /* Assets.xcassets in Resources */,
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+/* End PBXResourcesBuildPhase section */
 
 /* Begin PBXSourcesBuildPhase section */
 		0E1782BA5FAC43B3EDC7B08A /* Sources */ = {
@@ -404,9 +419,11 @@
 			buildSettings = {
 				ASSETCATALOG_COMPILER_APPICON_NAME = AppIcon;
 				CODE_SIGN_ENTITLEMENTS = SourceTreeSidecar/SourceTreeSidecar.entitlements;
+				"CODE_SIGN_IDENTITY[sdk=macosx*]" = "Apple Development";
 				CODE_SIGN_STYLE = Automatic;
 				COMBINE_HIDPI_IMAGES = YES;
 				CURRENT_PROJECT_VERSION = 1;
+				DEVELOPMENT_TEAM = S7U77ASGBL;
 				ENABLE_HARDENED_RUNTIME = NO;
 				GENERATE_INFOPLIST_FILE = YES;
 				INFOPLIST_KEY_CFBundleDisplayName = "SourceTree Helpers";
@@ -493,9 +510,11 @@
 			buildSettings = {
 				ASSETCATALOG_COMPILER_APPICON_NAME = AppIcon;
 				CODE_SIGN_ENTITLEMENTS = SourceTreeSidecar/SourceTreeSidecar.entitlements;
+				"CODE_SIGN_IDENTITY[sdk=macosx*]" = "Apple Development";
 				CODE_SIGN_STYLE = Automatic;
 				COMBINE_HIDPI_IMAGES = YES;
 				CURRENT_PROJECT_VERSION = 1;
+				DEVELOPMENT_TEAM = S7U77ASGBL;
 				ENABLE_HARDENED_RUNTIME = NO;
 				GENERATE_INFOPLIST_FILE = YES;
 				INFOPLIST_KEY_CFBundleDisplayName = "SourceTree Helpers";
