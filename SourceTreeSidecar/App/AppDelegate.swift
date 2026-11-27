@@ -53,12 +53,13 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
   @objc private func statusItemClicked(_ sender: NSStatusBarButton) {
     let event = NSApp.currentEvent
     if event?.type == .rightMouseUp {
+      let language = AppLanguageStore.shared.language
       let menu = NSMenu()
-      menu.addItem(withTitle: "Показать панель", action: #selector(togglePanel), keyEquivalent: "")
-      menu.addItem(withTitle: "Привязать к Sourcetree", action: #selector(snapToSourceTree), keyEquivalent: "")
-      menu.addItem(withTitle: "Обновить закладки", action: #selector(reloadBookmarks), keyEquivalent: "r")
+      menu.addItem(withTitle: L10n.string(.statusShowPanel, language: language), action: #selector(togglePanel), keyEquivalent: "")
+      menu.addItem(withTitle: L10n.string(.statusSnapToSourcetree, language: language), action: #selector(snapToSourceTree), keyEquivalent: "")
+      menu.addItem(withTitle: L10n.string(.statusReloadBookmarks, language: language), action: #selector(reloadBookmarks), keyEquivalent: "r")
       menu.addItem(.separator())
-      menu.addItem(withTitle: "Выход", action: #selector(quit), keyEquivalent: "q")
+      menu.addItem(withTitle: L10n.string(.statusQuit, language: language), action: #selector(quit), keyEquivalent: "q")
       for item in menu.items { item.target = self }
       menu.popUp(positioning: nil, at: NSPoint(x: 0, y: sender.bounds.height), in: sender)
       return

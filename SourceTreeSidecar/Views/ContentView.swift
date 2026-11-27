@@ -3,7 +3,10 @@ import SwiftUI
 
 struct ContentView: View {
   @ObservedObject var store: SidecarStore
+  @ObservedObject private var languageStore = AppLanguageStore.shared
   @State private var showsDockingSettings = false
+
+  private var lang: AppLanguage { languageStore.language }
 
   var body: some View {
     VStack(alignment: .leading, spacing: 0) {
@@ -47,7 +50,7 @@ struct ContentView: View {
       VStack(alignment: .leading, spacing: 2) {
         Text(AppBranding.name)
           .font(.system(size: 14, weight: .semibold))
-        Text("\(store.repositoryCount) репозиториев")
+        Text(L10n.format(.repositoryCount, language: lang, store.repositoryCount))
           .font(.caption2)
           .foregroundStyle(.secondary)
       }
@@ -55,13 +58,36 @@ struct ContentView: View {
       Spacer(minLength: 4)
 
       HStack(spacing: 6) {
-        Button { store.reload() } label: {
-          Image(systemName: "arrow.clockwise")
+        Menu {
+          Button(SourceTreeNewMenuCopy.cloneFromURL(lang)) {
+            SourcetreeNewMenuActions.cloneFromURL()
+          }
+          Button(SourceTreeNewMenuCopy.createRemoteRepository(lang)) {
+            SourcetreeNewMenuActions.createRemoteRepository()
+          }
+          Divider()
+          Button(SourceTreeNewMenuCopy.addExistingLocalRepository(lang)) {
+            SourcetreeNewMenuActions.addExistingLocalRepository(store: store)
+          }
+          Button(SourceTreeNewMenuCopy.createLocalRepository(lang)) {
+            SourcetreeNewMenuActions.createLocalRepository(store: store)
+          }
+          Button(SourceTreeNewMenuCopy.scanDirectory(lang)) {
+            SourcetreeNewMenuActions.scanDirectory()
+          }
+          Divider()
+          Button(SourceTreeNewMenuCopy.newRepositoryGroup(lang)) {
+            SourcetreeNewMenuActions.newRepositoryGroup(store: store)
+          }
+        } label: {
+          Image(systemName: "folder.badge.plus")
             .font(.system(size: 13, weight: .medium))
             .frame(width: 28, height: 28)
         }
+        .menuStyle(.borderlessButton)
+        .menuIndicator(.hidden)
         .buttonStyle(GlassIconButtonStyle())
-        .help("Обновить из browser.plist")
+        .help(languageStore.t(.helpNewMenu))
 
         Button { showsDockingSettings.toggle() } label: {
           Image(systemName: "gearshape")
@@ -77,7 +103,7 @@ struct ContentView: View {
             }
         }
         .buttonStyle(GlassIconButtonStyle())
-        .help("Настройки привязки к Sourcetree")
+        .help(languageStore.t(.helpDockingSettings))
         .popover(isPresented: $showsDockingSettings, arrowEdge: .top) {
           DockingSettingsPopover(store: store)
         }
@@ -108,51 +134,76 @@ struct ContentView: View {
     Group {
       if store.isLoading {
         ProgressView().controlSize(.small).frame(maxWidth: .infinity, maxHeight: .infinity)
-      } else if store.filteredRoots.isEmpty && !store.showsFavoritesSection {
-        ContentUnavailableView("Нет закладок", systemImage: "tray")
+      } else if store.isSearchActive {
+        searchResultsPanel
+      } else if store.browseRoots.isEmpty && !store.showsFavoritesSection {
+        ContentUnavailableView(languageStore.t(.noBookmarks), systemImage: "tray")
           .symbolRenderingMode(.hierarchical)
       } else {
-        List {
-          if store.showsFavoritesSection {
-            Section {
-              ForEach(store.favoriteRepositories) { item in
-                BookmarkOutlineRow(item: item, store: store, interaction: .favoritesList)
-                  .listRowInsets(EdgeInsets(top: 3, leading: 4, bottom: 3, trailing: 6))
-                  .listRowBackground(Color.clear)
-                  .listRowSeparator(.hidden)
-              }
-              .onMove { source, destination in
-                withAnimation(.spring(response: 0.32, dampingFraction: 0.86)) {
-                  store.moveFavorites(from: source, to: destination)
-                }
-              }
-            } header: {
-              HStack(spacing: 6) {
-                Text("Избранное")
-                  .font(.caption.weight(.semibold))
-                  .foregroundStyle(.secondary)
-                Spacer(minLength: 4)
-                Image(systemName: "star")
-                  .font(.system(size: 11, weight: .medium))
-                  .foregroundStyle(Color.secondary.opacity(0.72))
-                  .accessibilityHidden(true)
-              }
-              .textCase(nil)
-            }
-          }
-
-          BookmarkTreeView(items: store.filteredRoots, store: store)
-            .listRowInsets(EdgeInsets(top: 3, leading: 4, bottom: 3, trailing: 6))
-            .listRowBackground(Color.clear)
-            .listRowSeparator(.hidden)
-        }
-        .listStyle(.sidebar)
-        .scrollContentBackground(.hidden)
-        .environment(\.controlSize, .regular)
+        browseTreePanel
       }
     }
     .frame(maxWidth: .infinity, maxHeight: .infinity)
     .padding(.horizontal, 6)
+    .animation(.easeInOut(duration: 0.22), value: store.isSearchActive)
+    .animation(.easeInOut(duration: 0.22), value: store.searchQuery)
+  }
+
+  private var browseTreePanel: some View {
+    List {
+      if store.showsFavoritesSection {
+        FavoritesListSection(store: store)
+      }
+
+      BookmarkTreeView(items: store.browseRoots, store: store)
+        .listRowInsets(EdgeInsets(top: 3, leading: 4, bottom: 3, trailing: 6))
+        .listRowBackground(Color.clear)
+        .listRowSeparator(.hidden)
+    }
+    .listStyle(.sidebar)
+    .scrollContentBackground(.hidden)
+    .environment(\.controlSize, .regular)
+  }
+
+  @ViewBuilder
+  private var searchResultsPanel: some View {
+    if store.searchResults.isEmpty {
+      SearchEmptyResultsView(query: store.searchQuery) {
+        store.clearSearch()
+      }
+    } else {
+      List {
+        Section {
+          BookmarkTreeView(items: store.searchResults, store: store, expandAllFolders: true)
+            .listRowInsets(EdgeInsets(top: 3, leading: 4, bottom: 3, trailing: 6))
+            .listRowBackground(Color.clear)
+            .listRowSeparator(.hidden)
+        } header: {
+          searchResultsSectionHeader
+        }
+      }
+      .listStyle(.sidebar)
+      .scrollContentBackground(.hidden)
+      .environment(\.controlSize, .regular)
+    }
+  }
+
+  private var searchResultsSectionHeader: some View {
+    HStack(spacing: 8) {
+      Image(systemName: "magnifyingglass")
+        .font(.caption.weight(.semibold))
+        .foregroundStyle(Color.accentColor.opacity(0.9))
+      Text(store.searchQuery)
+        .font(.caption.weight(.semibold))
+        .foregroundStyle(.primary)
+        .lineLimit(1)
+        .truncationMode(.middle)
+      Spacer(minLength: 4)
+      Text(L10n.format(.searchMatchCount, language: lang, store.searchMatchCount))
+        .font(.caption2)
+        .foregroundStyle(.secondary)
+    }
+    .textCase(nil)
   }
 
   private var footer: some View {
@@ -161,9 +212,22 @@ struct ContentView: View {
         Image(systemName: "magnifyingglass")
           .foregroundStyle(.secondary)
           .font(.caption)
-        TextField("Поиск", text: $store.searchText)
+        TextField(languageStore.t(.searchPlaceholder), text: $store.searchText)
           .textFieldStyle(.plain)
           .font(.system(size: 13))
+
+        if store.isSearchActive {
+          Button {
+            store.clearSearch()
+          } label: {
+            Image(systemName: "xmark.circle.fill")
+              .font(.system(size: 14))
+              .symbolRenderingMode(.hierarchical)
+              .foregroundStyle(.secondary)
+          }
+          .buttonStyle(.plain)
+          .accessibilityLabel(languageStore.t(.searchClearAction))
+        }
       }
       .padding(.horizontal, 10)
       .padding(.vertical, 8)
@@ -176,13 +240,16 @@ struct ContentView: View {
 
 private struct DockingSettingsPopover: View {
   @ObservedObject var store: SidecarStore
+  @ObservedObject private var languageStore = AppLanguageStore.shared
 
   var body: some View {
     VStack(alignment: .leading, spacing: 12) {
-      Text("Настройки")
+      Text(languageStore.t(.settingsTitle))
         .font(.system(size: 13, weight: .semibold))
 
+      LanguageSettingsSection()
       StickDockingSection(store: store)
+      RefreshBookmarksSection(store: store)
     }
     .padding(14)
     .frame(width: 308)
@@ -190,17 +257,23 @@ private struct DockingSettingsPopover: View {
   }
 }
 
-private struct GlassIconButtonStyle: ButtonStyle {
-  func makeBody(configuration: Configuration) -> some View {
-    configuration.label
-      .foregroundStyle(Color.white.opacity(0.9))
+private extension View {
+  func glassHeaderIconCircle(isPressed: Bool = false) -> some View {
+    foregroundStyle(Color.white.opacity(0.9))
       .background {
         Circle()
-          .fill(Color.white.opacity(configuration.isPressed ? 0.08 : 0.14))
+          .fill(Color.white.opacity(isPressed ? 0.08 : 0.14))
       }
       .overlay {
         Circle().stroke(Color.white.opacity(0.22), lineWidth: 0.5)
       }
+  }
+}
+
+private struct GlassIconButtonStyle: ButtonStyle {
+  func makeBody(configuration: Configuration) -> some View {
+    configuration.label
+      .glassHeaderIconCircle(isPressed: configuration.isPressed)
       .scaleEffect(configuration.isPressed ? 0.94 : 1)
   }
 }

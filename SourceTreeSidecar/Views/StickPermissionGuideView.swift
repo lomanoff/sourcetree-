@@ -2,15 +2,18 @@ import SwiftUI
 
 struct StickPermissionGuideView: View {
   let missing: [SidecarPermissions.Kind]
+  let language: AppLanguage
+
+  private func t(_ key: L10n.Key) -> String { L10n.string(key, language: language) }
 
   var body: some View {
     VStack(alignment: .leading, spacing: 10) {
-      Label("Нужен доступ macOS", systemImage: "hand.raised.circle.fill")
+      Label(t(.permissionsMacAccessTitle), systemImage: "hand.raised.circle.fill")
         .font(.system(size: 12, weight: .semibold))
         .symbolRenderingMode(.hierarchical)
         .foregroundStyle(.secondary)
 
-      Text("Включите пункты ниже и добавьте \(AppBranding.name) в список. Системные диалоги не показываем — только переход в «Системные настройки».")
+      Text(String(format: t(.permissionsMacAccessBody), AppBranding.name))
         .font(.system(size: 11))
         .foregroundStyle(.secondary)
         .fixedSize(horizontal: false, vertical: true)
@@ -21,7 +24,7 @@ struct StickPermissionGuideView: View {
         }
       }
 
-      Button("Показать системный запрос доступа") {
+      Button(t(.permissionsShowSystemPrompt)) {
         SidecarPermissions.showAccessibilitySystemPromptIfFirstTime()
       }
       .buttonStyle(.link)
@@ -49,16 +52,16 @@ struct StickPermissionGuideView: View {
         .frame(width: 22)
 
       VStack(alignment: .leading, spacing: 2) {
-        Text(kind.title)
+        Text(kind.localizedTitle(language: language))
           .font(.system(size: 12, weight: .medium))
-        Text(kind.subtitle)
+        Text(kind.localizedSubtitle(language: language))
           .font(.system(size: 10))
           .foregroundStyle(.secondary)
       }
 
       Spacer(minLength: 4)
 
-      Button("Открыть") {
+      Button(t(.permissionsOpenSettings)) {
         SidecarPermissions.openSettings(for: kind)
       }
       .controlSize(.small)

@@ -3,6 +3,9 @@ import SwiftUI
 /// Блок привязки в духе «Системные настройки»: строка с иконкой, подпись и switch; положение — иконки.
 struct StickDockingSection: View {
   @ObservedObject var store: SidecarStore
+  @ObservedObject private var languageStore = AppLanguageStore.shared
+
+  private var lang: AppLanguage { languageStore.language }
 
   var body: some View {
     VStack(spacing: 0) {
@@ -15,7 +18,7 @@ struct StickDockingSection: View {
 
       if store.stickToSourcetree, !store.stickPermissionMissing.isEmpty {
         settingsDivider
-        StickPermissionGuideView(missing: store.stickPermissionMissing)
+        StickPermissionGuideView(missing: store.stickPermissionMissing, language: lang)
           .padding(.horizontal, 8)
           .padding(.vertical, 8)
       }
@@ -26,12 +29,12 @@ struct StickDockingSection: View {
 
   private var stickSubtitle: String {
     if !store.canStickToSourcetree {
-      return "Запустите Sourcetree на этом Mac"
+      return languageStore.t(.stickSubtitleLaunchSourcetree)
     }
     if store.stickToSourcetree {
-      return "Панель следует за окном"
+      return languageStore.t(.stickSubtitleFollowing)
     }
-    return "Закрепить панель рядом с окном"
+    return languageStore.t(.stickSubtitleDockBeside)
   }
 
   private var stickRow: some View {
@@ -39,7 +42,7 @@ struct StickDockingSection: View {
       SettingsTintedIcon(systemName: "macwindow.on.rectangle", tint: .accentColor)
 
       VStack(alignment: .leading, spacing: 2) {
-        Text("Привязка к Sourcetree")
+        Text(languageStore.t(.stickTitle))
           .font(.system(size: 13, weight: .medium))
         Text(stickSubtitle)
           .font(.system(size: 11))
@@ -49,7 +52,7 @@ struct StickDockingSection: View {
 
       Spacer(minLength: 8)
 
-      Toggle("Привязка к Sourcetree", isOn: $store.stickToSourcetree)
+      Toggle(languageStore.t(.stickTitle), isOn: $store.stickToSourcetree)
         .toggleStyle(.switch)
         .labelsHidden()
         .disabled(!store.canStickToSourcetree)
@@ -69,29 +72,29 @@ struct StickDockingSection: View {
 
   private var stickHelp: String {
     store.canStickToSourcetree
-      ? "Держать панель рядом с окном Sourcetree"
-      : "Сначала откройте приложение Sourcetree"
+      ? languageStore.t(.stickHelpWhenAvailable)
+      : languageStore.t(.stickHelpLaunchFirst)
   }
 
   private var alignmentRow: some View {
     HStack(alignment: .center, spacing: 12) {
-      Text("Положение")
+      Text(languageStore.t(.stickAlignmentLabel))
         .font(.system(size: 13))
         .foregroundStyle(.primary)
 
       Spacer(minLength: 8)
 
-      Picker("Положение", selection: $store.stickVerticalAlignment) {
+      Picker(languageStore.t(.stickAlignmentLabel), selection: $store.stickVerticalAlignment) {
         ForEach(StickVerticalAlignment.allCases) { option in
           Image(systemName: option.systemImage)
-            .accessibilityLabel(option.title)
+            .accessibilityLabel(option.localizedTitle(language: lang))
             .tag(option)
         }
       }
       .pickerStyle(.segmented)
       .labelsHidden()
       .frame(maxWidth: 132)
-      .help("Вертикальное выравнивание относительно окна Sourcetree")
+      .help(languageStore.t(.stickAlignmentHelp))
     }
     .padding(.horizontal, 12)
     .padding(.vertical, 10)

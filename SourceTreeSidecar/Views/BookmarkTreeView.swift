@@ -4,10 +4,11 @@ import SwiftUI
 struct BookmarkTreeView: View {
   let items: [BookmarkItem]
   @ObservedObject var store: SidecarStore
+  var expandAllFolders = false
 
   var body: some View {
     ForEach(items) { item in
-      BookmarkTreeNode(item: item, store: store)
+      BookmarkTreeNode(item: item, store: store, expandAllFolders: expandAllFolders)
     }
   }
 }
@@ -15,6 +16,7 @@ struct BookmarkTreeView: View {
 private struct BookmarkTreeNode: View {
   let item: BookmarkItem
   @ObservedObject var store: SidecarStore
+  var expandAllFolders = false
 
   var body: some View {
     if item.isRepository, let path = item.path {
@@ -23,7 +25,7 @@ private struct BookmarkTreeNode: View {
     } else {
       DisclosureGroup(isExpanded: isExpanded) {
         if !item.children.isEmpty {
-          BookmarkTreeView(items: item.children, store: store)
+          BookmarkTreeView(items: item.children, store: store, expandAllFolders: expandAllFolders)
             .padding(.leading, 2)
         }
       } label: {
@@ -38,7 +40,10 @@ private struct BookmarkTreeNode: View {
   }
 
   private var isExpanded: Binding<Bool> {
-    Binding(
+    if expandAllFolders {
+      return .constant(true)
+    }
+    return Binding(
       get: { store.expandedBookmarkIDs.contains(item.id) },
       set: { expanded in
         if expanded {
@@ -61,6 +66,7 @@ enum BookmarkRowInteraction {
 struct BookmarkOutlineRow: View {
   let item: BookmarkItem
   @ObservedObject var store: SidecarStore
+  @ObservedObject private var languageStore = AppLanguageStore.shared
   var interaction: BookmarkRowInteraction = .tree
 
   var body: some View {
@@ -69,7 +75,8 @@ struct BookmarkOutlineRow: View {
       let rowLabel = BookmarkRowLabel(
         title: item.name,
         systemImage: "arrow.triangle.branch",
-        style: .repository
+        style: .repository,
+        tag: store.tag(for: item.id)
       )
       .frame(maxWidth: .infinity, alignment: .leading)
 
@@ -80,34 +87,32 @@ struct BookmarkOutlineRow: View {
             .frame(maxWidth: .infinity, alignment: .leading)
             .overlay {
               BookmarkFileDragSource(
+                store: store,
+                bookmarkID: item.id,
                 path: path,
-                isFavorite: isFavorite,
-                onToggleFavorite: { store.toggleFavorite(bookmarkID: item.id) },
-                onOpenInSourceTree: { store.openInSourceTree($0) },
-                onShowInFinder: { store.openInFinder($0) },
-                onCopyPath: { NSPasteboard.general.setString($0, forType: .string) }
+                isFavorite: isFavorite
               )
               .frame(maxWidth: .infinity, maxHeight: .infinity)
             }
-            .help("Двойной клик — Sourcetree. Перетащите — в другое приложение. Правый клик — меню.")
 
         case .favoritesList:
           rowLabel
             .frame(maxWidth: .infinity, alignment: .leading)
-            .contentShape(Rectangle())
-            .bookmarkRepositoryContextMenu(
-              isFavorite: isFavorite,
-              path: path,
-              onToggleFavorite: { store.toggleFavorite(bookmarkID: item.id) },
-              onShowInFinder: { store.openInFinder($0) },
-              onCopyPath: { NSPasteboard.general.setString($0, forType: .string) }
-            )
+            .overlay {
+              BookmarkFileDragSource(
+                store: store,
+                bookmarkID: item.id,
+                path: path,
+                isFavorite: isFavorite,
+                mode: .contextMenuOnly
+              )
+              .frame(maxWidth: .infinity, maxHeight: .infinity)
+            }
             .highPriorityGesture(
               TapGesture(count: 2).onEnded {
                 store.openInSourceTree(path)
               }
             )
-            .help("Двойной клик — Sourcetree. Перетащите строку — порядок. Правый клик — меню.")
         }
       }
     }
@@ -121,6 +126,7 @@ struct BookmarkRowLabel: View {
   let title: String
   let systemImage: String
   let style: Style
+  var tag: RepositoryTagColor?
 
   var body: some View {
     HStack(spacing: 8) {
@@ -130,6 +136,11 @@ struct BookmarkRowLabel: View {
         .foregroundStyle(.primary)
         .lineLimit(1)
         .truncationMode(.middle)
+      Spacer(minLength: 4)
+      if let tag {
+        RepositoryTagDot(color: tag)
+          .accessibilityLabel(tag.localizedName(language: AppLanguageStore.shared.language))
+      }
     }
   }
 

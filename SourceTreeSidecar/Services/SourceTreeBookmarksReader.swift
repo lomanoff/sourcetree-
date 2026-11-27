@@ -17,7 +17,7 @@ enum SourceTreeBookmarksReader {
             throw ReaderError.invalidFormat
         }
 
-        let resolver = ObjectResolver(objects: objects)
+        let resolver = KeyedPlistObjectResolver(objects: objects)
 
         guard let rootContainer = resolver.resolve(rootRef) else {
             throw ReaderError.missingRoot
@@ -35,7 +35,7 @@ enum SourceTreeBookmarksReader {
         return childRefs.compactMap { parseBookmarkNode($0, resolver: resolver) }
     }
 
-    private static func parseBookmarkNode(_ ref: Any, resolver: ObjectResolver) -> BookmarkItem? {
+    private static func parseBookmarkNode(_ ref: Any, resolver: KeyedPlistObjectResolver) -> BookmarkItem? {
         guard let dict = dictionaryPayload(resolver.resolve(ref)) else { return nil }
         guard let rawName = resolver.resolve(dict["name"]) else { return nil }
 
@@ -67,7 +67,7 @@ enum SourceTreeBookmarksReader {
 
     private static func bookmarkStableID(
         dict: [String: Any],
-        resolver: ObjectResolver,
+        resolver: KeyedPlistObjectResolver,
         name: String,
         path: String?
     ) -> String {
@@ -91,54 +91,17 @@ enum SourceTreeBookmarksReader {
         case fileMissing
 
         var errorDescription: String? {
+            localizedMessage(language: HelpersPersistence.Language.load())
+        }
+
+        func localizedMessage(language: AppLanguage) -> String {
+            let key: L10n.Key
             switch self {
-            case .invalidFormat: return "browser.plist имеет неожиданный формат."
-            case .missingRoot: return "Не удалось найти корень дерева закладок."
-            case .fileMissing: return "Файл browser.plist не найден."
+            case .invalidFormat: key = .errorInvalidPlistFormat
+            case .missingRoot: key = .errorMissingBookmarkRoot
+            case .fileMissing: key = .errorBrowserPlistMissing
             }
+            return L10n.string(key, language: language)
         }
-    }
-
-    private struct ObjectResolver {
-        let objects: [Any]
-
-        func resolve(_ value: Any?) -> Any? {
-            guard let value else { return nil }
-            if let index = uidIndex(value) {
-                guard objects.indices.contains(index) else { return nil }
-                return objects[index]
-            }
-            return value
-        }
-
-        func uidIndex(_ value: Any) -> Int? {
-            if value is String || value is Bool || value is NSNull {
-                return nil
-            }
-            if value is [Any] || value is NSArray || value is [String: Any] || value is NSDictionary {
-                return nil
-            }
-
-            let description = String(describing: value)
-            guard description.contains("KeyedArchiverUID") else { return nil }
-            guard let markerRange = description.range(of: "value = ") else { return nil }
-            let digits = description[markerRange.upperBound...].prefix { $0.isNumber }
-            return digits.isEmpty ? nil : Int(digits)
-        }
-
-        func objectReferences(from value: Any?) -> [Any] {
-            guard let value else { return [] }
-            if let refs = value as? [Any] { return refs }
-            if let refs = value as? NSArray as? [Any] { return refs }
-
-            guard let resolved = resolve(value) else { return [] }
-            if let refs = resolved as? [Any] { return refs }
-            if let refs = resolved as? NSArray as? [Any] { return refs }
-            if let container = resolved as? [String: Any], let refs = container["NS.objects"] {
-                return objectReferences(from: refs)
-            }
-            return []
-        }
-
     }
 }

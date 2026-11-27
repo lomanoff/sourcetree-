@@ -75,11 +75,11 @@ enum RepositoryDragAccess {
 
   @MainActor
   private static func requestFolderAccess(for repositoryPath: String) async -> Bool {
+    let language = AppLanguageStore.shared.language
     let panel = NSOpenPanel()
-    panel.title = "Доступ к файлам"
-    panel.message =
-      "Выберите папку репозитория (или родительскую), чтобы перетаскивать её в другие приложения."
-    panel.prompt = "Разрешить"
+    panel.title = L10n.string(.dragAccessPanelTitle, language: language)
+    panel.message = L10n.string(.dragAccessPanelMessage, language: language)
+    panel.prompt = L10n.string(.dragAccessPanelPrompt, language: language)
     panel.canChooseFiles = false
     panel.canChooseDirectories = true
     panel.allowsMultipleSelection = false

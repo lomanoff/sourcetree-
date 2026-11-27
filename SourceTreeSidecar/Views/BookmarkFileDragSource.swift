@@ -2,53 +2,53 @@ import AppKit
 import SwiftUI
 
 /// Полная строка репозитория: drag file URL + контекстное меню по правому клику.
+enum BookmarkFileDragHostMode {
+  /// Drag папки + AppKit-меню по правому клику.
+  case dragAndContextMenu
+  /// Только AppKit-контекстное меню (избранное: левый клик и reorder проходят в List).
+  case contextMenuOnly
+}
+
 struct BookmarkFileDragSource: NSViewRepresentable {
+  @ObservedObject var store: SidecarStore
+  let bookmarkID: String
   let path: String
   let isFavorite: Bool
-  let onToggleFavorite: () -> Void
-  let onOpenInSourceTree: (String) -> Void
-  let onShowInFinder: (String) -> Void
-  let onCopyPath: (String) -> Void
+  var mode: BookmarkFileDragHostMode = .dragAndContextMenu
 
   func makeNSView(context: Context) -> FileDragHostView {
     let view = FileDragHostView()
     view.configure(
+      store: store,
+      bookmarkID: bookmarkID,
       path: path,
       isFavorite: isFavorite,
-      onToggleFavorite: onToggleFavorite,
-      onOpenInSourceTree: onOpenInSourceTree,
-      onShowInFinder: onShowInFinder,
-      onCopyPath: onCopyPath
+      mode: mode
     )
     return view
   }
 
   func updateNSView(_ nsView: FileDragHostView, context: Context) {
     nsView.configure(
+      store: store,
+      bookmarkID: bookmarkID,
       path: path,
       isFavorite: isFavorite,
-      onToggleFavorite: onToggleFavorite,
-      onOpenInSourceTree: onOpenInSourceTree,
-      onShowInFinder: onShowInFinder,
-      onCopyPath: onCopyPath
+      mode: mode
     )
   }
 }
 
 @MainActor
 final class FileDragHostView: NSView, NSDraggingSource {
+  private weak var store: SidecarStore?
+  private var bookmarkID = ""
   private var fileURL: URL?
   private var mouseDownEvent: NSEvent?
   private var dragSessionBegan = false
   private var preparingDragAccess = false
-
   private var isFavorite = false
-  private var onToggleFavorite: (() -> Void)?
-  private var onOpenInSourceTree: ((String) -> Void)?
-  private var onShowInFinder: ((String) -> Void)?
-  private var onCopyPath: ((String) -> Void)?
-  private var menuActions: BookmarkRepositoryMenuActions?
-
+  private var mode: BookmarkFileDragHostMode = .dragAndContextMenu
   override init(frame frameRect: NSRect) {
     super.init(frame: frameRect)
     wantsLayer = true
@@ -61,48 +61,69 @@ final class FileDragHostView: NSView, NSDraggingSource {
   }
 
   func configure(
+    store: SidecarStore,
+    bookmarkID: String,
     path: String,
     isFavorite: Bool,
-    onToggleFavorite: @escaping () -> Void,
-    onOpenInSourceTree: @escaping (String) -> Void,
-    onShowInFinder: @escaping (String) -> Void,
-    onCopyPath: @escaping (String) -> Void
+    mode: BookmarkFileDragHostMode = .dragAndContextMenu
   ) {
+    self.store = store
+    self.bookmarkID = bookmarkID
     self.isFavorite = isFavorite
-    self.onToggleFavorite = onToggleFavorite
-    self.onOpenInSourceTree = onOpenInSourceTree
-    self.onShowInFinder = onShowInFinder
-    self.onCopyPath = onCopyPath
+    self.mode = mode
     let expanded = (path as NSString).expandingTildeInPath
     fileURL = URL(fileURLWithPath: expanded, isDirectory: true)
   }
 
   override func hitTest(_ point: NSPoint) -> NSView? {
     guard bounds.contains(point) else { return nil }
-    return self
+    switch mode {
+    case .dragAndContextMenu:
+      return self
+    case .contextMenuOnly:
+      guard let event = NSApp.currentEvent else { return nil }
+      switch event.type {
+      case .rightMouseDown, .rightMouseUp, .rightMouseDragged:
+        return self
+      default:
+        return nil
+      }
+    }
   }
 
   override func rightMouseDown(with event: NSEvent) {
-    guard let onToggleFavorite, let onShowInFinder, let onCopyPath else { return }
-    let path = fileURL?.path ?? ""
+    presentRepositoryContextMenu(with: event)
+  }
+
+  private func presentRepositoryContextMenu(with event: NSEvent) {
+    guard let store, let fileURL else { return }
+    store.refreshCustomActions()
     let actions = BookmarkRepositoryMenuActions(
-      path: path,
-      onToggleFavorite: onToggleFavorite,
-      onShowInFinder: onShowInFinder,
-      onCopyPath: onCopyPath
+      store: store,
+      path: fileURL.path,
+      bookmarkID: bookmarkID,
+      isFavorite: isFavorite
     )
-    menuActions = actions
-    let menu = BookmarkRepositoryContextMenu.makeMenu(isFavorite: isFavorite, actions: actions)
+    let language = AppLanguageStore.shared.language
+    let menu = BookmarkRepositoryContextMenu.makeMenu(
+      store: store,
+      bookmarkID: bookmarkID,
+      isFavorite: isFavorite,
+      customActions: store.sourcetreeCustomActions,
+      actions: actions,
+      language: language
+    )
     NSMenu.popUpContextMenu(menu, with: event, for: self)
   }
 
   override func mouseDown(with event: NSEvent) {
+    guard mode == .dragAndContextMenu else { return }
     if event.clickCount == 2 && event.modifierFlags.contains(.control) {
       rightMouseDown(with: event)
       return
     }
     if event.clickCount == 2, let path = fileURL?.path {
-      onOpenInSourceTree?(path)
+      store?.openInSourceTree(path)
       mouseDownEvent = nil
       dragSessionBegan = false
       return
@@ -122,6 +143,7 @@ final class FileDragHostView: NSView, NSDraggingSource {
   }
 
   override func mouseDragged(with event: NSEvent) {
+    guard mode == .dragAndContextMenu else { return }
     guard !dragSessionBegan, let mouseDownEvent, let fileURL else { return }
     if preparingDragAccess { return }
 

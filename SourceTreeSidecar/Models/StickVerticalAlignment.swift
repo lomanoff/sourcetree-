@@ -7,12 +7,14 @@ enum StickVerticalAlignment: String, CaseIterable, Identifiable, Hashable {
 
   var id: String { rawValue }
 
-  var title: String {
+  func localizedTitle(language: AppLanguage) -> String {
+    let key: L10n.Key
     switch self {
-    case .top: return "Сверху"
-    case .center: return "По центру"
-    case .bottom: return "Снизу"
+    case .top: key = .stickAlignmentTop
+    case .center: key = .stickAlignmentCenter
+    case .bottom: key = .stickAlignmentBottom
     }
+    return L10n.string(key, language: language)
   }
 
   var systemImage: String {

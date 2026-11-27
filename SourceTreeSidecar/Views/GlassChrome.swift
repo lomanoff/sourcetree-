@@ -62,9 +62,11 @@ private struct GlassCapsuleModifier: ViewModifier {
 
 struct SidecarRootView: View {
   @ObservedObject var store: SidecarStore
+  @ObservedObject private var languageStore = AppLanguageStore.shared
 
   var body: some View {
     ContentView(store: store)
+      .environmentObject(languageStore)
       .padding(3)
       .sidecarGlassShell()
       .clipShape(RoundedRectangle(cornerRadius: SidecarGlass.cornerRadius, style: .continuous))

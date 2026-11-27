@@ -13,23 +13,24 @@ enum SidecarPermissions {
 
     var id: String { rawValue }
 
-    var title: String {
+    func localizedTitle(language: AppLanguage) -> String {
+      let key: L10n.Key
       switch self {
-      case .accessibility: return "Универсальный доступ"
-      case .screenRecording: return "Запись экрана"
-      case .automation: return "Автоматизация"
+      case .accessibility: key = .permissionAccessibilityTitle
+      case .screenRecording: key = .permissionScreenRecordingTitle
+      case .automation: key = .permissionAutomationTitle
       }
+      return L10n.string(key, language: language)
     }
 
-    var subtitle: String {
+    func localizedSubtitle(language: AppLanguage) -> String {
+      let template: L10n.Key
       switch self {
-      case .accessibility:
-        return "Чтобы \(AppBranding.name) видел окно Sourcetree"
-      case .screenRecording:
-        return "Если координаты окна всё ещё не определяются"
-      case .automation:
-        return "Разрешите System Events — запасной способ"
+      case .accessibility: template = .permissionAccessibilitySubtitle
+      case .screenRecording: template = .permissionScreenRecordingSubtitle
+      case .automation: template = .permissionAutomationSubtitle
       }
+      return String(format: L10n.string(template, language: language), AppBranding.name)
     }
 
     var systemImage: String {

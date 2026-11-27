@@ -1,106 +1,217 @@
 import AppKit
-import SwiftUI
 
-enum BookmarkRepositoryMenuCopy {
-  static func favoriteTitle(isFavorite: Bool) -> String {
-    isFavorite ? "Убрать из избранного" : "В избранное"
+enum SourceTreeRepositoryMenuCopy {
+  static func new(_ language: AppLanguage) -> String { L10n.string(.repoMenuNew, language: language) }
+  static func open(_ language: AppLanguage) -> String { L10n.string(.repoMenuOpen, language: language) }
+  static func quickLook(_ language: AppLanguage) -> String { L10n.string(.repoMenuQuickLook, language: language) }
+  static func showInFinder(_ language: AppLanguage) -> String { L10n.string(.repoMenuShowInFinder, language: language) }
+  static func openInTerminal(_ language: AppLanguage) -> String { L10n.string(.repoMenuOpenInTerminal, language: language) }
+  static func rename(_ language: AppLanguage) -> String { L10n.string(.repoMenuRename, language: language) }
+  static func delete(_ language: AppLanguage) -> String { L10n.string(.repoMenuDelete, language: language) }
+  static func convertSSH(_ language: AppLanguage) -> String { L10n.string(.repoMenuConvertSSH, language: language) }
+  static func publishRemote(_ language: AppLanguage) -> String { L10n.string(.repoMenuPublishRemote, language: language) }
+  static func viewRemote(_ language: AppLanguage) -> String { L10n.string(.repoMenuViewRemote, language: language) }
+  static func refreshAvatar(_ language: AppLanguage) -> String { L10n.string(.repoMenuRefreshAvatar, language: language) }
+  static func copyPath(_ language: AppLanguage) -> String { L10n.string(.repoMenuCopyPath, language: language) }
+  static func customActions(_ language: AppLanguage) -> String { L10n.string(.repoMenuCustomActions, language: language) }
+  static func customActionsEmpty(_ language: AppLanguage) -> String { L10n.string(.repoMenuCustomActionsEmpty, language: language) }
+
+  static func favoriteTitle(isFavorite: Bool, language: AppLanguage) -> String {
+    let key: L10n.Key = isFavorite ? .repoMenuRemoveFavorite : .repoMenuAddFavorite
+    return L10n.string(key, language: language)
   }
+}
 
-  static let showInFinder = "Показать в Finder"
-  static let copyPath = "Скопировать путь"
+@MainActor
+final class SourceTreeCustomActionToken: NSObject {
+  let action: SourceTreeCustomAction
+  init(_ action: SourceTreeCustomAction) { self.action = action }
 }
 
 @MainActor
 final class BookmarkRepositoryMenuActions: NSObject {
+  private weak var store: SidecarStore?
   private let path: String
-  private let onToggleFavorite: () -> Void
-  private let onShowInFinder: (String) -> Void
-  private let onCopyPath: (String) -> Void
+  private let bookmarkID: String
+  private let isFavorite: Bool
 
   init(
+    store: SidecarStore,
     path: String,
-    onToggleFavorite: @escaping () -> Void,
-    onShowInFinder: @escaping (String) -> Void,
-    onCopyPath: @escaping (String) -> Void
+    bookmarkID: String,
+    isFavorite: Bool
   ) {
+    self.store = store
     self.path = path
-    self.onToggleFavorite = onToggleFavorite
-    self.onShowInFinder = onShowInFinder
-    self.onCopyPath = onCopyPath
+    self.bookmarkID = bookmarkID
+    self.isFavorite = isFavorite
   }
 
-  @objc func toggleFavorite() {
-    onToggleFavorite()
+  @objc func newRepository() {
+    SourcetreeNewMenuActions.newRepositoryGroup(store: store!)
+  }
+
+  @objc func open() {
+    store?.openInSourceTree(path)
+  }
+
+  @objc func quickLook() {
+    RepositoryActionRunner.quickLook(path: path)
   }
 
   @objc func showInFinder() {
-    onShowInFinder(path)
+    store?.openInFinder(path)
+  }
+
+  @objc func openInTerminal() {
+    RepositoryActionRunner.openInTerminal(path: path)
+  }
+
+  @objc func rename() {
+    SourcetreeLauncher.launchApplication()
+  }
+
+  @objc func deleteRepo() {
+    SourcetreeLauncher.launchApplication()
+  }
+
+  @objc func convertSSH() {
+    SourcetreeLauncher.launchApplication()
+  }
+
+  @objc func publishRemote() {
+    SourcetreeLauncher.launchApplication()
+  }
+
+  @objc func viewRemote() {
+    RepositoryActionRunner.viewRemote(path: path)
+  }
+
+  @objc func refreshAvatar() {
+    RepositoryActionRunner.refreshAvatar(path: path)
+  }
+
+  @objc func toggleFavorite() {
+    store?.toggleFavorite(bookmarkID: bookmarkID)
   }
 
   @objc func copyPath() {
-    onCopyPath(path)
+    let expanded = NSString(string: path).expandingTildeInPath
+    NSPasteboard.general.clearContents()
+    NSPasteboard.general.setString(expanded, forType: .string)
+  }
+
+  @objc func setRepositoryTag(_ sender: NSMenuItem) {
+    guard let token = sender.representedObject as? RepositoryTagToken else { return }
+    store?.setTag(token.tag, for: bookmarkID)
+  }
+
+  @objc func runCustomAction(_ sender: NSMenuItem) {
+    guard let token = sender.representedObject as? SourceTreeCustomActionToken else { return }
+    RepositoryActionRunner.runCustomAction(token.action, repositoryPath: path)
   }
 }
 
 enum BookmarkRepositoryContextMenu {
-  static func makeMenu(isFavorite: Bool, actions: BookmarkRepositoryMenuActions) -> NSMenu {
+  @MainActor
+  private static func appendCustomActionsSubmenu(
+    to menu: NSMenu,
+    actions: [SourceTreeCustomAction],
+    handler: BookmarkRepositoryMenuActions,
+    language: AppLanguage
+  ) {
+    let submenu = NSMenu()
+    if actions.isEmpty {
+      let empty = NSMenuItem(title: SourceTreeRepositoryMenuCopy.customActionsEmpty(language), action: nil, keyEquivalent: "")
+      empty.isEnabled = false
+      submenu.addItem(empty)
+    } else {
+      for action in actions {
+        let item = NSMenuItem(
+          title: action.name,
+          action: #selector(BookmarkRepositoryMenuActions.runCustomAction(_:)),
+          keyEquivalent: ""
+        )
+        item.target = handler
+        item.representedObject = SourceTreeCustomActionToken(action)
+        submenu.addItem(item)
+      }
+    }
+
+    let parent = NSMenuItem(title: SourceTreeRepositoryMenuCopy.customActions(language), action: nil, keyEquivalent: "")
+    parent.submenu = submenu
+    menu.addItem(parent)
+  }
+
+  @MainActor
+  static func makeMenu(
+    store: SidecarStore,
+    bookmarkID: String,
+    isFavorite: Bool,
+    customActions: [SourceTreeCustomAction],
+    actions handler: BookmarkRepositoryMenuActions,
+    language: AppLanguage
+  ) -> NSMenu {
     let menu = NSMenu()
 
-    let favoriteItem = NSMenuItem(
-      title: BookmarkRepositoryMenuCopy.favoriteTitle(isFavorite: isFavorite),
+    append(
+      menu,
+      title: SourceTreeRepositoryMenuCopy.new(language),
+      action: #selector(BookmarkRepositoryMenuActions.newRepository),
+      target: handler
+    )
+    menu.addItem(.separator())
+
+    append(menu, title: SourceTreeRepositoryMenuCopy.open(language), action: #selector(BookmarkRepositoryMenuActions.open), target: handler)
+    append(menu, title: SourceTreeRepositoryMenuCopy.quickLook(language), action: #selector(BookmarkRepositoryMenuActions.quickLook), target: handler)
+    append(menu, title: SourceTreeRepositoryMenuCopy.showInFinder(language), action: #selector(BookmarkRepositoryMenuActions.showInFinder), target: handler)
+    append(menu, title: SourceTreeRepositoryMenuCopy.openInTerminal(language), action: #selector(BookmarkRepositoryMenuActions.openInTerminal), target: handler)
+
+    RepositoryTagsContextMenu.appendTagSubmenu(
+      to: menu,
+      handler: handler,
+      store: store,
+      bookmarkID: bookmarkID,
+      language: language
+    )
+
+    menu.addItem(.separator())
+
+    append(menu, title: SourceTreeRepositoryMenuCopy.rename(language), action: #selector(BookmarkRepositoryMenuActions.rename), target: handler)
+    append(menu, title: SourceTreeRepositoryMenuCopy.delete(language), action: #selector(BookmarkRepositoryMenuActions.deleteRepo), target: handler)
+    append(menu, title: SourceTreeRepositoryMenuCopy.convertSSH(language), action: #selector(BookmarkRepositoryMenuActions.convertSSH), target: handler)
+    append(menu, title: SourceTreeRepositoryMenuCopy.publishRemote(language), action: #selector(BookmarkRepositoryMenuActions.publishRemote), target: handler)
+    menu.addItem(.separator())
+
+    append(menu, title: SourceTreeRepositoryMenuCopy.viewRemote(language), action: #selector(BookmarkRepositoryMenuActions.viewRemote), target: handler)
+    append(menu, title: SourceTreeRepositoryMenuCopy.refreshAvatar(language), action: #selector(BookmarkRepositoryMenuActions.refreshAvatar), target: handler)
+    menu.addItem(.separator())
+
+    let fav = NSMenuItem(
+      title: SourceTreeRepositoryMenuCopy.favoriteTitle(isFavorite: isFavorite, language: language),
       action: #selector(BookmarkRepositoryMenuActions.toggleFavorite),
       keyEquivalent: ""
     )
-    favoriteItem.target = actions
-    favoriteItem.image = menuSymbol(named: "star")
-    menu.addItem(favoriteItem)
+    fav.target = handler
+    fav.image = menuSymbol(named: "star")
+    menu.addItem(fav)
+
+    append(menu, title: SourceTreeRepositoryMenuCopy.copyPath(language), action: #selector(BookmarkRepositoryMenuActions.copyPath), target: handler)
     menu.addItem(.separator())
 
-    let finder = NSMenuItem(
-      title: BookmarkRepositoryMenuCopy.showInFinder,
-      action: #selector(BookmarkRepositoryMenuActions.showInFinder),
-      keyEquivalent: ""
-    )
-    finder.target = actions
-    menu.addItem(finder)
-
-    let copy = NSMenuItem(
-      title: BookmarkRepositoryMenuCopy.copyPath,
-      action: #selector(BookmarkRepositoryMenuActions.copyPath),
-      keyEquivalent: ""
-    )
-    copy.target = actions
-    menu.addItem(copy)
-
+    appendCustomActionsSubmenu(to: menu, actions: customActions, handler: handler, language: language)
     return menu
+  }
+
+  private static func append(_ menu: NSMenu, title: String, action: Selector, target: AnyObject) {
+    let item = NSMenuItem(title: title, action: action, keyEquivalent: "")
+    item.target = target
+    menu.addItem(item)
   }
 
   private static func menuSymbol(named name: String) -> NSImage? {
     let config = NSImage.SymbolConfiguration(pointSize: 13, weight: .medium)
     return NSImage(systemSymbolName: name, accessibilityDescription: nil)?
       .withSymbolConfiguration(config)
-  }
-}
-
-extension View {
-  func bookmarkRepositoryContextMenu(
-    isFavorite: Bool,
-    path: String,
-    onToggleFavorite: @escaping () -> Void,
-    onShowInFinder: @escaping (String) -> Void,
-    onCopyPath: @escaping (String) -> Void
-  ) -> some View {
-    contextMenu {
-      Button(BookmarkRepositoryMenuCopy.favoriteTitle(isFavorite: isFavorite), systemImage: "star") {
-        onToggleFavorite()
-      }
-      Divider()
-      Button(BookmarkRepositoryMenuCopy.showInFinder) {
-        onShowInFinder(path)
-      }
-      Button(BookmarkRepositoryMenuCopy.copyPath) {
-        onCopyPath(path)
-      }
-    }
   }
 }

@@ -38,9 +38,32 @@ enum HelpersPersistence {
     }
   }
 
+  enum RepositoryTags {
+    private static let key = "Helpers.repositoryTagByBookmarkID"
+
+    static func load() -> [String: RepositoryTagColor] {
+      guard let raw = UserDefaults.standard.dictionary(forKey: key) as? [String: String] else {
+        return [:]
+      }
+      var result: [String: RepositoryTagColor] = [:]
+      for (bookmarkID, tagRaw) in raw {
+        if let tag = RepositoryTagColor(rawValue: tagRaw) {
+          result[bookmarkID] = tag
+        }
+      }
+      return result
+    }
+
+    static func save(_ tags: [String: RepositoryTagColor]) {
+      let raw = tags.mapValues(\.rawValue)
+      UserDefaults.standard.set(raw, forKey: key)
+    }
+  }
+
   enum Favorites {
     private static let orderKey = "Helpers.favoriteRepositoryOrder"
     private static let legacySetKey = "Helpers.favoriteRepositoryIDs"
+    private static let layoutKey = "Helpers.favoritesLayoutMode"
 
     static func loadOrder() -> [String] {
       if let order = UserDefaults.standard.array(forKey: orderKey) as? [String] {
@@ -58,6 +81,37 @@ enum HelpersPersistence {
 
     static func pruneOrder(_ order: [String], validRepositoryIDs: Set<String>) -> [String] {
       order.filter { validRepositoryIDs.contains($0) }
+    }
+
+    static func loadLayout() -> FavoritesLayoutMode {
+      guard let raw = UserDefaults.standard.string(forKey: layoutKey),
+            let mode = FavoritesLayoutMode(rawValue: raw)
+      else {
+        return .manual
+      }
+      return mode
+    }
+
+    static func saveLayout(_ mode: FavoritesLayoutMode) {
+      UserDefaults.standard.set(mode.rawValue, forKey: layoutKey)
+    }
+  }
+
+  enum Language {
+    private static let key = "Helpers.appLanguage"
+
+    static func load() -> AppLanguage {
+      guard UserDefaults.standard.object(forKey: key) != nil,
+            let raw = UserDefaults.standard.string(forKey: key),
+            let language = AppLanguage(rawValue: raw)
+      else {
+        return AppLanguage.systemDefault
+      }
+      return language
+    }
+
+    static func save(_ language: AppLanguage) {
+      UserDefaults.standard.set(language.rawValue, forKey: key)
     }
   }
 
