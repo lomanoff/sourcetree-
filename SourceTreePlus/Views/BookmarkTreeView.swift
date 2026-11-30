@@ -169,6 +169,7 @@ struct BookmarkOutlineRow: View {
         store: store,
         repositoryBookmarkID: interaction == .favoritesList ? item.id : nil
       )
+      .bookmarkListDoubleClickOpensInSourceTree(store: store, repositoryPath: path)
     }
   }
 }
@@ -499,6 +500,10 @@ final class RepositoryGitStatusTooltipView: NSView {
   }
 
   override func mouseUp(with event: NSEvent) {
+    if event.clickCount >= 2 {
+      store?.openInSourceTree(repositoryPath)
+      return
+    }
     guard event.clickCount == 1, let store else { return }
     let flags = event.modifierFlags.intersection(.deviceIndependentFlagsMask)
     guard !flags.contains(.shift), !flags.contains(.command) else { return }

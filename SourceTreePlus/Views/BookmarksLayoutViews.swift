@@ -35,6 +35,15 @@ extension View {
       )
     )
   }
+
+  /// Двойной клик — открыть репозиторий в Sourcetree (работает и в List/избранном, где AppKit-overlay левый клик не ловит).
+  func bookmarkListDoubleClickOpensInSourceTree(store: SidecarStore, repositoryPath: String) -> some View {
+    highPriorityGesture(
+      TapGesture(count: 2).onEnded {
+        store.openInSourceTree(repositoryPath)
+      }
+    )
+  }
 }
 
 private struct BookmarkListTapSelectionModifier: ViewModifier {

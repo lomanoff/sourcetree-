@@ -131,8 +131,8 @@ final class FileDragHostView: NSView, NSDraggingSource {
       rightMouseDown(with: event)
       return
     }
-    if event.clickCount == 2, let path = fileURL?.path {
-      store?.openInSourceTree(path)
+    if event.clickCount >= 2, let path = fileURL?.path {
+      openRepositoryInSourceTree(path: path)
       mouseDownEvent = nil
       dragSessionBegan = false
       return
@@ -175,6 +175,10 @@ final class FileDragHostView: NSView, NSDraggingSource {
     }
 
     guard mode == .dragAndContextMenu, !dragSessionBegan, mouseDownEvent != nil else { return }
+    if event.clickCount >= 2, let path = fileURL?.path {
+      openRepositoryInSourceTree(path: path)
+      return
+    }
     guard event.clickCount == 1, let store else { return }
     let flags = event.modifierFlags.intersection(.deviceIndependentFlagsMask)
     let shift = flags.contains(.shift)
@@ -225,6 +229,10 @@ final class FileDragHostView: NSView, NSDraggingSource {
     RepositoryDragAccess.endAccessForActiveDrag()
     dragSessionBegan = false
     mouseDownEvent = nil
+  }
+
+  private func openRepositoryInSourceTree(path: String) {
+    store?.openInSourceTree(path)
   }
 
   private func centeredDragFrame(imageSize: NSSize) -> NSRect {
