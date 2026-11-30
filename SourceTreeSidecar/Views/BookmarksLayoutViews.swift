@@ -36,6 +36,10 @@ private struct BookmarkContextMenuRowListBackground: View {
     store.contextMenuBookmarkID == bookmarkID
   }
 
+  private var isHovered: Bool {
+    store.hoveredListRowID == bookmarkID
+  }
+
   var body: some View {
     Group {
       if isDetailSelected {
@@ -45,10 +49,16 @@ private struct BookmarkContextMenuRowListBackground: View {
           fill: Color(nsColor: .selectedContentBackgroundColor).opacity(0.65),
           stroke: Color.clear
         )
+      } else if isHovered {
+        selectionBackground(
+          fill: Color.primary.opacity(0.07),
+          stroke: Color.primary.opacity(0.1)
+        )
       } else {
         Color.clear
       }
     }
+    .animation(.easeOut(duration: 0.12), value: isHovered)
   }
 
   private func selectionBackground(fill: Color, stroke: Color) -> some View {

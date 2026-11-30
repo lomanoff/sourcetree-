@@ -60,6 +60,19 @@ final class FileDragHostView: NSView, NSDraggingSource {
     autoresizingMask = [.width, .height]
   }
 
+  override func updateTrackingAreas() {
+    super.updateTrackingAreas()
+    BookmarkListRowHoverSupport.resetTrackingAreas(on: self)
+  }
+
+  override func mouseEntered(with event: NSEvent) {
+    BookmarkListRowHoverSupport.mouseEntered(rowID: bookmarkID, store: store)
+  }
+
+  override func mouseExited(with event: NSEvent) {
+    BookmarkListRowHoverSupport.mouseExited(rowID: bookmarkID, store: store)
+  }
+
   @available(*, unavailable)
   required init?(coder: NSCoder) {
     nil

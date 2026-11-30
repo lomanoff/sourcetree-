@@ -24,6 +24,7 @@ enum SourceTreeRepositoryMenuCopy {
   static func showDetails(_ language: AppLanguage) -> String {
     L10n.string(.contextMenuShowDetails, language: language)
   }
+
 }
 
 @MainActor
@@ -101,6 +102,15 @@ final class BookmarkRepositoryMenuActions: NSObject {
 
   @objc func toggleFavorite() {
     store?.toggleFavorite(bookmarkID: bookmarkID)
+  }
+
+  @objc func wrapInNewFavoriteGroup() {
+    store?.wrapFavoriteRepositoryInNewGroup(bookmarkID: bookmarkID)
+  }
+
+  @objc func placeInFavoriteGroup(_ sender: NSMenuItem) {
+    guard let token = sender.representedObject as? FavoriteGroupPlacementToken else { return }
+    store?.moveFavoriteRepositoryToGroup(bookmarkID: bookmarkID, groupID: token.groupID)
   }
 
   @objc func copyPath() {
@@ -197,6 +207,16 @@ enum BookmarkRepositoryContextMenu {
     fav.target = handler
     fav.image = menuSymbol(named: "star")
     menu.addItem(fav)
+
+    if isFavorite {
+      FavoriteGroupsContextMenu.appendPlaceInGroupSubmenu(
+        to: menu,
+        handler: handler,
+        store: store,
+        bookmarkID: bookmarkID,
+        language: language
+      )
+    }
 
     menu.addItem(.separator())
 

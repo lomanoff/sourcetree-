@@ -1,5 +1,4 @@
 import AppKit
-import Combine
 import SwiftUI
 
 @MainActor
@@ -18,11 +17,9 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
     panelController?.onExpandedLayoutChange = { [weak self] expanded in
       self?.statusItem?.button?.state = expanded ? .on : .off
     }
-    setupStoreObservation()
     store.onDetailLayoutNeeded = { [weak self] active in
       self?.panelController?.setDetailLayoutActive(active)
     }
-    store.beginSourcetreeAvailabilityMonitoring()
 
     DispatchQueue.main.async { [weak self] in
       self?.panelController?.show()
@@ -59,7 +56,6 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
       let language = AppLanguageStore.shared.language
       let menu = NSMenu()
       menu.addItem(withTitle: L10n.string(.statusShowPanel, language: language), action: #selector(togglePanel), keyEquivalent: "")
-      menu.addItem(withTitle: L10n.string(.statusSnapToSourcetree, language: language), action: #selector(snapToSourceTree), keyEquivalent: "")
       menu.addItem(withTitle: L10n.string(.statusReloadBookmarks, language: language), action: #selector(reloadBookmarks), keyEquivalent: "r")
       menu.addItem(.separator())
       menu.addItem(withTitle: L10n.string(.statusQuit, language: language), action: #selector(quit), keyEquivalent: "q")
@@ -74,31 +70,9 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
     NSApp.terminate(nil)
   }
 
-  private func setupStoreObservation() {
-    store.$stickToSourcetree
-      .dropFirst()
-      .sink { [weak self] enabled in
-        self?.panelController?.toggleStick(enabled)
-      }
-      .store(in: &cancellables)
-
-    store.$stickVerticalAlignment
-      .dropFirst()
-      .sink { [weak self] alignment in
-        self?.panelController?.setStickVerticalAlignment(alignment)
-      }
-      .store(in: &cancellables)
-  }
-
-  private var cancellables = Set<AnyCancellable>()
-
   @objc private func togglePanel() {
     panelController?.show()
     NSApp.activate(ignoringOtherApps: true)
-  }
-
-  @objc private func snapToSourceTree() {
-    panelController?.snapToSourcetree()
   }
 
   @objc private func reloadBookmarks() {

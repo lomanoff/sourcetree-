@@ -37,6 +37,24 @@ final class TagContextHostView: NSView {
     self.bookmarkID = bookmarkID
   }
 
+  override func viewDidMoveToSuperview() {
+    super.viewDidMoveToSuperview()
+    autoresizingMask = [.width, .height]
+  }
+
+  override func updateTrackingAreas() {
+    super.updateTrackingAreas()
+    BookmarkListRowHoverSupport.resetTrackingAreas(on: self)
+  }
+
+  override func mouseEntered(with event: NSEvent) {
+    BookmarkListRowHoverSupport.mouseEntered(rowID: bookmarkID, store: store)
+  }
+
+  override func mouseExited(with event: NSEvent) {
+    BookmarkListRowHoverSupport.mouseExited(rowID: bookmarkID, store: store)
+  }
+
   override func hitTest(_ point: NSPoint) -> NSView? {
     guard bounds.contains(point) else { return nil }
     guard let event = NSApp.currentEvent else { return nil }

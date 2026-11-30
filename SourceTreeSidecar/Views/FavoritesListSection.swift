@@ -41,7 +41,7 @@ private struct FavoriteListNodeView: View {
         favoriteRepositoryRow(item)
       }
     case let .group(title, children):
-      DisclosureGroup {
+      DisclosureGroup(isExpanded: isGroupExpanded) {
         ForEach(children) { child in
           FavoriteListNodeView(node: child, store: store)
         }
@@ -63,10 +63,22 @@ private struct FavoriteListNodeView: View {
     }
   }
 
+  private var isGroupExpanded: Binding<Bool> {
+    Binding(
+      get: { store.expandedFavoriteGroupIDs.contains(node.id) },
+      set: { expanded in
+        if expanded {
+          store.expandedFavoriteGroupIDs.insert(node.id)
+        } else {
+          store.expandedFavoriteGroupIDs.remove(node.id)
+        }
+      }
+    )
+  }
+
   private func favoriteRepositoryRow(_ item: BookmarkItem) -> some View {
     BookmarkOutlineRow(item: item, store: store, interaction: .favoritesList)
       .bookmarkListRowStyle()
-      .draggable(item.id)
       .favoriteDropTarget(targetID: item.id, store: store)
   }
 }
@@ -103,20 +115,35 @@ private struct FavoriteDropTargetModifier: ViewModifier {
 
   func body(content: Content) -> some View {
     content
+      .dropDestination(for: URL.self, action: { urls, _ in
+        performGroupDrop(draggedRepositoryID: urls.first.flatMap { store.repositoryBookmarkID(forFileURL: $0) })
+      }, isTargeted: { setTargeted($0) })
       .dropDestination(for: String.self, action: { ids, _ in
-        guard let draggedID = ids.first else { return false }
-        withAnimation(.spring(response: 0.32, dampingFraction: 0.86)) {
-          store.groupFavorites(draggedRepositoryID: draggedID, onto: targetID)
-        }
-        return true
-      }, isTargeted: { isTargeted = $0 })
+        guard let draggedID = ids.first, store.repository(bookmarkID: draggedID) != nil else { return false }
+        return performGroupDrop(draggedRepositoryID: draggedID)
+      }, isTargeted: { setTargeted($0) })
+      .onDisappear { isTargeted = false }
       .overlay {
         if isTargeted {
           RoundedRectangle(cornerRadius: 6, style: .continuous)
             .strokeBorder(Color.accentColor.opacity(0.85), lineWidth: 1.5)
             .padding(.horizontal, -4)
             .padding(.vertical, -2)
+            .allowsHitTesting(false)
         }
       }
+  }
+
+  private func setTargeted(_ targeted: Bool) {
+    isTargeted = targeted
+  }
+
+  private func performGroupDrop(draggedRepositoryID: String?) -> Bool {
+    defer { isTargeted = false }
+    guard let draggedRepositoryID, draggedRepositoryID != targetID else { return false }
+    withAnimation(.spring(response: 0.32, dampingFraction: 0.86)) {
+      store.groupFavorites(draggedRepositoryID: draggedRepositoryID, onto: targetID)
+    }
+    return true
   }
 }

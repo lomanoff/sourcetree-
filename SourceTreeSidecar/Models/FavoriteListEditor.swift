@@ -7,6 +7,12 @@ enum FavoriteListEditor {
     }
   }
 
+  static func allGroupIDs(_ items: [FavoriteListItem]) -> Set<String> {
+    items.reduce(into: Set<String>()) { result, item in
+      collectGroupIDs(from: item, into: &result)
+    }
+  }
+
   static func repositoryIDsInOrder(_ items: [FavoriteListItem]) -> [String] {
     var result: [String] = []
     walk(items) { item in
@@ -64,6 +70,103 @@ enum FavoriteListEditor {
 
   static func appendRepository(_ bookmarkID: String, to items: inout [FavoriteListItem]) {
     items.append(.repository(bookmarkID))
+  }
+
+  /// Оборачивает репозиторий в новую группу на его текущем уровне (без drag merge).
+  @discardableResult
+  static func wrapRepositoryInNewGroup(
+    bookmarkID: String,
+    groupTitle: String,
+    in items: inout [FavoriteListItem]
+  ) -> String? {
+    guard wrapRepositoryInNewGroupAtLevel(
+      bookmarkID: bookmarkID,
+      groupTitle: groupTitle,
+      in: &items
+    ) else { return nil }
+    return findGroupContainingRepository(bookmarkID, in: items)?.id
+  }
+
+  private static func wrapRepositoryInNewGroupAtLevel(
+    bookmarkID: String,
+    groupTitle: String,
+    in items: inout [FavoriteListItem]
+  ) -> Bool {
+    for index in items.indices {
+      if case .repository(let id) = items[index].kind, id == bookmarkID {
+        let repository = items[index]
+        items[index] = .group(title: groupTitle, children: [repository])
+        return true
+      }
+      if case var .group(title, children) = items[index].kind {
+        if wrapRepositoryInNewGroupAtLevel(bookmarkID: bookmarkID, groupTitle: groupTitle, in: &children) {
+          items[index].kind = .group(title: title, children: children)
+          return true
+        }
+      }
+    }
+    return false
+  }
+
+  private static func findGroupContainingRepository(
+    _ bookmarkID: String,
+    in items: [FavoriteListItem]
+  ) -> FavoriteListItem? {
+    for item in items {
+      if case let .group(_, children) = item.kind,
+         children.contains(where: { repositoryID(of: $0) == bookmarkID })
+      {
+        return item
+      }
+      if case let .group(_, children) = item.kind,
+         let found = findGroupContainingRepository(bookmarkID, in: children)
+      {
+        return found
+      }
+    }
+    return nil
+  }
+
+  struct FavoriteGroupMenuEntry: Identifiable {
+    let id: String
+    let title: String
+    let depth: Int
+  }
+
+  static func allGroupMenuEntries(_ items: [FavoriteListItem]) -> [FavoriteGroupMenuEntry] {
+    var result: [FavoriteGroupMenuEntry] = []
+    collectGroupMenuEntries(items, depth: 0, into: &result)
+    return result
+  }
+
+  static func parentGroupID(containingRepository bookmarkID: String, in items: [FavoriteListItem]) -> String? {
+    parentGroupID(containingRepository: bookmarkID, in: items, parentID: nil)
+  }
+
+  @discardableResult
+  static func moveRepository(
+    bookmarkID: String,
+    toGroupID groupID: String,
+    in items: inout [FavoriteListItem]
+  ) -> Bool {
+    guard bookmarkID != groupID else { return false }
+    if parentGroupID(containingRepository: bookmarkID, in: items) == groupID { return false }
+    guard let dragged = removeRepository(bookmarkID: bookmarkID, from: &items) else { return false }
+    let defaultTitle = ""
+    let merged = insertIntoTarget(
+      dragged: dragged,
+      targetID: groupID,
+      in: &items,
+      defaultGroupTitle: defaultTitle
+    )
+    if !merged {
+      items = normalize(items)
+      items.append(dragged)
+      items = normalize(items)
+      return false
+    }
+    items = normalize(items)
+    return true
   }
 
   static func findItem(withID id: String, in items: [FavoriteListItem]) -> FavoriteListItem? {
@@ -148,8 +251,6 @@ enum FavoriteListEditor {
         children = normalize(children)
         if children.isEmpty {
           items.remove(at: index)
-        } else if children.count == 1 {
-          items[index] = children[0]
         } else {
           items[index].kind = .group(title: title, children: children)
         }
@@ -170,7 +271,6 @@ enum FavoriteListEditor {
     case let .group(title, children):
       let next = normalize(children)
       if next.isEmpty { return nil }
-      if next.count == 1 { return next[0] }
       return FavoriteListItem(id: item.id, kind: .group(title: title, children: next))
     }
   }
@@ -182,7 +282,6 @@ enum FavoriteListEditor {
     case let .group(title, children):
       let next = children.compactMap { prune(item: $0, validRepositoryIDs: validRepositoryIDs) }
       guard !next.isEmpty else { return nil }
-      if next.count == 1, case .repository = next[0].kind { return next[0] }
       return FavoriteListItem(id: item.id, kind: .group(title: title, children: next))
     }
   }
@@ -254,6 +353,42 @@ enum FavoriteListEditor {
     case let .group(_, children):
       children.forEach { collectRepositoryIDs(from: $0, into: &result) }
     }
+  }
+
+  private static func collectGroupMenuEntries(
+    _ items: [FavoriteListItem],
+    depth: Int,
+    into result: inout [FavoriteGroupMenuEntry]
+  ) {
+    for item in items {
+      guard case let .group(title, children) = item.kind else { continue }
+      result.append(FavoriteGroupMenuEntry(id: item.id, title: title, depth: depth))
+      collectGroupMenuEntries(children, depth: depth + 1, into: &result)
+    }
+  }
+
+  private static func parentGroupID(
+    containingRepository bookmarkID: String,
+    in items: [FavoriteListItem],
+    parentID: String?
+  ) -> String? {
+    for item in items {
+      if case let .repository(id) = item.kind, id == bookmarkID {
+        return parentID
+      }
+      if case let .group(_, children) = item.kind {
+        if let found = parentGroupID(containingRepository: bookmarkID, in: children, parentID: item.id) {
+          return found
+        }
+      }
+    }
+    return nil
+  }
+
+  private static func collectGroupIDs(from item: FavoriteListItem, into result: inout Set<String>) {
+    guard case let .group(_, children) = item.kind else { return }
+    result.insert(item.id)
+    children.forEach { collectGroupIDs(from: $0, into: &result) }
   }
 
   private static func walk(_ items: [FavoriteListItem], visit: (FavoriteListItem) -> Void) {

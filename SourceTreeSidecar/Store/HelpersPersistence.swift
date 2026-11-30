@@ -65,6 +65,26 @@ enum HelpersPersistence {
     private static let listKey = "Helpers.favoriteListV1"
     private static let legacySetKey = "Helpers.favoriteRepositoryIDs"
     private static let layoutKey = "Helpers.favoritesLayoutMode"
+    private static let expandedGroupsKey = "Helpers.favoriteExpandedGroupIDs"
+    private static let expandedGroupsDidSaveKey = "Helpers.favoriteGroupExpansionDidSave"
+
+    static var hasSavedExpandedGroups: Bool {
+      UserDefaults.standard.bool(forKey: expandedGroupsDidSaveKey)
+    }
+
+    static func loadExpandedGroupIDs() -> Set<String> {
+      guard let raw = UserDefaults.standard.array(forKey: expandedGroupsKey) as? [String] else { return [] }
+      return Set(raw)
+    }
+
+    static func saveExpandedGroupIDs(_ ids: Set<String>) {
+      UserDefaults.standard.set(Array(ids), forKey: expandedGroupsKey)
+      UserDefaults.standard.set(true, forKey: expandedGroupsDidSaveKey)
+    }
+
+    static func pruneExpandedGroupIDs(_ ids: Set<String>, validGroupIDs: Set<String>) -> Set<String> {
+      ids.intersection(validGroupIDs)
+    }
 
     static func loadList() -> [FavoriteListItem] {
       if let data = UserDefaults.standard.data(forKey: listKey),

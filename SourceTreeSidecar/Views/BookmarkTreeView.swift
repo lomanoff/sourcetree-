@@ -117,16 +117,10 @@ struct BookmarkOutlineRow: View {
                 store: store,
                 bookmarkID: item.id,
                 path: path,
-                isFavorite: isFavorite,
-                mode: .contextMenuOnly
+                isFavorite: isFavorite
               )
               .frame(maxWidth: .infinity, maxHeight: .infinity)
             }
-            .highPriorityGesture(
-              TapGesture(count: 2).onEnded {
-                store.openInSourceTree(path)
-              }
-            )
         }
       }
       .bookmarkListRowInteractiveFrame()

@@ -19,35 +19,16 @@ enum L10n {
   case favoriteGroupRenamePromptTitle
   case favoriteGroupRenameConfirm
   case favoriteGroupRenameCancel
+  case favoriteGroupCreatePromptTitle
+  case favoriteRepoMenuPlaceInGroup
+  case favoriteRepoMenuNewGroupItem
   case searchPlaceholder
   case searchClearAction
   case searchResultsHeader
   case searchMatchCount
   case searchNoResultsTitle
   case searchNoResultsSubtitle
-  case stickTitle
-  case stickSubtitleLaunchSourcetree
-  case stickSubtitleFollowing
-  case stickSubtitleDockBeside
-  case stickHelpWhenAvailable
-  case stickHelpLaunchFirst
-  case stickAlignmentLabel
-  case stickAlignmentHelp
-  case stickAlignmentTop
-  case stickAlignmentCenter
-  case stickAlignmentBottom
-  case permissionsMacAccessTitle
-  case permissionsMacAccessBody
-  case permissionsShowSystemPrompt
-  case permissionsOpenSettings
-  case permissionAccessibilityTitle
-  case permissionAccessibilitySubtitle
-  case permissionScreenRecordingTitle
-  case permissionScreenRecordingSubtitle
-  case permissionAutomationTitle
-  case permissionAutomationSubtitle
   case statusShowPanel
-  case statusSnapToSourcetree
   case statusReloadBookmarks
   case statusQuit
   case dragAccessPanelTitle
@@ -175,6 +156,9 @@ enum L10n {
     .favoriteGroupRenamePromptTitle: "Group name",
     .favoriteGroupRenameConfirm: "OK",
     .favoriteGroupRenameCancel: "Cancel",
+    .favoriteGroupCreatePromptTitle: "New favorites folder",
+    .favoriteRepoMenuPlaceInGroup: "Place in Group",
+    .favoriteRepoMenuNewGroupItem: "New Group…",
     .bookmarksSection: "Bookmarks",
     .searchPlaceholder: "Search",
     .searchClearAction: "Clear search",
@@ -182,29 +166,7 @@ enum L10n {
     .searchMatchCount: "%d found",
     .searchNoResultsTitle: "No matches",
     .searchNoResultsSubtitle: "Nothing matches “%@”. Try another name or path.",
-    .stickTitle: "Dock to Sourcetree",
-    .stickSubtitleLaunchSourcetree: "Launch Sourcetree on this Mac",
-    .stickSubtitleFollowing: "Panel follows the window",
-    .stickSubtitleDockBeside: "Keep the panel beside the window",
-    .stickHelpWhenAvailable: "Keep the panel next to the Sourcetree window",
-    .stickHelpLaunchFirst: "Open the Sourcetree app first",
-    .stickAlignmentLabel: "Position",
-    .stickAlignmentHelp: "Vertical alignment relative to the Sourcetree window",
-    .stickAlignmentTop: "Top",
-    .stickAlignmentCenter: "Center",
-    .stickAlignmentBottom: "Bottom",
-    .permissionsMacAccessTitle: "macOS access required",
-    .permissionsMacAccessBody: "Enable the items below and add %@ to the list. We only open System Settings—no surprise system prompts.",
-    .permissionsShowSystemPrompt: "Show accessibility permission prompt",
-    .permissionsOpenSettings: "Open",
-    .permissionAccessibilityTitle: "Accessibility",
-    .permissionAccessibilitySubtitle: "So %@ can see the Sourcetree window",
-    .permissionScreenRecordingTitle: "Screen Recording",
-    .permissionScreenRecordingSubtitle: "If window position still cannot be determined",
-    .permissionAutomationTitle: "Automation",
-    .permissionAutomationSubtitle: "Allow System Events as a fallback",
     .statusShowPanel: "Show Panel",
-    .statusSnapToSourcetree: "Snap to Sourcetree",
     .statusReloadBookmarks: "Reload Bookmarks",
     .statusQuit: "Quit",
     .dragAccessPanelTitle: "File access",
@@ -311,6 +273,9 @@ enum L10n {
     .favoriteGroupRenamePromptTitle: "Название группы",
     .favoriteGroupRenameConfirm: "OK",
     .favoriteGroupRenameCancel: "Отмена",
+    .favoriteGroupCreatePromptTitle: "Новая папка в избранном",
+    .favoriteRepoMenuPlaceInGroup: "Поместить в группу",
+    .favoriteRepoMenuNewGroupItem: "Новая группа…",
     .bookmarksSection: "Закладки",
     .searchPlaceholder: "Поиск",
     .searchClearAction: "Сбросить поиск",
@@ -318,29 +283,7 @@ enum L10n {
     .searchMatchCount: "Найдено: %d",
     .searchNoResultsTitle: "Ничего не найдено",
     .searchNoResultsSubtitle: "По запросу «%@» нет совпадений. Попробуйте другое имя или путь.",
-    .stickTitle: "Привязка к Sourcetree",
-    .stickSubtitleLaunchSourcetree: "Запустите Sourcetree на этом Mac",
-    .stickSubtitleFollowing: "Панель следует за окном",
-    .stickSubtitleDockBeside: "Закрепить панель рядом с окном",
-    .stickHelpWhenAvailable: "Держать панель рядом с окном Sourcetree",
-    .stickHelpLaunchFirst: "Сначала откройте приложение Sourcetree",
-    .stickAlignmentLabel: "Положение",
-    .stickAlignmentHelp: "Вертикальное выравнивание относительно окна Sourcetree",
-    .stickAlignmentTop: "Сверху",
-    .stickAlignmentCenter: "По центру",
-    .stickAlignmentBottom: "Снизу",
-    .permissionsMacAccessTitle: "Нужен доступ macOS",
-    .permissionsMacAccessBody: "Включите пункты ниже и добавьте %@ в список. Системные диалоги не показываем — только переход в «Системные настройки».",
-    .permissionsShowSystemPrompt: "Показать системный запрос доступа",
-    .permissionsOpenSettings: "Открыть",
-    .permissionAccessibilityTitle: "Универсальный доступ",
-    .permissionAccessibilitySubtitle: "Чтобы %@ видел окно Sourcetree",
-    .permissionScreenRecordingTitle: "Запись экрана",
-    .permissionScreenRecordingSubtitle: "Если координаты окна всё ещё не определяются",
-    .permissionAutomationTitle: "Автоматизация",
-    .permissionAutomationSubtitle: "Разрешите System Events — запасной способ",
     .statusShowPanel: "Показать панель",
-    .statusSnapToSourcetree: "Привязать к Sourcetree",
     .statusReloadBookmarks: "Обновить закладки",
     .statusQuit: "Выход",
     .dragAccessPanelTitle: "Доступ к файлам",

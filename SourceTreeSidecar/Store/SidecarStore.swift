@@ -8,18 +8,15 @@ final class SidecarStore: ObservableObject {
   @Published private(set) var sourcetreeCustomActions: [SourceTreeCustomAction] = []
   @Published var errorMessage: String?
   @Published var isLoading = false
-  /// По умолчанию выкл. — иначе окно уезжает к краю экрана и его легко «потерять».
-  @Published var stickToSourcetree = false
-  @Published var stickVerticalAlignment: StickVerticalAlignment = .center
-  /// Можно включить прилипание только когда Sourcetree на экране.
-  @Published private(set) var canStickToSourcetree = false
-  @Published var stickPermissionMissing: [SidecarPermissions.Kind] = []
   @Published var searchText = ""
   @Published var expandedBookmarkIDs: Set<String> = HelpersPersistence.Bookmarks.load() {
     didSet { HelpersPersistence.Bookmarks.save(expandedBookmarkIDs) }
   }
   @Published var favoriteList: [FavoriteListItem] = HelpersPersistence.Favorites.loadList() {
     didSet { HelpersPersistence.Favorites.saveList(favoriteList) }
+  }
+  @Published var expandedFavoriteGroupIDs: Set<String> = HelpersPersistence.Favorites.loadExpandedGroupIDs() {
+    didSet { HelpersPersistence.Favorites.saveExpandedGroupIDs(expandedFavoriteGroupIDs) }
   }
   @Published var repositoryTagByBookmarkID: [String: RepositoryTagColor] = HelpersPersistence.RepositoryTags.load() {
     didSet { HelpersPersistence.RepositoryTags.save(repositoryTagByBookmarkID) }
@@ -29,6 +26,8 @@ final class SidecarStore: ObservableObject {
   }
   /// Строка под открытым контекстным меню (как выделение в Finder).
   @Published var contextMenuBookmarkID: String?
+  /// Подсветка строки под курсором.
+  @Published var hoveredListRowID: String?
   @Published var detailSelection: BookmarkDetailSelection? {
     didSet { onDetailLayoutNeeded?(detailSelection != nil) }
   }
@@ -44,7 +43,6 @@ final class SidecarStore: ObservableObject {
     FavoriteListEditor.allRepositoryIDs(favoriteList)
   }
 
-  private var sourcetreeMonitorTimer: Timer?
   private var lastBookmarkReaderError: SourceTreeBookmarksReader.ReaderError?
   private var languageCancellable: AnyCancellable?
   private var lastCustomActionsRefresh: Date?
@@ -78,6 +76,16 @@ final class SidecarStore: ObservableObject {
     BookmarkTreeSupport.repositories(in: roots) { $0.id == bookmarkID }.first
   }
 
+  /// Сопоставление пути папки репозитория (после drag file URL) с bookmark id.
+  func repositoryBookmarkID(forFileURL url: URL) -> String? {
+    let target = NSString(string: url.resolvingSymlinksInPath().path).standardizingPath
+    return BookmarkTreeSupport.repositories(in: roots) { item in
+      guard let path = item.path else { return false }
+      let expanded = NSString(string: path).expandingTildeInPath
+      return NSString(string: expanded).standardizingPath == target
+    }.first?.id
+  }
+
   func bookmark(bookmarkID: String) -> BookmarkItem? {
     BookmarkTreeSupport.bookmark(withID: bookmarkID, in: roots)
   }
@@ -96,6 +104,40 @@ final class SidecarStore: ObservableObject {
 
   func dissolveFavoriteGroup(groupID: String) {
     _ = FavoriteListEditor.dissolveGroup(id: groupID, in: &favoriteList)
+  }
+
+  func wrapFavoriteRepositoryInNewGroup(bookmarkID: String) {
+    let language = AppLanguageStore.shared.language
+    let defaultTitle = L10n.string(.favoriteGroupDefault, language: language)
+    guard
+      let title = MacTextInputAlert.prompt(
+        title: L10n.string(.favoriteGroupCreatePromptTitle, language: language),
+        message: "",
+        defaultText: defaultTitle,
+        okTitle: L10n.string(.favoriteGroupRenameConfirm, language: language),
+        cancelTitle: L10n.string(.favoriteGroupRenameCancel, language: language)
+      )
+    else { return }
+
+    let trimmed = title.trimmingCharacters(in: .whitespacesAndNewlines)
+    guard !trimmed.isEmpty else { return }
+
+    guard
+      let groupID = FavoriteListEditor.wrapRepositoryInNewGroup(
+        bookmarkID: bookmarkID,
+        groupTitle: trimmed,
+        in: &favoriteList
+      )
+    else { return }
+
+    expandedFavoriteGroupIDs.insert(groupID)
+  }
+
+  func moveFavoriteRepositoryToGroup(bookmarkID: String, groupID: String) {
+    guard FavoriteListEditor.moveRepository(bookmarkID: bookmarkID, toGroupID: groupID, in: &favoriteList) else {
+      return
+    }
+    expandedFavoriteGroupIDs.insert(groupID)
   }
 
   func groupFavorites(draggedRepositoryID: String, onto targetID: String) {
@@ -172,51 +214,6 @@ final class SidecarStore: ObservableObject {
     roots.reduce(0) { $0 + countRepos(in: $1) }
   }
 
-  func beginSourcetreeAvailabilityMonitoring() {
-    guard sourcetreeMonitorTimer == nil else { return }
-    refreshSourcetreeAvailability()
-    refreshStickPermissions()
-
-    let timer = Timer.scheduledTimer(withTimeInterval: 1.2, repeats: true) { [weak self] _ in
-      Task { @MainActor in
-        self?.refreshSourcetreeAvailability()
-      }
-    }
-    RunLoop.main.add(timer, forMode: .common)
-    sourcetreeMonitorTimer = timer
-
-    NotificationCenter.default.addObserver(
-      forName: NSApplication.didBecomeActiveNotification,
-      object: nil,
-      queue: .main
-    ) { [weak self] _ in
-      Task { @MainActor in
-        self?.refreshStickPermissions()
-      }
-    }
-  }
-
-  func refreshStickPermissions(positioningFailed: Bool? = nil) {
-    guard stickToSourcetree else {
-      if !stickPermissionMissing.isEmpty { stickPermissionMissing = [] }
-      return
-    }
-    let failed = positioningFailed ?? !SourcetreeWindowTracker.canStickNow
-    let missing = SidecarPermissions.missingForStick(detectingFrame: failed)
-    if stickPermissionMissing != missing {
-      stickPermissionMissing = missing
-    }
-  }
-
-  func refreshSourcetreeAvailability() {
-    let running = SourcetreeWindowTracker.runningSourcetreeApplication() != nil
-    canStickToSourcetree = running
-
-    if !running, stickToSourcetree {
-      stickToSourcetree = false
-    }
-  }
-
   func refreshCustomActions(force: Bool = false) {
     if !force,
        let lastCustomActionsRefresh,
@@ -241,6 +238,7 @@ final class SidecarStore: ObservableObject {
       refreshCustomActions(force: true)
       syncExpandedBookmarkState()
       syncFavoriteBookmarkState()
+      syncExpandedFavoriteGroupState()
       syncRepositoryTagState()
       lastBookmarkReaderError = nil
       errorMessage = nil
@@ -407,6 +405,23 @@ final class SidecarStore: ObservableObject {
     let pruned = FavoriteListEditor.prune(favoriteList, validRepositoryIDs: repoIDs)
     if pruned != favoriteList {
       favoriteList = pruned
+    }
+    syncExpandedFavoriteGroupState()
+  }
+
+  private func syncExpandedFavoriteGroupState() {
+    let groupIDs = FavoriteListEditor.allGroupIDs(favoriteList)
+    if !HelpersPersistence.Favorites.hasSavedExpandedGroups {
+      expandedFavoriteGroupIDs = groupIDs
+      HelpersPersistence.Favorites.saveExpandedGroupIDs(expandedFavoriteGroupIDs)
+      return
+    }
+    let pruned = HelpersPersistence.Favorites.pruneExpandedGroupIDs(
+      expandedFavoriteGroupIDs,
+      validGroupIDs: groupIDs
+    )
+    if pruned != expandedFavoriteGroupIDs {
+      expandedFavoriteGroupIDs = pruned
     }
   }
 

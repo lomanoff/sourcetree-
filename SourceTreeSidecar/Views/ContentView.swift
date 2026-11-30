@@ -26,7 +26,6 @@ struct ContentView: View {
     )
     .onAppear {
       store.reload()
-      store.refreshSourcetreeAvailability()
     }
   }
 
@@ -96,14 +95,6 @@ struct ContentView: View {
           Image(systemName: "gearshape")
             .font(.system(size: 13, weight: .medium))
             .frame(width: 28, height: 28)
-            .overlay(alignment: .topTrailing) {
-              if store.stickToSourcetree || !store.stickPermissionMissing.isEmpty {
-                Circle()
-                  .fill(Color.accentColor)
-                  .frame(width: 7, height: 7)
-                  .offset(x: 2, y: -2)
-              }
-            }
         }
         .buttonStyle(GlassIconButtonStyle())
         .help(languageStore.t(.helpDockingSettings))
@@ -282,12 +273,10 @@ private struct DockingSettingsPopover: View {
         .font(.system(size: 13, weight: .semibold))
 
       LanguageSettingsSection()
-      StickDockingSection(store: store)
       RefreshBookmarksSection(store: store)
     }
     .padding(14)
     .frame(width: 308)
-    .onAppear { store.refreshStickPermissions() }
   }
 }
 
