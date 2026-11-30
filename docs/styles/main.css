@@ -49,7 +49,7 @@ a {
   text-decoration: none;
 }
 
-a:hover {
+a:not(.btn):hover {
   text-decoration: underline;
 }
 
@@ -117,11 +117,6 @@ img {
   text-decoration: none;
 }
 
-.nav a.btn-primary,
-.nav a.btn-primary:hover {
-  color: #041018;
-}
-
 .btn {
   display: inline-flex;
   align-items: center;
@@ -143,13 +138,22 @@ img {
   transform: translateY(-1px);
 }
 
-.btn-primary {
+.btn-primary,
+.btn-primary:link,
+.btn-primary:visited,
+.btn-primary:hover,
+.btn-primary:active,
+.btn-primary:focus-visible {
   background: linear-gradient(165deg, #4aabff, var(--accent-dim));
-  color: #041018;
+  color: #f8fafc;
+  -webkit-text-fill-color: #f8fafc;
+  text-decoration: none;
   box-shadow: 0 4px 24px var(--accent-glow);
 }
 
 .btn-primary:hover {
+  color: #ffffff;
+  -webkit-text-fill-color: #ffffff;
   box-shadow: 0 8px 32px var(--accent-glow);
 }
 
