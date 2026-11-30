@@ -3,17 +3,17 @@
 set -euo pipefail
 
 ROOT="$(cd "$(dirname "$0")/.." && pwd)"
-SCHEME="SourceTreeSidecar"
+SCHEME="SourceTreePlus"
 DERIVED="$ROOT/build/DerivedData"
-APP="$DERIVED/Build/Products/Release/SourceTreeSidecar.app"
+APP="$DERIVED/Build/Products/Release/SourceTree+.app"
 STAGING="$ROOT/build/dmg-staging"
-VERSION="$(/usr/libexec/PlistBuddy -c 'Print :CFBundleShortVersionString' "$ROOT/SourceTreeSidecar.xcodeproj/project.pbxproj" 2>/dev/null || echo "0.1.0")"
+VERSION="$(/usr/libexec/PlistBuddy -c 'Print :CFBundleShortVersionString' "$ROOT/SourceTreePlus.xcodeproj/project.pbxproj" 2>/dev/null || echo "0.1.0")"
 if [[ "$VERSION" == *"Print"* ]] || [[ -z "$VERSION" ]]; then
   VERSION="0.1.0"
 fi
-OUT="$ROOT/build/SourceTree-Helpers-${VERSION}.dmg"
+OUT="$ROOT/build/SourceTree+-${VERSION}.dmg"
 TEAM_ID="${DEVELOPMENT_TEAM:-S7U77ASGBL}"
-NOTARY_PROFILE="${NOTARY_PROFILE:-SourceTreeSidecar}"
+NOTARY_PROFILE="${NOTARY_PROFILE:-SourceTreePlus}"
 
 echo "→ Building Release (Developer ID, hardened runtime)…"
 xcodebuild \
@@ -60,7 +60,7 @@ rm -rf "$STAGING" "$OUT"
 mkdir -p "$STAGING"
 ditto "$APP" "$STAGING/$(basename "$APP")"
 ln -s /Applications "$STAGING/Applications"
-hdiutil create -volname "SourceTree Helpers" -srcfolder "$STAGING" -ov -format UDZO "$OUT"
+hdiutil create -volname "SourceTree+" -srcfolder "$STAGING" -ov -format UDZO "$OUT"
 
 if [[ "$NOTARIZE" == "1" ]] && xcrun stapler validate "$APP" 2>/dev/null; then
   echo "→ Submitting DMG for notarization…"

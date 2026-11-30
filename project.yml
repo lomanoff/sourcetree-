@@ -1,4 +1,4 @@
-name: SourceTreeSidecar
+name: SourceTreePlus
 options:
   bundleIdPrefix: com.local
   deploymentTarget:
@@ -9,22 +9,42 @@ settings:
     SWIFT_VERSION: "5.10"
     MACOSX_DEPLOYMENT_TARGET: "14.0"
 targets:
-  SourceTreeSidecar:
+  SourceTreePlus:
     type: application
     platform: macOS
     sources:
-      - path: SourceTreeSidecar
+      - path: SourceTreePlus
     settings:
       base:
-        PRODUCT_BUNDLE_IDENTIFIER: com.local.SourceTreeSidecar
-        INFOPLIST_KEY_CFBundleDisplayName: SourceTree Helpers
+        PRODUCT_NAME: SourceTree+
+        PRODUCT_BUNDLE_IDENTIFIER: com.local.SourceTreePlus
+        INFOPLIST_KEY_CFBundleDisplayName: SourceTree+
+        INFOPLIST_KEY_CFBundleName: SourceTree+
         INFOPLIST_KEY_NSAppleEventsUsageDescription: "Чтобы открывать папку репозитория в Terminal."
         INFOPLIST_KEY_LSUIElement: YES
         INFOPLIST_KEY_NSHumanReadableCopyright: ""
         GENERATE_INFOPLIST_FILE: YES
         CURRENT_PROJECT_VERSION: 1
         MARKETING_VERSION: 0.1.0
-        ENABLE_HARDENED_RUNTIME: NO
-        CODE_SIGN_STYLE: Automatic
+        DEVELOPMENT_TEAM: S7U77ASGBL
+      configs:
+        Debug:
+          CODE_SIGN_STYLE: Automatic
+          CODE_SIGN_IDENTITY: "Apple Development"
+          ENABLE_HARDENED_RUNTIME: NO
+        Release:
+          CODE_SIGN_STYLE: Manual
+          CODE_SIGN_IDENTITY: "Developer ID Application"
+          ENABLE_HARDENED_RUNTIME: YES
     entitlements:
-      path: SourceTreeSidecar/SourceTreeSidecar.entitlements
+      path: SourceTreePlus/SourceTreePlus.entitlements
+
+schemes:
+  SourceTreePlus:
+    build:
+      targets:
+        SourceTreePlus: all
+    run:
+      config: Debug
+    archive:
+      config: Release

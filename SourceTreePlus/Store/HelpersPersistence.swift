@@ -162,11 +162,26 @@ enum HelpersPersistence {
       var snapshotsByBookmarkID: [String: RepositoryGitSnapshot]
     }
 
+    private static let appSupportFolder = "SourceTreePlus"
+    private static let legacyAppSupportFolder = "SourceTreeSidecar"
+    private static let snapshotsFileName = "repository-git-snapshots.json"
+
     private static var storageURL: URL {
       let base = FileManager.default.urls(for: .applicationSupportDirectory, in: .userDomainMask).first!
-      let directory = base.appendingPathComponent("SourceTreeSidecar", isDirectory: true)
+      let directory = base.appendingPathComponent(appSupportFolder, isDirectory: true)
       try? FileManager.default.createDirectory(at: directory, withIntermediateDirectories: true)
-      return directory.appendingPathComponent("repository-git-snapshots.json")
+      migrateLegacySnapshotsIfNeeded(base: base, into: directory)
+      return directory.appendingPathComponent(snapshotsFileName)
+    }
+
+    private static func migrateLegacySnapshotsIfNeeded(base: URL, into directory: URL) {
+      let destination = directory.appendingPathComponent(snapshotsFileName)
+      guard !FileManager.default.fileExists(atPath: destination.path) else { return }
+      let legacy = base
+        .appendingPathComponent(legacyAppSupportFolder, isDirectory: true)
+        .appendingPathComponent(snapshotsFileName)
+      guard FileManager.default.fileExists(atPath: legacy.path) else { return }
+      try? FileManager.default.copyItem(at: legacy, to: destination)
     }
 
     static func load() -> [String: RepositoryGitSnapshot] {

@@ -1,0 +1,115 @@
+# frozen_string_literal: true
+
+default_platform(:mac)
+
+TEAM_ID = "S7U77ASGBL"
+SCHEME = "SourceTreePlus"
+PROJECT = "SourceTreePlus.xcodeproj"
+APP_BUNDLE_NAME = "SourceTree+.app"
+SIGNING_IDENTITY = "Developer ID Application"
+NOTARY_PROFILE = ENV.fetch("NOTARY_PROFILE", "SourceTreePlus")
+
+def root
+  File.expand_path("..", __dir__)
+end
+
+def derived_data_path
+  File.join(root, "build", "DerivedData")
+end
+
+def app_path
+  File.join(derived_data_path, "Build", "Products", "Release", APP_BUNDLE_NAME)
+end
+
+def marketing_version
+  info = File.join(app_path, "Contents", "Info.plist")
+  return "0.1.0" unless File.exist?(info)
+
+  sh("defaults read '#{info}' CFBundleShortVersionString", log: false).strip
+rescue
+  "0.1.0"
+end
+
+def notary_profile_ready?
+  system("xcrun", "notarytool", "history", "--keychain-profile", NOTARY_PROFILE, out: File::NULL, err: File::NULL)
+end
+
+def create_dmg(app:, output:)
+  staging = File.join(root, "build", "dmg-staging")
+  sh("rm", "-rf", staging, output)
+  sh("mkdir", "-p", staging)
+  sh("ditto", app, File.join(staging, File.basename(app)))
+  sh("ln", "-s", "/Applications", File.join(staging, "Applications"))
+  sh(
+    "hdiutil", "create",
+    "-volname", "SourceTree+",
+    "-srcfolder", staging,
+    "-ov",
+    "-format", "UDZO",
+    output
+  )
+end
+
+platform :mac do
+  desc "Release .app + DMG for internet distribution (Developer ID; notarize if credentials exist)"
+  lane :release do
+    build_mac_app(
+      project: PROJECT,
+      scheme: SCHEME,
+      configuration: "Release",
+      derived_data_path: derived_data_path,
+      output_directory: File.dirname(app_path),
+      codesigning_identity: SIGNING_IDENTITY,
+      skip_archive: true,
+      xcargs: "DEVELOPMENT_TEAM=#{TEAM_ID} ENABLE_HARDENED_RUNTIME=YES"
+    )
+
+    UI.success("Built: #{app_path}")
+    sh("codesign", "--verify", "--deep", "--strict", "--verbose=2", app_path)
+
+    notarize_artifact = ENV.fetch("NOTARIZE", "1") != "0" && notary_profile_ready?
+
+    unless notarize_artifact
+      UI.important("Skipping notarization (set up: xcrun notarytool store-credentials \"#{NOTARY_PROFILE}\" ...)")
+    end
+
+    if notarize_artifact
+      notarize(
+        package: app_path,
+        use_notarytool: true,
+        keychain_profile: NOTARY_PROFILE,
+        print_log: true
+      )
+    end
+
+    dmg_path = File.join(root, "build", "SourceTree+-#{marketing_version}.dmg")
+    create_dmg(app: app_path, output: dmg_path)
+
+    if notarize_artifact
+      notarize(
+        package: dmg_path,
+        use_notarytool: true,
+        keychain_profile: NOTARY_PROFILE,
+        print_log: true
+      )
+    end
+
+    UI.success("Distribution artifact: #{dmg_path}")
+    sh("ls", "-lh", dmg_path)
+  end
+
+  desc "Build release .app only (no DMG)"
+  lane :build do
+    build_mac_app(
+      project: PROJECT,
+      scheme: SCHEME,
+      configuration: "Release",
+      derived_data_path: derived_data_path,
+      output_directory: File.dirname(app_path),
+      codesigning_identity: SIGNING_IDENTITY,
+      skip_archive: true,
+      xcargs: "DEVELOPMENT_TEAM=#{TEAM_ID} ENABLE_HARDENED_RUNTIME=YES"
+    )
+    UI.success("Built: #{app_path}")
+  end
+end

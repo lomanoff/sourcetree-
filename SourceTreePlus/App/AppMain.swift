@@ -3,6 +3,8 @@ import AppKit
 @main
 enum AppMain {
   static func main() {
+    LegacyPreferencesMigration.runIfNeeded()
+
     if let bundleID = Bundle.main.bundleIdentifier {
       let others = NSRunningApplication.runningApplications(withBundleIdentifier: bundleID)
       for app in others where app.processIdentifier != getpid() {
