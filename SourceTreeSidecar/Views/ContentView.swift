@@ -24,6 +24,10 @@ struct ContentView: View {
       minWidth: store.detailSelection == nil ? 260 : SidecarWindowLayout.compactWithDetailWidth,
       minHeight: 360
     )
+    .background {
+      BookmarkListKeyboardMonitor(store: store)
+        .frame(width: 0, height: 0)
+    }
     .onAppear {
       store.reload()
       store.finishBookmarkLoadForLaunchIfNeeded()
@@ -175,6 +179,10 @@ struct ContentView: View {
     .listStyle(.sidebar)
     .scrollContentBackground(.hidden)
     .environment(\.controlSize, .regular)
+    .background {
+      BookmarkListEmptyAreaClickClear(store: store)
+        .frame(width: 0, height: 0)
+    }
   }
 
   private var browseTreeRows: some View {
@@ -211,6 +219,10 @@ struct ContentView: View {
       .listStyle(.sidebar)
       .scrollContentBackground(.hidden)
       .environment(\.controlSize, .regular)
+      .background {
+        BookmarkListEmptyAreaClickClear(store: store)
+          .frame(width: 0, height: 0)
+      }
     }
   }
 

@@ -88,6 +88,7 @@ struct BookmarkFolderRow: View {
       tag: store.tag(for: item.id)
     )
     .bookmarkListRowInteractiveFrame()
+    .bookmarkListTapAdjustsRepositorySelection(store: store)
     .overlay {
       BookmarkTagContextOverlay(store: store, bookmarkID: item.id)
         .frame(maxWidth: .infinity, maxHeight: .infinity)
@@ -164,6 +165,10 @@ struct BookmarkOutlineRow: View {
         .frame(maxHeight: .infinity)
       }
       .bookmarkContextMenuListRowHighlight(bookmarkID: item.id, store: store)
+      .bookmarkListTapAdjustsRepositorySelection(
+        store: store,
+        repositoryBookmarkID: interaction == .favoritesList ? item.id : nil
+      )
     }
   }
 }
@@ -491,6 +496,13 @@ final class RepositoryGitStatusTooltipView: NSView {
   override func hitTest(_ point: NSPoint) -> NSView? {
     guard bounds.contains(point) else { return nil }
     return self
+  }
+
+  override func mouseUp(with event: NSEvent) {
+    guard event.clickCount == 1, let store else { return }
+    let flags = event.modifierFlags.intersection(.deviceIndependentFlagsMask)
+    guard !flags.contains(.shift), !flags.contains(.command) else { return }
+    store.clearRepositoryListSelection(keepingListFocusOn: bookmarkID)
   }
 
   override func rightMouseDown(with event: NSEvent) {

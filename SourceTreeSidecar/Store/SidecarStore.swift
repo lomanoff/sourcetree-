@@ -28,6 +28,10 @@ final class SidecarStore: ObservableObject {
   @Published var contextMenuBookmarkID: String?
   /// Подсветка строки под курсором.
   @Published var hoveredListRowID: String?
+  /// Множественное выделение репозиториев (Shift+↑/↓).
+  @Published var selectedRepositoryBookmarkIDs: Set<String> = []
+  @Published var listKeyboardFocusRepositoryID: String?
+  var listRepositorySelectionAnchorID: String?
   @Published var detailSelection: BookmarkDetailSelection? {
     didSet { onDetailLayoutNeeded?(detailSelection != nil) }
   }
@@ -213,6 +217,7 @@ final class SidecarStore: ObservableObject {
 
   func clearSearch() {
     searchText = ""
+    clearRepositoryListSelection()
   }
 
   var repositoryCount: Int {
@@ -248,6 +253,7 @@ final class SidecarStore: ObservableObject {
       syncGitSnapshotCache()
       lastBookmarkReaderError = nil
       errorMessage = nil
+      clearRepositoryListSelection()
     } catch {
       roots = []
       if let readerError = error as? SourceTreeBookmarksReader.ReaderError {
@@ -291,6 +297,7 @@ final class SidecarStore: ObservableObject {
 
   func selectRepositoryDetail(bookmarkID: String) {
     detailSelection = .repository(bookmarkID: bookmarkID)
+    listKeyboardFocusRepositoryID = bookmarkID
     refreshGitStatus(bookmarkID: bookmarkID)
     refreshCustomActions()
   }
@@ -307,6 +314,7 @@ final class SidecarStore: ObservableObject {
     gitStatusLoadTask?.cancel()
     gitStatusLoadTask = nil
     detailSelection = nil
+    clearRepositoryListSelection()
   }
 
   /// Массовое обновление git-снимков (настройки / «При запуске»).
@@ -324,10 +332,62 @@ final class SidecarStore: ObservableObject {
   }
 
   func refreshGitStatus(bookmarkID: String) {
-    guard let path = repository(bookmarkID: bookmarkID)?.path else { return }
+    refreshGitStatus(bookmarkIDs: [bookmarkID])
+  }
+
+  func refreshGitStatus(bookmarkIDs: [String]) {
+    let uniqueIDs = Array(Set(bookmarkIDs))
+    let pathsByID: [String: String] = uniqueIDs.reduce(into: [:]) { result, id in
+      if let path = repository(bookmarkID: id)?.path {
+        result[id] = path
+      }
+    }
+    guard !pathsByID.isEmpty else { return }
+
+    if pathsByID.count == 1, let onlyID = pathsByID.keys.first, let path = pathsByID[onlyID] {
+      gitStatusLoadTask?.cancel()
+      gitStatusLoadTask = Task { [weak self] in
+        await self?.loadGitSnapshot(bookmarkID: onlyID, path: path)
+      }
+      return
+    }
+
     gitStatusLoadTask?.cancel()
     gitStatusLoadTask = Task { [weak self] in
-      await self?.loadGitSnapshot(bookmarkID: bookmarkID, path: path)
+      await withTaskGroup(of: Void.self) { taskGroup in
+        for (bookmarkID, path) in pathsByID {
+          taskGroup.addTask { [weak self] in
+            await self?.loadGitSnapshot(bookmarkID: bookmarkID, path: path)
+          }
+        }
+      }
+      guard let self, !Task.isCancelled else { return }
+      syncGitSnapshotCache()
+    }
+  }
+
+  func refreshGitStatus(inFavoriteGroup groupID: String) {
+    guard let group = favoriteGroup(withID: groupID) else { return }
+    let bookmarkIDs = repositoryBookmarkIDs(in: group).filter { repository(bookmarkID: $0)?.path != nil }
+    guard !bookmarkIDs.isEmpty else { return }
+
+    let pathsByID: [String: String] = bookmarkIDs.reduce(into: [:]) { result, id in
+      if let path = repository(bookmarkID: id)?.path {
+        result[id] = path
+      }
+    }
+
+    Task { [weak self] in
+      await withTaskGroup(of: Void.self) { taskGroup in
+        for bookmarkID in bookmarkIDs {
+          guard let path = pathsByID[bookmarkID] else { continue }
+          taskGroup.addTask { [weak self] in
+            await self?.loadGitSnapshot(bookmarkID: bookmarkID, path: path)
+          }
+        }
+      }
+      guard let self, !Task.isCancelled else { return }
+      syncGitSnapshotCache()
     }
   }
 

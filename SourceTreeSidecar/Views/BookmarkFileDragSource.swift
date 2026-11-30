@@ -174,6 +174,20 @@ final class FileDragHostView: NSView, NSDraggingSource {
       dragSessionBegan = false
     }
 
+    guard mode == .dragAndContextMenu, !dragSessionBegan, mouseDownEvent != nil else { return }
+    guard event.clickCount == 1, let store else { return }
+    let flags = event.modifierFlags.intersection(.deviceIndependentFlagsMask)
+    let shift = flags.contains(.shift)
+    let command = flags.contains(.command)
+    if shift || command {
+      store.selectRepositoryFromListClick(
+        bookmarkID: bookmarkID,
+        shiftHeld: shift,
+        commandHeld: command
+      )
+    } else {
+      store.clearRepositoryListSelection(keepingListFocusOn: bookmarkID)
+    }
   }
 
   private func beginDragging(fileURL: URL, event: NSEvent) {

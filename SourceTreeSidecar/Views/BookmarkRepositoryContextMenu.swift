@@ -61,7 +61,9 @@ final class BookmarkRepositoryMenuActions: NSObject {
   }
 
   @objc func open() {
-    store?.openInSourceTree(path)
+    forEachContextTarget { _, repoPath in
+      store?.openInSourceTree(repoPath)
+    }
   }
 
   @objc func showDetails() {
@@ -69,19 +71,27 @@ final class BookmarkRepositoryMenuActions: NSObject {
   }
 
   @objc func refreshGitStatus() {
-    store?.refreshGitStatus(bookmarkID: bookmarkID)
+    guard let store else { return }
+    let ids = store.repositoryContextMenuTargetIDs(primaryBookmarkID: bookmarkID)
+    store.refreshGitStatus(bookmarkIDs: ids)
   }
 
   @objc func quickLook() {
-    RepositoryActionRunner.quickLook(path: path)
+    forEachContextTarget { _, repoPath in
+      RepositoryActionRunner.quickLook(path: repoPath)
+    }
   }
 
   @objc func showInFinder() {
-    store?.openInFinder(path)
+    forEachContextTarget { _, repoPath in
+      store?.openInFinder(repoPath)
+    }
   }
 
   @objc func openInTerminal() {
-    RepositoryActionRunner.openInTerminal(path: path)
+    forEachContextTarget { _, repoPath in
+      RepositoryActionRunner.openInTerminal(path: repoPath)
+    }
   }
 
   @objc func rename() {
@@ -101,15 +111,21 @@ final class BookmarkRepositoryMenuActions: NSObject {
   }
 
   @objc func viewRemote() {
-    RepositoryActionRunner.viewRemote(path: path)
+    forEachContextTarget { _, repoPath in
+      RepositoryActionRunner.viewRemote(path: repoPath)
+    }
   }
 
   @objc func refreshAvatar() {
-    RepositoryActionRunner.refreshAvatar(path: path)
+    forEachContextTarget { _, repoPath in
+      RepositoryActionRunner.refreshAvatar(path: repoPath)
+    }
   }
 
   @objc func toggleFavorite() {
-    store?.toggleFavorite(bookmarkID: bookmarkID)
+    forEachContextTarget { bookmarkID, _ in
+      store?.toggleFavorite(bookmarkID: bookmarkID)
+    }
   }
 
   @objc func wrapInNewFavoriteGroup() {
@@ -122,19 +138,41 @@ final class BookmarkRepositoryMenuActions: NSObject {
   }
 
   @objc func copyPath() {
-    let expanded = NSString(string: path).expandingTildeInPath
+    let paths = contextTargetPaths()
+    guard !paths.isEmpty else { return }
     NSPasteboard.general.clearContents()
-    NSPasteboard.general.setString(expanded, forType: .string)
+    NSPasteboard.general.setString(paths.joined(separator: "\n"), forType: .string)
   }
 
   @objc func setRepositoryTag(_ sender: NSMenuItem) {
     guard let token = sender.representedObject as? RepositoryTagToken else { return }
-    store?.setTag(token.tag, for: bookmarkID)
+    forEachContextTarget { bookmarkID, _ in
+      store?.setTag(token.tag, for: bookmarkID)
+    }
   }
 
   @objc func runCustomAction(_ sender: NSMenuItem) {
     guard let token = sender.representedObject as? SourceTreeCustomActionToken else { return }
-    RepositoryActionRunner.runCustomAction(token.action, repositoryPath: path)
+    forEachContextTarget { _, repoPath in
+      RepositoryActionRunner.runCustomAction(token.action, repositoryPath: repoPath)
+    }
+  }
+
+  private func forEachContextTarget(_ body: (String, String) -> Void) {
+    guard let store else { return }
+    for bookmarkID in store.repositoryContextMenuTargetIDs(primaryBookmarkID: bookmarkID) {
+      guard let path = store.repository(bookmarkID: bookmarkID)?.path else { continue }
+      let expanded = NSString(string: path).expandingTildeInPath
+      body(bookmarkID, expanded)
+    }
+  }
+
+  private func contextTargetPaths() -> [String] {
+    guard let store else { return [] }
+    return store.repositoryContextMenuTargetIDs(primaryBookmarkID: bookmarkID).compactMap { id in
+      guard let path = store.repository(bookmarkID: id)?.path else { return nil }
+      return NSString(string: path).expandingTildeInPath
+    }
   }
 }
 
@@ -148,6 +186,7 @@ enum BookmarkRepositoryContextMenu {
     event: NSEvent,
     for view: NSView
   ) {
+    store.prepareRepositoryContextMenu(for: bookmarkID)
     store.refreshCustomActions()
     let handler = BookmarkRepositoryMenuActions(
       store: store,

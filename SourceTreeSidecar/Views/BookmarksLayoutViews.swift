@@ -22,6 +22,42 @@ extension View {
       BookmarkContextMenuRowListBackground(bookmarkID: bookmarkID, store: store)
     )
   }
+
+  /// Обычный клик сбрасывает выделение репозиториев; Shift/⌘ — множественное (только для `repositoryBookmarkID`).
+  func bookmarkListTapAdjustsRepositorySelection(
+    store: SidecarStore,
+    repositoryBookmarkID: String? = nil
+  ) -> some View {
+    modifier(
+      BookmarkListTapSelectionModifier(
+        store: store,
+        repositoryBookmarkID: repositoryBookmarkID
+      )
+    )
+  }
+}
+
+private struct BookmarkListTapSelectionModifier: ViewModifier {
+  @ObservedObject var store: SidecarStore
+  let repositoryBookmarkID: String?
+
+  func body(content: Content) -> some View {
+    content.simultaneousGesture(TapGesture().onEnded {
+      let flags = NSEvent.modifierFlags.intersection(.deviceIndependentFlagsMask)
+      if flags.contains(.shift) || flags.contains(.command) {
+        guard let repositoryBookmarkID else { return }
+        store.selectRepositoryFromListClick(
+          bookmarkID: repositoryBookmarkID,
+          shiftHeld: flags.contains(.shift),
+          commandHeld: flags.contains(.command)
+        )
+      } else if let repositoryBookmarkID {
+        store.clearRepositoryListSelection(keepingListFocusOn: repositoryBookmarkID)
+      } else {
+        store.clearRepositoryListSelection()
+      }
+    })
+  }
 }
 
 private struct BookmarkContextMenuRowListBackground: View {
@@ -40,10 +76,25 @@ private struct BookmarkContextMenuRowListBackground: View {
     store.hoveredListRowID == bookmarkID
   }
 
+  private var isRepositoryMultiSelected: Bool {
+    store.isRepositoryListSelected(bookmarkID: bookmarkID)
+  }
+
   var body: some View {
     Group {
       if isDetailSelected {
         selectionBackground(fill: Color.accentColor.opacity(0.22), stroke: Color.accentColor.opacity(0.42))
+      } else if isRepositoryMultiSelected {
+        let isFocus = store.listKeyboardFocusRepositoryID == bookmarkID
+        selectionBackground(
+          fill: Color(nsColor: .selectedContentBackgroundColor).opacity(isFocus ? 0.58 : 0.45),
+          stroke: isFocus ? Color.accentColor.opacity(0.4) : Color.clear
+        )
+      } else if store.listKeyboardFocusRepositoryID == bookmarkID {
+        selectionBackground(
+          fill: Color(nsColor: .selectedContentBackgroundColor).opacity(0.32),
+          stroke: Color.accentColor.opacity(0.35)
+        )
       } else if isContextMenuSelected {
         selectionBackground(
           fill: Color(nsColor: .selectedContentBackgroundColor).opacity(0.65),

@@ -35,6 +35,10 @@ final class FavoriteGroupMenuActions: NSObject {
   @objc func showDetails() {
     store?.selectFavoriteGroupDetail(groupID: groupID)
   }
+
+  @objc func refreshGitStatus() {
+    store?.refreshGitStatus(inFavoriteGroup: groupID)
+  }
 }
 
 enum FavoriteGroupContextMenu {
@@ -53,6 +57,15 @@ enum FavoriteGroupContextMenu {
     )
     details.target = handler
     menu.addItem(details)
+
+    let refreshGit = NSMenuItem(
+      title: L10n.string(.contextMenuRefreshGitStatus, language: language),
+      action: #selector(FavoriteGroupMenuActions.refreshGitStatus),
+      keyEquivalent: ""
+    )
+    refreshGit.target = handler
+    menu.addItem(refreshGit)
+
     menu.addItem(.separator())
 
     let rename = NSMenuItem(

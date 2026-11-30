@@ -53,6 +53,7 @@ private struct FavoriteListNodeView: View {
       } label: {
         FavoriteGroupLabel(title: title)
           .bookmarkListRowInteractiveFrame()
+          .bookmarkListTapAdjustsRepositorySelection(store: store)
           .favoriteDropTarget(targetID: node.id, store: store)
           .overlay {
             FavoriteGroupContextOverlay(store: store, groupID: node.id, groupTitle: title)

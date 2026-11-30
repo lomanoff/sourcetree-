@@ -49,6 +49,8 @@
 		B751A04B8EA334E0799CCBB4 /* GlassChrome.swift in Sources */ = {isa = PBXBuildFile; fileRef = F78FA4B587A94624ED5A47F1 /* GlassChrome.swift */; };
 		B830F0A434E23E01C9190537 /* FavoriteGroupContextOverlay.swift in Sources */ = {isa = PBXBuildFile; fileRef = E44E4A90D991C27550C45F02 /* FavoriteGroupContextOverlay.swift */; };
 		BLISTROWHOVER002 /* BookmarkListRowHoverSupport.swift in Sources */ = {isa = PBXBuildFile; fileRef = BLISTROWHOVER001 /* BookmarkListRowHoverSupport.swift */; };
+		BLISTKEYBOARD002 /* BookmarkListKeyboardMonitor.swift in Sources */ = {isa = PBXBuildFile; fileRef = BLISTKEYBOARD001 /* BookmarkListKeyboardMonitor.swift */; };
+		BLISTREPOSEL002 /* BookmarkListRepositorySelection.swift in Sources */ = {isa = PBXBuildFile; fileRef = BLISTREPOSEL001 /* BookmarkListRepositorySelection.swift */; };
 		BF1F1B1A604A8067C3F501E7 /* FavoriteTagSection.swift in Sources */ = {isa = PBXBuildFile; fileRef = 7827B58B076130D85FF58A03 /* FavoriteTagSection.swift */; };
 		C00F2717C3A43C8713989BE8 /* KeyedPlistObjectResolver.swift in Sources */ = {isa = PBXBuildFile; fileRef = 11859AEDE54202F98A8E9860 /* KeyedPlistObjectResolver.swift */; };
 		CD06B9E2185D5ADE910C0DFE /* HelpersPersistence.swift in Sources */ = {isa = PBXBuildFile; fileRef = 4AB60C374EF7F385F90C1B5B /* HelpersPersistence.swift */; };
@@ -98,6 +100,8 @@
 		8B9C0D1E2F30415062738495A7 /* Assets.xcassets */ = {isa = PBXFileReference; lastKnownFileType = folder.assetcatalog; path = Assets.xcassets; sourceTree = "<group>"; };
 		8E1F7BBE3B7A6F006667496D /* BookmarkTreeView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = BookmarkTreeView.swift; sourceTree = "<group>"; };
 		BLISTROWHOVER001 /* BookmarkListRowHoverSupport.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = BookmarkListRowHoverSupport.swift; sourceTree = "<group>"; };
+		BLISTKEYBOARD001 /* BookmarkListKeyboardMonitor.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = BookmarkListKeyboardMonitor.swift; sourceTree = "<group>"; };
+		BLISTREPOSEL001 /* BookmarkListRepositorySelection.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = BookmarkListRepositorySelection.swift; sourceTree = "<group>"; };
 		99128187F13927D3D31DCCD8 /* RepositoryDragAccess.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = RepositoryDragAccess.swift; sourceTree = "<group>"; };
 		A001ACDA33121D1B516EC092 /* BookmarkItem.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = BookmarkItem.swift; sourceTree = "<group>"; };
 		AA453C874E62EF0FE7AAAA08 /* SidecarStore.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = SidecarStore.swift; sourceTree = "<group>"; };
@@ -185,6 +189,7 @@
 			isa = PBXGroup;
 			children = (
 				DBCCEF9D4AF259BB289B8BD1 /* AppLanguageStore.swift */,
+				BLISTREPOSEL001 /* BookmarkListRepositorySelection.swift */,
 				4AB60C374EF7F385F90C1B5B /* HelpersPersistence.swift */,
 				AA453C874E62EF0FE7AAAA08 /* SidecarStore.swift */,
 			);
@@ -224,6 +229,7 @@
 				D0C16DFF7CC07BA82D3DE8FF /* BookmarksLayoutViews.swift */,
 				4CE49BBA80122DCE25B453E6 /* BookmarkTagContextOverlay.swift */,
 				BLISTROWHOVER001 /* BookmarkListRowHoverSupport.swift */,
+				BLISTKEYBOARD001 /* BookmarkListKeyboardMonitor.swift */,
 				8E1F7BBE3B7A6F006667496D /* BookmarkTreeView.swift */,
 				0C5D5F3C0ED9C34A9C8E04D3 /* BrowseByTagSection.swift */,
 				E1ED82EB82A4019DE4B261A0 /* ContentView.swift */,
@@ -342,6 +348,8 @@
 				5B2E0F4C8D506193B2C3D4E5 /* BookmarkDetailSelection.swift in Sources */,
 				620ECA1E51FF6C67B3CCE142 /* BookmarkFileDragSource.swift in Sources */,
 				BLISTROWHOVER002 /* BookmarkListRowHoverSupport.swift in Sources */,
+				BLISTKEYBOARD002 /* BookmarkListKeyboardMonitor.swift in Sources */,
+				BLISTREPOSEL002 /* BookmarkListRepositorySelection.swift in Sources */,
 				285B4F7CDA25BC6CB84AAFAC /* BookmarkItem.swift in Sources */,
 				FDD31E1AE69746DD7FF65BE7 /* BookmarkRepositoryContextMenu.swift in Sources */,
 				DB262ED8F880DE75E53F98CE /* BookmarkTagContextOverlay.swift in Sources */,
