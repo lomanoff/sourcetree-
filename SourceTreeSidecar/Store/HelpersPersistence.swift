@@ -124,6 +124,18 @@ enum HelpersPersistence {
     }
   }
 
+  enum GitStatusRefresh {
+    private static let onLaunchKey = "Helpers.gitStatusRefreshOnLaunch"
+
+    static func loadOnLaunch() -> Bool {
+      UserDefaults.standard.bool(forKey: onLaunchKey)
+    }
+
+    static func saveOnLaunch(_ enabled: Bool) {
+      UserDefaults.standard.set(enabled, forKey: onLaunchKey)
+    }
+  }
+
   enum Language {
     private static let key = "Helpers.appLanguage"
 
@@ -139,6 +151,39 @@ enum HelpersPersistence {
 
     static func save(_ language: AppLanguage) {
       UserDefaults.standard.set(language.rawValue, forKey: key)
+    }
+  }
+
+  enum RepositoryGitSnapshots {
+    private static let schemaVersion = 1
+
+    private struct FilePayload: Codable {
+      var schemaVersion: Int
+      var snapshotsByBookmarkID: [String: RepositoryGitSnapshot]
+    }
+
+    private static var storageURL: URL {
+      let base = FileManager.default.urls(for: .applicationSupportDirectory, in: .userDomainMask).first!
+      let directory = base.appendingPathComponent("SourceTreeSidecar", isDirectory: true)
+      try? FileManager.default.createDirectory(at: directory, withIntermediateDirectories: true)
+      return directory.appendingPathComponent("repository-git-snapshots.json")
+    }
+
+    static func load() -> [String: RepositoryGitSnapshot] {
+      guard let data = try? Data(contentsOf: storageURL) else { return [:] }
+      guard let payload = try? JSONDecoder().decode(FilePayload.self, from: data) else { return [:] }
+      guard payload.schemaVersion == schemaVersion else { return [:] }
+      return payload.snapshotsByBookmarkID
+    }
+
+    static func save(_ snapshots: [String: RepositoryGitSnapshot]) {
+      let payload = FilePayload(schemaVersion: schemaVersion, snapshotsByBookmarkID: snapshots)
+      guard let data = try? JSONEncoder().encode(payload) else { return }
+      try? data.write(to: storageURL, options: .atomic)
+    }
+
+    static func prune(_ snapshots: [String: RepositoryGitSnapshot], validBookmarkIDs: Set<String>) -> [String: RepositoryGitSnapshot] {
+      snapshots.filter { validBookmarkIDs.contains($0.key) }
     }
   }
 

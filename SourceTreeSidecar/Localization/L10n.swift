@@ -7,6 +7,10 @@ enum L10n {
   case settingsLanguageHint
   case settingsRefresh
   case settingsRefreshHint
+  case settingsRefreshGitStatus
+  case settingsRefreshGitStatusHint
+  case settingsGitStatusOnLaunch
+  case settingsGitStatusOnLaunchHint
   case repositoryCount
   case helpRefreshBookmarks
   case helpDockingSettings
@@ -72,8 +76,18 @@ enum L10n {
   case repoMenuRemoveFavorite
   case repoMenuAddFavorite
   case contextMenuShowDetails
+  case contextMenuRefreshGitStatus
   case loadingBookmarks
   case loadingGitStatus
+  case loadingGitSnapshots
+  case loadingGitSnapshotsProgress
+  case listGitStatusUpToDate
+  case listGitStatusDirty
+  case listGitStatusAhead
+  case listGitStatusBehind
+  case listGitStatusStash
+  case listGitStatusTooltipBranch
+  case detailStash
   case tagMenu
   case tagClear
   case tagSectionUntagged
@@ -147,6 +161,10 @@ enum L10n {
     .helpDockingSettings: "Settings",
     .settingsRefresh: "Refresh bookmarks",
     .settingsRefreshHint: "Reload from browser.plist",
+    .settingsRefreshGitStatus: "Refresh git status",
+    .settingsRefreshGitStatusHint: "Update branch and sync state for all repositories",
+    .settingsGitStatusOnLaunch: "Refresh git status on launch",
+    .settingsGitStatusOnLaunchHint: "After bookmarks load when the app starts",
     .helpNewMenu: "New…",
     .noBookmarks: "No bookmarks",
     .favoritesSection: "Favorites",
@@ -210,8 +228,18 @@ enum L10n {
     .repoMenuRemoveFavorite: "Remove from Favorites",
     .repoMenuAddFavorite: "Add to Favorites",
     .contextMenuShowDetails: "Show Details",
+    .contextMenuRefreshGitStatus: "Refresh Status",
     .loadingBookmarks: "Loading bookmarks…",
     .loadingGitStatus: "Loading status…",
+    .loadingGitSnapshots: "Refreshing git status…",
+    .loadingGitSnapshotsProgress: "%d of %d",
+    .listGitStatusUpToDate: "Up to date",
+    .listGitStatusDirty: "%d uncommitted changes",
+    .listGitStatusAhead: "%d commits not pushed",
+    .listGitStatusBehind: "%d commits not pulled",
+    .listGitStatusStash: "%d stash entries",
+    .listGitStatusTooltipBranch: "Branch: %@",
+    .detailStash: "Stash",
     .tagMenu: "Tags",
     .tagClear: "Clear Tag",
     .tagSectionUntagged: "No Tag",
@@ -264,6 +292,10 @@ enum L10n {
     .helpDockingSettings: "Настройки",
     .settingsRefresh: "Обновить закладки",
     .settingsRefreshHint: "Перечитать browser.plist",
+    .settingsRefreshGitStatus: "Обновить git-состояние",
+    .settingsRefreshGitStatusHint: "Обновить ветку и статусы для всех репозиториев",
+    .settingsGitStatusOnLaunch: "Обновлять git-состояние при запуске",
+    .settingsGitStatusOnLaunchHint: "После загрузки закладок при старте приложения",
     .helpNewMenu: "Создать…",
     .noBookmarks: "Нет закладок",
     .favoritesSection: "Избранное",
@@ -327,8 +359,18 @@ enum L10n {
     .repoMenuRemoveFavorite: "Убрать из избранного",
     .repoMenuAddFavorite: "В избранное",
     .contextMenuShowDetails: "Показать детали",
+    .contextMenuRefreshGitStatus: "Обновить статус",
     .loadingBookmarks: "Загрузка закладок…",
     .loadingGitStatus: "Загрузка статуса…",
+    .loadingGitSnapshots: "Обновление git-состояния…",
+    .loadingGitSnapshotsProgress: "%d из %d",
+    .listGitStatusUpToDate: "Актуально",
+    .listGitStatusDirty: "Незакоммичено: %d",
+    .listGitStatusAhead: "Не запушено: %d",
+    .listGitStatusBehind: "Не подтянуто: %d",
+    .listGitStatusStash: "Stash: %d",
+    .listGitStatusTooltipBranch: "Ветка: %@",
+    .detailStash: "Stash",
     .tagMenu: "Теги",
     .tagClear: "Убрать тег",
     .tagSectionUntagged: "Без тега",

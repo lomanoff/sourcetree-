@@ -8,6 +8,8 @@ final class FloatingPanelController: NSObject, SidecarPanelLayoutHandling, NSWin
   private let hostingView: NSHostingView<SidecarRootView>
 
   private var compactFrame: NSRect?
+  /// Frame окна до расширения под панель деталей (восстанавливается при закрытии).
+  private var frameBeforeDetail: NSRect?
   private var isExpandedLayout = false
   private let statusBarButtonProvider: () -> NSStatusBarButton?
   private var isProgrammaticResize = false
@@ -79,17 +81,29 @@ final class FloatingPanelController: NSObject, SidecarPanelLayoutHandling, NSWin
 
   func setDetailLayoutActive(_ active: Bool) {
     guard !isExpandedLayout else { return }
-    let minWidth = active
-      ? SidecarWindowLayout.compactWithDetailWidth
-      : SidecarWindowLayout.minSize.width
-    panel.minSize = NSSize(width: minWidth, height: SidecarWindowLayout.minSize.height)
-    if active, panel.frame.width < minWidth {
-      isProgrammaticResize = true
-      var frame = panel.frame
-      frame.size.width = minWidth
-      panel.setFrame(frame, display: true)
-      isProgrammaticResize = false
-      compactFrame = panel.frame
+    if active {
+      let minWidth = SidecarWindowLayout.compactWithDetailWidth
+      panel.minSize = NSSize(width: minWidth, height: SidecarWindowLayout.minSize.height)
+      if frameBeforeDetail == nil {
+        frameBeforeDetail = panel.frame
+      }
+      if panel.frame.width < minWidth {
+        isProgrammaticResize = true
+        var frame = panel.frame
+        frame.size.width = minWidth
+        panel.setFrame(frame, display: true)
+        isProgrammaticResize = false
+      }
+    } else {
+      panel.minSize = SidecarWindowLayout.minSize
+      if let saved = frameBeforeDetail {
+        isProgrammaticResize = true
+        panel.setFrame(saved, display: true)
+        isProgrammaticResize = false
+        compactFrame = saved
+        HelpersPersistence.Window.save(saved)
+        frameBeforeDetail = nil
+      }
     }
     refreshChromeForCurrentSize()
   }

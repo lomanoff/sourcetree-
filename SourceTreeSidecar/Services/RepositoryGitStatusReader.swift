@@ -19,6 +19,10 @@ enum RepositoryGitStatusReader {
       snapshot.dirtyFileCount = porcelain.split(separator: "\n", omittingEmptySubsequences: true).count
     }
 
+    if let stashList = gitOutput(repoPath: repoPath, arguments: ["stash", "list"]) {
+      snapshot.stashEntryCount = stashList.split(separator: "\n", omittingEmptySubsequences: true).count
+    }
+
     let upstream = gitOutput(repoPath: repoPath, arguments: ["rev-parse", "--abbrev-ref", "@{upstream}"])
     snapshot.hasUpstream = upstream != nil && !(upstream?.isEmpty ?? true)
 
@@ -35,18 +39,14 @@ enum RepositoryGitStatusReader {
     return snapshot
   }
 
-  private static let remoteProbeTimeout: TimeInterval = 7
+  private static let remoteFetchTimeout: TimeInterval = 20
 
   private static func remoteAvailability(repoPath: String, remoteURL: String?) -> RemoteAvailability {
     guard let remoteURL, !remoteURL.isEmpty else { return .none }
-    let lowered = remoteURL.lowercased()
-    if lowered.hasPrefix("file://") || remoteURL.hasPrefix("/") {
-      return .available
-    }
     let status = gitExitStatus(
       repoPath: repoPath,
-      arguments: ["ls-remote", "--exit-code", "-h", "origin", "HEAD"],
-      timeout: remoteProbeTimeout
+      arguments: ["fetch", "--quiet", "origin"],
+      timeout: remoteFetchTimeout
     )
     switch status {
     case .some(0): return .available

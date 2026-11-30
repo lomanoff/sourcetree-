@@ -115,23 +115,14 @@ final class FileDragHostView: NSView, NSDraggingSource {
 
   private func presentRepositoryContextMenu(with event: NSEvent) {
     guard let store, let fileURL else { return }
-    store.refreshCustomActions()
-    let actions = BookmarkRepositoryMenuActions(
+    BookmarkRepositoryContextMenu.present(
       store: store,
+      bookmarkID: bookmarkID,
       path: fileURL.path,
-      bookmarkID: bookmarkID,
-      isFavorite: isFavorite
-    )
-    let language = AppLanguageStore.shared.language
-    let menu = BookmarkRepositoryContextMenu.makeMenu(
-      store: store,
-      bookmarkID: bookmarkID,
       isFavorite: isFavorite,
-      customActions: store.sourcetreeCustomActions,
-      actions: actions,
-      language: language
+      event: event,
+      for: self
     )
-    ContextMenuPresentation.popUp(menu, with: event, for: self, store: store, contextBookmarkID: bookmarkID)
   }
 
   override func mouseDown(with event: NSEvent) {

@@ -32,12 +32,16 @@ final class SidecarStore: ObservableObject {
     didSet { onDetailLayoutNeeded?(detailSelection != nil) }
   }
   @Published private(set) var gitStatusByBookmarkID: [String: RepositoryGitSnapshot] = [:]
-  @Published private(set) var gitStatusLoadingBookmarkID: String?
+  @Published private(set) var gitStatusLoadingBookmarkIDs: Set<String> = []
+  @Published private(set) var gitBatchRefreshProgress: (completed: Int, total: Int)?
 
   /// Панель подстраивает ширину окна при открытии деталей.
   var onDetailLayoutNeeded: ((Bool) -> Void)?
 
   private var gitStatusLoadTask: Task<Void, Never>?
+  private var gitBatchRefreshTask: Task<Void, Never>?
+  private var gitStatusLoadingCounts: [String: Int] = [:]
+  private var didAttemptLaunchGitRefresh = false
 
   private var favoriteBookmarkIDs: Set<String> {
     FavoriteListEditor.allRepositoryIDs(favoriteList)
@@ -48,6 +52,7 @@ final class SidecarStore: ObservableObject {
   private var lastCustomActionsRefresh: Date?
 
   init() {
+    gitStatusByBookmarkID = HelpersPersistence.RepositoryGitSnapshots.load()
     languageCancellable = AppLanguageStore.shared.$language
       .dropFirst()
       .sink { [weak self] language in
@@ -240,6 +245,7 @@ final class SidecarStore: ObservableObject {
       syncFavoriteBookmarkState()
       syncExpandedFavoriteGroupState()
       syncRepositoryTagState()
+      syncGitSnapshotCache()
       lastBookmarkReaderError = nil
       errorMessage = nil
     } catch {
@@ -299,31 +305,70 @@ final class SidecarStore: ObservableObject {
 
   func closeDetailPanel() {
     gitStatusLoadTask?.cancel()
-    gitStatusLoadingBookmarkID = nil
+    gitStatusLoadTask = nil
     detailSelection = nil
+  }
+
+  /// Массовое обновление git-снимков (настройки / «При запуске»).
+  func refreshAllGitStatuses() {
+    guard repositoryCount > 0 else { return }
+    cancelGitStatusBatchRefresh()
+    beginGitStatusBatchRefresh()
+  }
+
+  func finishBookmarkLoadForLaunchIfNeeded() {
+    guard !didAttemptLaunchGitRefresh else { return }
+    didAttemptLaunchGitRefresh = true
+    guard HelpersPersistence.GitStatusRefresh.loadOnLaunch() else { return }
+    refreshAllGitStatuses()
   }
 
   func refreshGitStatus(bookmarkID: String) {
     guard let path = repository(bookmarkID: bookmarkID)?.path else { return }
     gitStatusLoadTask?.cancel()
-    gitStatusLoadingBookmarkID = bookmarkID
     gitStatusLoadTask = Task { [weak self] in
-      defer {
-        Task { @MainActor in
-          guard let self, self.gitStatusLoadingBookmarkID == bookmarkID else { return }
-          self.gitStatusLoadingBookmarkID = nil
-        }
-      }
-      let snapshot = await Task.detached(priority: .utility) {
-        RepositoryGitStatusReader.load(path: path)
-      }.value
-      guard !Task.isCancelled, let self else { return }
-      gitStatusByBookmarkID[bookmarkID] = snapshot
+      await self?.loadGitSnapshot(bookmarkID: bookmarkID, path: path)
     }
   }
 
   func isGitStatusLoading(bookmarkID: String) -> Bool {
-    gitStatusLoadingBookmarkID == bookmarkID
+    gitStatusLoadingBookmarkIDs.contains(bookmarkID)
+  }
+
+  private func markGitStatusLoading(_ bookmarkID: String) {
+    let count = (gitStatusLoadingCounts[bookmarkID] ?? 0) + 1
+    gitStatusLoadingCounts[bookmarkID] = count
+    gitStatusLoadingBookmarkIDs.insert(bookmarkID)
+  }
+
+  private func unmarkGitStatusLoading(_ bookmarkID: String) {
+    guard let count = gitStatusLoadingCounts[bookmarkID], count > 0 else { return }
+    if count == 1 {
+      gitStatusLoadingCounts.removeValue(forKey: bookmarkID)
+      gitStatusLoadingBookmarkIDs.remove(bookmarkID)
+    } else {
+      gitStatusLoadingCounts[bookmarkID] = count - 1
+    }
+  }
+
+  private func loadGitSnapshot(bookmarkID: String, path: String) async {
+    markGitStatusLoading(bookmarkID)
+    defer { unmarkGitStatusLoading(bookmarkID) }
+
+    let snapshot = await Task.detached(priority: .utility) {
+      RepositoryGitStatusReader.load(path: path)
+    }.value
+
+    guard !Task.isCancelled else { return }
+    gitStatusByBookmarkID[bookmarkID] = snapshot
+    persistGitSnapshots()
+    advanceGitBatchRefreshProgress()
+  }
+
+  private func advanceGitBatchRefreshProgress() {
+    guard let progress = gitBatchRefreshProgress else { return }
+    let completed = min(progress.completed + 1, progress.total)
+    gitBatchRefreshProgress = (completed, progress.total)
   }
 
   func runGitCommand(bookmarkID: String, command: RepositoryGitCommand) {
@@ -431,6 +476,85 @@ final class SidecarStore: ObservableObject {
     if pruned != repositoryTagByBookmarkID {
       repositoryTagByBookmarkID = pruned
     }
+  }
+
+  private func syncGitSnapshotCache() {
+    let validIDs = Set(BookmarkTreeSupport.allRepositoryIDs(in: roots))
+    let pruned = HelpersPersistence.RepositoryGitSnapshots.prune(gitStatusByBookmarkID, validBookmarkIDs: validIDs)
+    if pruned != gitStatusByBookmarkID {
+      gitStatusByBookmarkID = pruned
+      persistGitSnapshots()
+    }
+  }
+
+  private func cancelGitStatusBatchRefresh() {
+    gitBatchRefreshTask?.cancel()
+    gitBatchRefreshTask = nil
+    gitBatchRefreshProgress = nil
+  }
+
+  private func orderedRepositoryBookmarkIDsForGitRefresh() -> [String] {
+    let favoriteOrdered = FavoriteListEditor.repositoryIDsInOrder(favoriteList)
+    let treeRepoIDs = BookmarkTreeSupport.depthFirst(roots).filter(\.isRepository).map(\.id)
+    let treeRepoIDSet = Set(treeRepoIDs)
+
+    func isScannable(_ bookmarkID: String) -> Bool {
+      treeRepoIDSet.contains(bookmarkID) && repository(bookmarkID: bookmarkID)?.path != nil
+    }
+
+    var ordered: [String] = []
+    var seen = Set<String>()
+
+    func appendQueue(_ ids: [String]) {
+      for id in ids {
+        guard isScannable(id), !seen.contains(id) else { continue }
+        seen.insert(id)
+        ordered.append(id)
+      }
+    }
+
+    appendQueue(favoriteOrdered.filter { repositoryTagByBookmarkID[$0] != nil })
+    appendQueue(favoriteOrdered.filter { repositoryTagByBookmarkID[$0] == nil })
+    appendQueue(
+      treeRepoIDs.filter { !favoriteBookmarkIDs.contains($0) && repositoryTagByBookmarkID[$0] != nil }
+    )
+    appendQueue(treeRepoIDs)
+    return ordered
+  }
+
+  private func beginGitStatusBatchRefresh() {
+    let orderedIDs = orderedRepositoryBookmarkIDsForGitRefresh()
+    guard !orderedIDs.isEmpty else { return }
+
+    let pathsByID: [String: String] = orderedIDs.reduce(into: [:]) { result, id in
+      if let path = repository(bookmarkID: id)?.path {
+        result[id] = path
+      }
+    }
+
+    gitBatchRefreshProgress = (0, orderedIDs.count)
+
+    gitBatchRefreshTask = Task { [weak self] in
+      await withTaskGroup(of: Void.self) { group in
+        for bookmarkID in orderedIDs {
+          guard let path = pathsByID[bookmarkID] else { continue }
+          group.addTask { [weak self] in
+            await self?.loadGitSnapshot(bookmarkID: bookmarkID, path: path)
+          }
+        }
+      }
+
+      guard let self else { return }
+      if !Task.isCancelled {
+        syncGitSnapshotCache()
+      }
+      gitBatchRefreshProgress = nil
+      gitBatchRefreshTask = nil
+    }
+  }
+
+  private func persistGitSnapshots() {
+    HelpersPersistence.RepositoryGitSnapshots.save(gitStatusByBookmarkID)
   }
 
   private func countRepos(in item: BookmarkItem) -> Int {

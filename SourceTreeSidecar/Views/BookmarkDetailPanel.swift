@@ -282,6 +282,10 @@ struct BookmarkDetailPanel: View {
                   .font(.system(size: 9))
                   .foregroundStyle(.secondary)
               }
+              if store.isGitStatusLoading(bookmarkID: repo.id) {
+                ProgressView()
+                  .controlSize(.mini)
+              }
               if let tag = store.tag(for: repo.id) {
                 RepositoryTagDot(color: tag)
               }
@@ -346,6 +350,13 @@ struct BookmarkDetailPanel: View {
             : L10n.format(.detailChangesCount, language: lang, snapshot.dirtyFileCount),
           icon: "doc.badge.ellipsis"
         )
+        if snapshot.hasStashEntries {
+          statRow(
+            languageStore.t(.detailStash),
+            value: L10n.format(.detailChangesCount, language: lang, snapshot.stashEntryCount),
+            icon: "tray.full"
+          )
+        }
         if snapshot.hasUpstream {
           statRow(
             languageStore.t(.detailSyncState),
@@ -432,21 +443,15 @@ struct BookmarkDetailPanel: View {
         .foregroundStyle(.secondary)
       Spacer(minLength: 4)
       HStack(spacing: 6) {
-        Circle()
-          .fill(remoteAvailabilityColor(availability))
-          .frame(width: 7, height: 7)
+        if availability == .unavailable {
+          Image(systemName: "bolt.fill")
+            .font(.system(size: 10, weight: .semibold))
+            .foregroundStyle(Color.orange.opacity(0.95))
+        }
         Text(remoteAvailabilityLabel(availability))
           .font(.caption.weight(.medium))
           .foregroundStyle(.primary)
       }
-    }
-  }
-
-  private func remoteAvailabilityColor(_ availability: RemoteAvailability) -> Color {
-    switch availability {
-    case .none: return Color.secondary.opacity(0.45)
-    case .available: return Color.green.opacity(0.85)
-    case .unavailable: return Color.orange.opacity(0.9)
     }
   }
 

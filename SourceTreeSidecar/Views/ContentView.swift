@@ -26,6 +26,7 @@ struct ContentView: View {
     )
     .onAppear {
       store.reload()
+      store.finishBookmarkLoadForLaunchIfNeeded()
     }
   }
 
@@ -257,9 +258,36 @@ struct ContentView: View {
       .padding(.horizontal, 10)
       .padding(.vertical, 8)
       .sidecarGlassCapsule()
+
+      if let progress = store.gitBatchRefreshProgress, progress.total > 0 {
+        gitBatchRefreshProgressBar(progress)
+      }
     }
     .padding(.horizontal, 14)
     .padding(.vertical, 12)
+  }
+
+  private func gitBatchRefreshProgressBar(_ progress: (completed: Int, total: Int)) -> some View {
+    VStack(alignment: .leading, spacing: 4) {
+      HStack(spacing: 8) {
+        Text(languageStore.t(.loadingGitSnapshots))
+          .font(.caption2)
+          .foregroundStyle(.secondary)
+        Spacer(minLength: 4)
+        Text(
+          L10n.format(
+            .loadingGitSnapshotsProgress,
+            language: lang,
+            progress.completed,
+            progress.total
+          )
+        )
+        .font(.caption2.monospacedDigit())
+        .foregroundStyle(.secondary)
+      }
+      ProgressView(value: Double(progress.completed), total: Double(progress.total))
+        .progressViewStyle(.linear)
+    }
   }
 }
 
@@ -274,9 +302,10 @@ private struct DockingSettingsPopover: View {
 
       LanguageSettingsSection()
       RefreshBookmarksSection(store: store)
+      RefreshGitStatusSection(store: store)
     }
     .padding(14)
-    .frame(width: 308)
+    .frame(width: 320)
   }
 }
 

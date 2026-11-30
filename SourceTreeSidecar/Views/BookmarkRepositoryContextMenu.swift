@@ -25,6 +25,10 @@ enum SourceTreeRepositoryMenuCopy {
     L10n.string(.contextMenuShowDetails, language: language)
   }
 
+  static func refreshGitStatus(_ language: AppLanguage) -> String {
+    L10n.string(.contextMenuRefreshGitStatus, language: language)
+  }
+
 }
 
 @MainActor
@@ -62,6 +66,10 @@ final class BookmarkRepositoryMenuActions: NSObject {
 
   @objc func showDetails() {
     store?.selectRepositoryDetail(bookmarkID: bookmarkID)
+  }
+
+  @objc func refreshGitStatus() {
+    store?.refreshGitStatus(bookmarkID: bookmarkID)
   }
 
   @objc func quickLook() {
@@ -132,6 +140,34 @@ final class BookmarkRepositoryMenuActions: NSObject {
 
 enum BookmarkRepositoryContextMenu {
   @MainActor
+  static func present(
+    store: SidecarStore,
+    bookmarkID: String,
+    path: String,
+    isFavorite: Bool,
+    event: NSEvent,
+    for view: NSView
+  ) {
+    store.refreshCustomActions()
+    let handler = BookmarkRepositoryMenuActions(
+      store: store,
+      path: path,
+      bookmarkID: bookmarkID,
+      isFavorite: isFavorite
+    )
+    let language = AppLanguageStore.shared.language
+    let menu = makeMenu(
+      store: store,
+      bookmarkID: bookmarkID,
+      isFavorite: isFavorite,
+      customActions: store.sourcetreeCustomActions,
+      actions: handler,
+      language: language
+    )
+    ContextMenuPresentation.popUp(menu, with: event, for: view, store: store, contextBookmarkID: bookmarkID)
+  }
+
+  @MainActor
   private static func appendCustomActionsSubmenu(
     to menu: NSMenu,
     actions: [SourceTreeCustomAction],
@@ -184,6 +220,12 @@ enum BookmarkRepositoryContextMenu {
       menu,
       title: SourceTreeRepositoryMenuCopy.showDetails(language),
       action: #selector(BookmarkRepositoryMenuActions.showDetails),
+      target: handler
+    )
+    append(
+      menu,
+      title: SourceTreeRepositoryMenuCopy.refreshGitStatus(language),
+      action: #selector(BookmarkRepositoryMenuActions.refreshGitStatus),
       target: handler
     )
     append(menu, title: SourceTreeRepositoryMenuCopy.open(language), action: #selector(BookmarkRepositoryMenuActions.open), target: handler)
