@@ -478,8 +478,8 @@
 				DEVELOPMENT_TEAM = S7U77ASGBL;
 				ENABLE_HARDENED_RUNTIME = NO;
 				GENERATE_INFOPLIST_FILE = YES;
-				INFOPLIST_KEY_CFBundleDisplayName = "SourceTree+";
-				INFOPLIST_KEY_CFBundleName = "SourceTree+";
+				INFOPLIST_KEY_CFBundleDisplayName = "Sourcetree+";
+				INFOPLIST_KEY_CFBundleName = "Sourcetree+";
 				INFOPLIST_KEY_LSUIElement = YES;
 				INFOPLIST_KEY_NSAppleEventsUsageDescription = "Чтобы открывать папку репозитория в Terminal.";
 				INFOPLIST_KEY_NSHumanReadableCopyright = "";
@@ -489,7 +489,7 @@
 				);
 				MARKETING_VERSION = 0.1.0;
 				PRODUCT_BUNDLE_IDENTIFIER = com.local.SourceTreePlus;
-				PRODUCT_NAME = "SourceTree+";
+				PRODUCT_NAME = "Sourcetree+";
 				SDKROOT = macosx;
 			};
 			name = Debug;
@@ -506,8 +506,8 @@
 				DEVELOPMENT_TEAM = S7U77ASGBL;
 				ENABLE_HARDENED_RUNTIME = YES;
 				GENERATE_INFOPLIST_FILE = YES;
-				INFOPLIST_KEY_CFBundleDisplayName = "SourceTree+";
-				INFOPLIST_KEY_CFBundleName = "SourceTree+";
+				INFOPLIST_KEY_CFBundleDisplayName = "Sourcetree+";
+				INFOPLIST_KEY_CFBundleName = "Sourcetree+";
 				INFOPLIST_KEY_LSUIElement = YES;
 				INFOPLIST_KEY_NSAppleEventsUsageDescription = "Чтобы открывать папку репозитория в Terminal.";
 				INFOPLIST_KEY_NSHumanReadableCopyright = "";
@@ -517,7 +517,7 @@
 				);
 				MARKETING_VERSION = 0.1.0;
 				PRODUCT_BUNDLE_IDENTIFIER = com.local.SourceTreePlus;
-				PRODUCT_NAME = "SourceTree+";
+				PRODUCT_NAME = "Sourcetree+";
 				SDKROOT = macosx;
 			};
 			name = Release;

@@ -5,13 +5,13 @@ set -euo pipefail
 ROOT="$(cd "$(dirname "$0")/.." && pwd)"
 SCHEME="SourceTreePlus"
 DERIVED="$ROOT/build/DerivedData"
-APP="$DERIVED/Build/Products/Release/SourceTree+.app"
+APP="$DERIVED/Build/Products/Release/Sourcetree+.app"
 STAGING="$ROOT/build/dmg-staging"
 VERSION="$(/usr/libexec/PlistBuddy -c 'Print :CFBundleShortVersionString' "$ROOT/SourceTreePlus.xcodeproj/project.pbxproj" 2>/dev/null || echo "0.1.0")"
 if [[ "$VERSION" == *"Print"* ]] || [[ -z "$VERSION" ]]; then
   VERSION="0.1.0"
 fi
-OUT="$ROOT/build/SourceTree+-${VERSION}.dmg"
+OUT="$ROOT/build/Sourcetree+-${VERSION}.dmg"
 TEAM_ID="${DEVELOPMENT_TEAM:-S7U77ASGBL}"
 NOTARY_PROFILE="${NOTARY_PROFILE:-SourceTreePlus}"
 
@@ -60,7 +60,7 @@ rm -rf "$STAGING" "$OUT"
 mkdir -p "$STAGING"
 ditto "$APP" "$STAGING/$(basename "$APP")"
 ln -s /Applications "$STAGING/Applications"
-hdiutil create -volname "SourceTree+" -srcfolder "$STAGING" -ov -format UDZO "$OUT"
+hdiutil create -volname "Sourcetree+" -srcfolder "$STAGING" -ov -format UDZO "$OUT"
 
 if [[ "$NOTARIZE" == "1" ]] && xcrun stapler validate "$APP" 2>/dev/null; then
   echo "→ Submitting DMG for notarization…"

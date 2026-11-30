@@ -16,10 +16,10 @@ targets:
       - path: SourceTreePlus
     settings:
       base:
-        PRODUCT_NAME: SourceTree+
+        PRODUCT_NAME: Sourcetree+
         PRODUCT_BUNDLE_IDENTIFIER: com.local.SourceTreePlus
-        INFOPLIST_KEY_CFBundleDisplayName: SourceTree+
-        INFOPLIST_KEY_CFBundleName: SourceTree+
+        INFOPLIST_KEY_CFBundleDisplayName: Sourcetree+
+        INFOPLIST_KEY_CFBundleName: Sourcetree+
         INFOPLIST_KEY_NSAppleEventsUsageDescription: "Чтобы открывать папку репозитория в Terminal."
         INFOPLIST_KEY_LSUIElement: YES
         INFOPLIST_KEY_NSHumanReadableCopyright: ""

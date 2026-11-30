@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Generate macOS AppIcon sizes from Scripts/app-icon-source.png (1024×1024)."""
+"""Generate full-bleed opaque macOS AppIcon sizes from Scripts/app-icon-source.png."""
 
 import json
 import os
@@ -36,22 +36,22 @@ CONTENTS = {
 }
 
 
+def prepare_master(source: Image.Image) -> Image.Image:
+    rgba = source.convert("RGBA")
+    if rgba.size != (1024, 1024):
+        rgba = rgba.resize((1024, 1024), Image.Resampling.LANCZOS)
+    return rgba.convert("RGB")
+
+
 def main() -> None:
     if not os.path.isfile(SOURCE):
         raise SystemExit(f"Missing source image: {SOURCE}")
 
     os.makedirs(ROOT, exist_ok=True)
-    master = Image.open(SOURCE).convert("RGBA")
-    if master.size != (1024, 1024):
-        master = master.resize((1024, 1024), Image.Resampling.LANCZOS)
+    master = prepare_master(Image.open(SOURCE))
 
     for name, dim in ICON_PAIRS:
-        out_path = os.path.join(ROOT, name)
-        master.resize((dim, dim), Image.Resampling.LANCZOS).save(out_path)
-
-    stale = os.path.join(ROOT, "Frame 2087326728.png")
-    if os.path.isfile(stale):
-        os.remove(stale)
+        master.resize((dim, dim), Image.Resampling.LANCZOS).save(os.path.join(ROOT, name))
 
     with open(os.path.join(ROOT, "Contents.json"), "w", encoding="utf-8") as f:
         json.dump(CONTENTS, f, indent=2)
