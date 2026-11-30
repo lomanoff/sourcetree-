@@ -40,6 +40,7 @@ extension View {
   func bookmarkListDoubleClickOpensInSourceTree(store: SidecarStore, repositoryPath: String) -> some View {
     highPriorityGesture(
       TapGesture(count: 2).onEnded {
+        store.clearRepositoryListHighlightAfterOpen()
         store.openInSourceTree(repositoryPath)
       }
     )

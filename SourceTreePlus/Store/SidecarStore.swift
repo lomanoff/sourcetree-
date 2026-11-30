@@ -42,7 +42,6 @@ final class SidecarStore: ObservableObject {
   /// Панель подстраивает ширину окна при открытии деталей.
   var onDetailLayoutNeeded: ((Bool) -> Void)?
 
-  private var gitStatusLoadTask: Task<Void, Never>?
   private var gitBatchRefreshTask: Task<Void, Never>?
   private var gitStatusLoadingCounts: [String: Int] = [:]
   private var didAttemptLaunchGitRefresh = false
@@ -311,8 +310,6 @@ final class SidecarStore: ObservableObject {
   }
 
   func closeDetailPanel() {
-    gitStatusLoadTask?.cancel()
-    gitStatusLoadTask = nil
     detailSelection = nil
     clearRepositoryListSelection()
   }
@@ -344,25 +341,15 @@ final class SidecarStore: ObservableObject {
     }
     guard !pathsByID.isEmpty else { return }
 
-    if pathsByID.count == 1, let onlyID = pathsByID.keys.first, let path = pathsByID[onlyID] {
-      gitStatusLoadTask?.cancel()
-      gitStatusLoadTask = Task { [weak self] in
-        await self?.loadGitSnapshot(bookmarkID: onlyID, path: path)
-      }
-      return
-    }
-
-    gitStatusLoadTask?.cancel()
-    gitStatusLoadTask = Task { [weak self] in
-      await withTaskGroup(of: Void.self) { taskGroup in
+    Task { @MainActor [weak self] in
+      await withTaskGroup(of: Void.self) { group in
         for (bookmarkID, path) in pathsByID {
-          taskGroup.addTask { [weak self] in
+          group.addTask { @MainActor [weak self] in
             await self?.loadGitSnapshot(bookmarkID: bookmarkID, path: path)
           }
         }
       }
-      guard let self, !Task.isCancelled else { return }
-      syncGitSnapshotCache()
+      self?.syncGitSnapshotCache()
     }
   }
 
@@ -377,17 +364,16 @@ final class SidecarStore: ObservableObject {
       }
     }
 
-    Task { [weak self] in
-      await withTaskGroup(of: Void.self) { taskGroup in
+    Task { @MainActor [weak self] in
+      await withTaskGroup(of: Void.self) { group in
         for bookmarkID in bookmarkIDs {
           guard let path = pathsByID[bookmarkID] else { continue }
-          taskGroup.addTask { [weak self] in
+          group.addTask { @MainActor [weak self] in
             await self?.loadGitSnapshot(bookmarkID: bookmarkID, path: path)
           }
         }
       }
-      guard let self, !Task.isCancelled else { return }
-      syncGitSnapshotCache()
+      self?.syncGitSnapshotCache()
     }
   }
 
@@ -411,7 +397,11 @@ final class SidecarStore: ObservableObject {
     }
   }
 
-  private func loadGitSnapshot(bookmarkID: String, path: String) async {
+  private func loadGitSnapshot(
+    bookmarkID: String,
+    path: String,
+    countTowardBatchProgress: Bool = false
+  ) async {
     markGitStatusLoading(bookmarkID)
     defer { unmarkGitStatusLoading(bookmarkID) }
 
@@ -422,7 +412,9 @@ final class SidecarStore: ObservableObject {
     guard !Task.isCancelled else { return }
     gitStatusByBookmarkID[bookmarkID] = snapshot
     persistGitSnapshots()
-    advanceGitBatchRefreshProgress()
+    if countTowardBatchProgress {
+      advanceGitBatchRefreshProgress()
+    }
   }
 
   private func advanceGitBatchRefreshProgress() {
@@ -594,22 +586,23 @@ final class SidecarStore: ObservableObject {
 
     gitBatchRefreshProgress = (0, orderedIDs.count)
 
-    gitBatchRefreshTask = Task { [weak self] in
+    gitBatchRefreshTask = Task { @MainActor [weak self] in
       await withTaskGroup(of: Void.self) { group in
         for bookmarkID in orderedIDs {
           guard let path = pathsByID[bookmarkID] else { continue }
-          group.addTask { [weak self] in
-            await self?.loadGitSnapshot(bookmarkID: bookmarkID, path: path)
+          group.addTask { @MainActor [weak self] in
+            await self?.loadGitSnapshot(
+              bookmarkID: bookmarkID,
+              path: path,
+              countTowardBatchProgress: true
+            )
           }
         }
       }
 
-      guard let self else { return }
-      if !Task.isCancelled {
-        syncGitSnapshotCache()
-      }
-      gitBatchRefreshProgress = nil
-      gitBatchRefreshTask = nil
+      self?.syncGitSnapshotCache()
+      self?.gitBatchRefreshProgress = nil
+      self?.gitBatchRefreshTask = nil
     }
   }
 

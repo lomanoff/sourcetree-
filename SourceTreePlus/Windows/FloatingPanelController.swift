@@ -188,7 +188,7 @@ final class FloatingPanelController: NSObject, SidecarPanelLayoutHandling, NSWin
     if !panel.isVisible {
       panel.setIsVisible(true)
     }
-    NSApp.setActivationPolicy(.accessory)
+    NSApp.setActivationPolicy(.regular)
     NSApp.activate(ignoringOtherApps: true)
     panel.makeKeyAndOrderFront(nil)
     panel.orderFrontRegardless()

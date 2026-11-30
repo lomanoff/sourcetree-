@@ -97,6 +97,12 @@ extension SidecarStore {
     listRepositorySelectionAnchorID = nil
   }
 
+  /// Двойной клик (открытие в Sourcetree): без подсветки выделения и фокуса строки.
+  func clearRepositoryListHighlightAfterOpen() {
+    clearRepositoryListSelection()
+    listKeyboardFocusRepositoryID = nil
+  }
+
   /// После сброса выделения кликом остаёмся на этой строке для ↑/↓.
   func clearRepositoryListSelection(keepingListFocusOn bookmarkID: String) {
     clearRepositoryListSelection()

@@ -501,6 +501,7 @@ final class RepositoryGitStatusTooltipView: NSView {
 
   override func mouseUp(with event: NSEvent) {
     if event.clickCount >= 2 {
+      store?.clearRepositoryListHighlightAfterOpen()
       store?.openInSourceTree(repositoryPath)
       return
     }

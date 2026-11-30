@@ -232,6 +232,7 @@ final class FileDragHostView: NSView, NSDraggingSource {
   }
 
   private func openRepositoryInSourceTree(path: String) {
+    store?.clearRepositoryListHighlightAfterOpen()
     store?.openInSourceTree(path)
   }
 

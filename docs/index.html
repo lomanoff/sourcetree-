@@ -1,0 +1,306 @@
+<!DOCTYPE html>
+<html lang="ru">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Sourcetree+ — панель репозиториев для macOS</title>
+    <meta
+      name="description"
+      content="Нативная боковая панель поверх закладок Sourcetree: git-статус, избранное, теги и быстрые действия. Скачать нотаризованный DMG для macOS 14+."
+    />
+    <meta name="theme-color" content="#06080c" />
+    <meta property="og:title" content="Sourcetree+" />
+    <meta
+      property="og:description"
+      content="Git-статус и закладки Sourcetree в одном компактном окне для macOS."
+    />
+    <meta property="og:type" content="website" />
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link
+      href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500&family=IBM+Plex+Sans:wght@400;500;600&display=swap"
+      rel="stylesheet"
+    />
+    <link rel="stylesheet" href="styles/main.css" />
+    <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Cpath fill='%233d9bfd' d='M8 24V8h4l6 8 6-8h4v16h-4V14l-5 6.5L12 14v10z'/%3E%3C/svg%3E" />
+  </head>
+  <body>
+    <header class="site-header">
+      <div class="container inner">
+        <a class="brand" href="#">
+          <svg width="28" height="28" viewBox="0 0 32 32" aria-hidden="true">
+            <path
+              fill="currentColor"
+              d="M6 26V6h5l7 9.5L25 6h5v20h-5V14.5L17 22l-8-7.5V26z"
+              opacity="0.95"
+            />
+          </svg>
+          Sourcetree+
+        </a>
+        <nav class="nav" aria-label="Основная">
+          <a href="#features">Возможности</a>
+          <a href="#download">Скачать</a>
+          <a href="#install">Установка</a>
+          <a href="#faq">FAQ</a>
+          <a class="btn btn-primary" id="btn-download-nav" href="#download">Скачать</a>
+        </nav>
+      </div>
+    </header>
+
+    <main>
+      <section class="hero">
+        <div class="container hero-grid">
+          <div>
+            <p class="eyebrow">
+              <span class="dot" aria-hidden="true"></span>
+              Нотаризованная сборка · <span id="hero-version">v0.1.0</span>
+            </p>
+            <h1>Закладки Sourcetree с живым git-статусом</h1>
+            <p class="lead">
+              Компактное окно для macOS: дерево репозиториев из Sourcetree, ветки, ahead/behind,
+              dirty, stash и удалённый статус — без лишних кликов.
+            </p>
+            <div class="hero-actions">
+              <a class="btn btn-primary" id="btn-download" href="#download">Скачать для macOS</a>
+              <a class="btn btn-ghost" href="https://github.com/lomanoff/sourcetree-" target="_blank" rel="noopener"
+                >Исходный код</a
+              >
+            </div>
+            <div class="trust-row">
+              <span>Developer ID</span>
+              <span id="notarized-badge">Нотаризация Apple</span>
+              <span>Universal Binary</span>
+              <span>Данные остаются на Mac</span>
+            </div>
+            <div class="error-banner" id="load-error" role="status"></div>
+          </div>
+
+          <div class="preview" aria-hidden="true">
+            <div class="preview-chrome">
+              <span class="light"></span>
+              <span class="light"></span>
+              <span class="light"></span>
+            </div>
+            <div class="preview-body">
+              <div class="repo-row highlight">
+                <span class="name">api-gateway</span>
+                <span class="branch">feature/auth</span>
+                <span class="status">● ↑2</span>
+              </div>
+              <div class="repo-row">
+                <span class="name">mobile-ios</span>
+                <span class="branch">main</span>
+                <span class="status">↓1</span>
+              </div>
+              <div class="repo-row">
+                <span class="name">design-system</span>
+                <span class="branch">develop</span>
+                <span class="status"></span>
+              </div>
+              <div class="repo-row">
+                <span class="name">legacy-monolith</span>
+                <span class="branch">release/4.2</span>
+                <span class="status">⚡ stash</span>
+              </div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <section id="features">
+        <div class="container">
+          <h2 class="section-title">Сделано для ежедневной работы с git</h2>
+          <p class="section-desc">
+            Sourcetree+ не заменяет Sourcetree — он ускоряет навигацию по тем же закладкам, которые вы уже
+            ведёте в Atlassian Sourcetree.
+          </p>
+          <div class="features">
+            <article class="feature">
+              <h3>Git-статус в списке</h3>
+              <p>
+                Ветка, незакоммиченные изменения, ahead/behind, stash и доступность remote — обновление по
+                запросу или при запуске.
+              </p>
+            </article>
+            <article class="feature">
+              <h3>Избранное и теги</h3>
+              <p>
+                Группы избранного, цветовые теги, ручная сортировка и раскладка «по тегам» для быстрого
+                обзора портфеля репозиториев.
+              </p>
+            </article>
+            <article class="feature">
+              <h3>Действия в один жест</h3>
+              <p>
+                Открыть в Sourcetree, Finder, Terminal, Quick Look; контекстное меню, custom actions из
+                Sourcetree, drag папки репозитория.
+              </p>
+            </article>
+            <article class="feature">
+              <h3>Поиск и детали</h3>
+              <p>Фильтр по дереву, панель деталей репозитория или группы, горячие клавиши в списке.</p>
+            </article>
+            <article class="feature">
+              <h3>Локальность</h3>
+              <p>
+                Закладки читаются из Sourcetree на этом Mac; настройки и кэш статусов — в Application Support.
+                Телеметрии нет.
+              </p>
+            </article>
+            <article class="feature">
+              <h3>Русский и English</h3>
+              <p>Интерфейс переключается внутри приложения; отдельная локализация сайта не требуется.</p>
+            </article>
+          </div>
+        </div>
+      </section>
+
+      <section id="download">
+        <div class="container">
+          <h2 class="section-title">Скачать</h2>
+          <p class="section-desc">
+            Официальный артефакт — DMG с подписью Developer ID и нотаризацией Apple. Актуальная версия
+            подставляется с GitHub Releases, если релиз уже опубликован.
+          </p>
+          <div class="download-grid">
+            <div class="panel">
+              <span class="badge" id="notarized-label">Нотаризовано</span>
+              <dl class="dl-meta">
+                <div>
+                  <dt>Версия</dt>
+                  <dd id="dl-version">—</dd>
+                </div>
+                <div>
+                  <dt>Сборка</dt>
+                  <dd id="dl-build">—</dd>
+                </div>
+                <div>
+                  <dt>Дата</dt>
+                  <dd id="dl-released">—</dd>
+                </div>
+                <div>
+                  <dt>Система</dt>
+                  <dd id="dl-macos">—</dd>
+                </div>
+                <div>
+                  <dt>Архитектуры</dt>
+                  <dd id="dl-arch">—</dd>
+                </div>
+                <div>
+                  <dt>Файл</dt>
+                  <dd id="dl-filename">—</dd>
+                </div>
+                <div>
+                  <dt>SHA-256</dt>
+                  <dd id="dl-sha256">—</dd>
+                </div>
+              </dl>
+              <a class="btn btn-primary" id="btn-download-2" href="#download">Скачать DMG</a>
+              <p style="margin: 1rem 0 0; font-size: 0.85rem; color: var(--text-dim)">
+                Все релизы:
+                <a id="link-release" href="https://github.com/lomanoff/sourcetree-/releases">GitHub Releases</a>
+              </p>
+            </div>
+            <div class="panel">
+              <h3 style="margin: 0 0 0.75rem; font-size: 1rem">Проверка целостности</h3>
+              <pre class="code" id="verify-cmd">загрузка…</pre>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <section id="install">
+        <div class="container">
+          <h2 class="section-title">Установка</h2>
+          <div class="panel">
+            <ol class="steps">
+              <li>
+                Убедитесь, что установлен
+                <strong>Sourcetree</strong>
+                и настроены закладки репозиториев.
+              </li>
+              <li>Скачайте DMG и откройте его двойным щелчком.</li>
+              <li>Перетащите <strong>Sourcetree+.app</strong> в папку <strong>Программы</strong> (Applications).</li>
+              <li>Запустите из Launchpad или Dock. При первом доступе к репозиториям macOS может запросить разрешения.</li>
+            </ol>
+            <p style="margin: 1.25rem 0 0; font-size: 0.9rem; color: var(--text-muted)">
+              Нотаризованная сборка обычно открывается без «ПКМ → Открыть». Если Gatekeeper всё же
+              предупреждает — убедитесь, что файл скачан с этой страницы или с GitHub Releases, а не из
+              почтового архива с потерянной подписью.
+            </p>
+          </div>
+        </div>
+      </section>
+
+      <section id="requirements">
+        <div class="container">
+          <h2 class="section-title">Требования</h2>
+          <div class="features">
+            <article class="feature">
+              <h3>macOS 14+</h3>
+              <p>Сборка универсальная: Apple Silicon и Intel.</p>
+            </article>
+            <article class="feature">
+              <h3>Sourcetree</h3>
+              <p>Источник закладок и открытие репозиториев в основном приложении.</p>
+            </article>
+            <article class="feature">
+              <h3>git</h3>
+              <p>Системный <code>/usr/bin/git</code> для статусов и удалённых проверок.</p>
+            </article>
+          </div>
+        </div>
+      </section>
+
+      <section id="faq">
+        <div class="container">
+          <h2 class="section-title">FAQ</h2>
+          <div class="panel faq">
+            <details>
+              <summary>Это официальный продукт Atlassian?</summary>
+              <p>
+                Нет. Sourcetree+ — независимое дополнение, которое читает те же закладки, что и ваш локальный
+                Sourcetree. Торговая марка Sourcetree принадлежит Atlassian.
+              </p>
+            </details>
+            <details>
+              <summary>Куда уходят мои данные?</summary>
+              <p>
+                Никуда: приложение работает локально. Git fetch для статуса выполняется с вашего Mac к вашим
+                remote-репозиториям; облачной аналитики в приложении нет.
+              </p>
+            </details>
+            <details>
+              <summary>Как выпустить новую версию?</summary>
+              <p>
+                Сборщик: <code>./Scripts/package-dmg.sh</code>, обновить
+                <code>docs/release.json</code> через <code>./Scripts/sync-release-manifest.sh</code>, затем
+                <code>./Scripts/gh-release.sh</code>. Страница подхватит релиз с GitHub автоматически.
+              </p>
+            </details>
+          </div>
+        </div>
+      </section>
+    </main>
+
+    <footer class="site-footer">
+      <div class="container footer-grid">
+        <p>© <span id="year"></span> Sourcetree+. Сборка для macOS с нотаризацией Apple.</p>
+        <p>
+          <a href="https://github.com/lomanoff/sourcetree-">GitHub</a> ·
+          <a href="SECURITY.md">Security</a> ·
+          <a href="#download">Download</a>
+        </p>
+      </div>
+    </footer>
+
+    <script>
+      document.getElementById("year").textContent = new Date().getFullYear();
+      var navBtn = document.getElementById("btn-download-nav");
+      document.getElementById("btn-download")?.addEventListener("click", function () {
+        if (navBtn) navBtn.href = document.getElementById("btn-download").href;
+      });
+    </script>
+    <script src="scripts/site.js" defer></script>
+  </body>
+</html>
