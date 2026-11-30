@@ -107,14 +107,19 @@ img {
   font-size: 0.9rem;
 }
 
-.nav a {
+.nav a:not(.btn) {
   color: var(--text-muted);
   text-decoration: none;
 }
 
-.nav a:hover {
+.nav a:not(.btn):hover {
   color: var(--text);
   text-decoration: none;
+}
+
+.nav a.btn-primary,
+.nav a.btn-primary:hover {
+  color: #041018;
 }
 
 .btn {
