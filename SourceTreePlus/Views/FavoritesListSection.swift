@@ -125,13 +125,7 @@ private struct FavoriteDropTargetModifier: ViewModifier {
       }, isTargeted: { setTargeted($0) })
       .onDisappear { isTargeted = false }
       .overlay {
-        if isTargeted {
-          RoundedRectangle(cornerRadius: 6, style: .continuous)
-            .strokeBorder(Color.accentColor.opacity(0.85), lineWidth: 1.5)
-            .padding(.horizontal, -4)
-            .padding(.vertical, -2)
-            .allowsHitTesting(false)
-        }
+        BookmarkListDropTargetOverlay(isTargeted: isTargeted)
       }
   }
 

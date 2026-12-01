@@ -1,6 +1,16 @@
 import Foundation
 
 enum RepositoryGitStatusReader {
+  static func isGitWorkingTree(at path: String) -> Bool {
+    let repoPath = NSString(string: path).expandingTildeInPath
+    return gitOutput(repoPath: repoPath, arguments: ["rev-parse", "--is-inside-work-tree"]) == "true"
+  }
+
+  static func initializeRepository(at path: String) {
+    let repoPath = NSString(string: path).expandingTildeInPath
+    _ = gitOutput(repoPath: repoPath, arguments: ["init"])
+  }
+
   static func load(path: String) -> RepositoryGitSnapshot {
     let repoPath = NSString(string: path).expandingTildeInPath
     guard FileManager.default.fileExists(atPath: repoPath) else {

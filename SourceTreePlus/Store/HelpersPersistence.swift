@@ -124,6 +124,58 @@ enum HelpersPersistence {
     }
   }
 
+  enum Hierarchy {
+    private static let migratedKey = "Sidecar.hierarchyMigratedV1"
+    private static let schemaVersion = 2
+    private static let fileName = "bookmark-hierarchy.json"
+    private static let appSupportFolder = "SourceTreePlus"
+
+    private struct FilePayload: Codable {
+      var schemaVersion: Int
+      var roots: [BookmarkItem]
+    }
+
+    private static var storageURL: URL {
+      let base = FileManager.default.urls(for: .applicationSupportDirectory, in: .userDomainMask).first!
+      let directory = base.appendingPathComponent(appSupportFolder, isDirectory: true)
+      try? FileManager.default.createDirectory(at: directory, withIntermediateDirectories: true)
+      return directory.appendingPathComponent(fileName)
+    }
+
+    static var hasMigrated: Bool {
+      UserDefaults.standard.bool(forKey: migratedKey)
+    }
+
+    static func markMigrated() {
+      UserDefaults.standard.set(true, forKey: migratedKey)
+    }
+
+    static func load() -> [BookmarkItem] {
+      guard let data = try? Data(contentsOf: storageURL) else { return [] }
+      guard let payload = try? JSONDecoder().decode(FilePayload.self, from: data) else { return [] }
+      let roots: [BookmarkItem]
+      if payload.schemaVersion == schemaVersion {
+        roots = payload.roots
+      } else if payload.schemaVersion == 1 {
+        roots = BookmarkItem.withStableRowInstanceIDs(payload.roots)
+        save(roots)
+      } else {
+        return []
+      }
+      let deduped = BookmarkTreeSupport.deduplicatedHierarchy(roots)
+      if deduped != roots {
+        save(deduped)
+      }
+      return deduped
+    }
+
+    static func save(_ roots: [BookmarkItem]) {
+      let payload = FilePayload(schemaVersion: schemaVersion, roots: roots)
+      guard let data = try? JSONEncoder().encode(payload) else { return }
+      try? data.write(to: storageURL, options: .atomic)
+    }
+  }
+
   enum GitStatusRefresh {
     private static let onLaunchKey = "Helpers.gitStatusRefreshOnLaunch"
 

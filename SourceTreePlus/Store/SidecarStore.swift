@@ -28,6 +28,10 @@ final class SidecarStore: ObservableObject {
   @Published var contextMenuBookmarkID: String?
   /// Подсветка строки под курсором.
   @Published var hoveredListRowID: String?
+  private(set) var isHandlingHierarchyFinderDrop = false
+  /// Скрывает линию вставки, пока система ещё шлёт drag-события после drop.
+  @Published private(set) var suppressListInsertionLine = false
+  private var listInsertionLineSuppressTask: Task<Void, Never>?
   /// Множественное выделение репозиториев (Shift+↑/↓).
   @Published var selectedRepositoryBookmarkIDs: Set<String> = []
   @Published var listKeyboardFocusRepositoryID: String?
@@ -38,6 +42,8 @@ final class SidecarStore: ObservableObject {
   @Published private(set) var gitStatusByBookmarkID: [String: RepositoryGitSnapshot] = [:]
   @Published private(set) var gitStatusLoadingBookmarkIDs: Set<String> = []
   @Published private(set) var gitBatchRefreshProgress: (completed: Int, total: Int)?
+  /// Нормализованные пути репозиториев, зарегистрированных в SourceTree (`browser.plist`).
+  @Published private(set) var sourceTreeRepositoryPaths: Set<String> = []
 
   /// Панель подстраивает ширину окна при открытии деталей.
   var onDetailLayoutNeeded: ((Bool) -> Void)?
@@ -86,11 +92,11 @@ final class SidecarStore: ObservableObject {
 
   /// Сопоставление пути папки репозитория (после drag file URL) с bookmark id.
   func repositoryBookmarkID(forFileURL url: URL) -> String? {
-    let target = NSString(string: url.resolvingSymlinksInPath().path).standardizingPath
+    let candidates = Set(RepositoryBookmarkPaths.equivalenceCandidates(for: url))
     return BookmarkTreeSupport.repositories(in: roots) { item in
       guard let path = item.path else { return false }
-      let expanded = NSString(string: path).expandingTildeInPath
-      return NSString(string: expanded).standardizingPath == target
+      let stored = RepositoryBookmarkPaths.normalizedStoredPath(path)
+      return candidates.contains(stored)
     }.first?.id
   }
 
@@ -239,11 +245,9 @@ final class SidecarStore: ObservableObject {
     defer { isLoading = false }
 
     do {
-      let url = SourceTreeBookmarksReader.defaultPlistURL
-      guard FileManager.default.fileExists(atPath: url.path) else {
-        throw SourceTreeBookmarksReader.ReaderError.fileMissing
-      }
-      roots = try SourceTreeBookmarksReader.load(from: url)
+      try SidecarHierarchyMigration.migrateIfNeeded()
+      roots = HelpersPersistence.Hierarchy.load()
+      refreshSourceTreePathRegistry()
       refreshCustomActions(force: true)
       syncExpandedBookmarkState()
       syncFavoriteBookmarkState()
@@ -253,15 +257,85 @@ final class SidecarStore: ObservableObject {
       lastBookmarkReaderError = nil
       errorMessage = nil
       clearRepositoryListSelection()
+    } catch let readerError as SourceTreeBookmarksReader.ReaderError {
+      lastBookmarkReaderError = readerError
+      errorMessage = readerError.localizedMessage(language: AppLanguageStore.shared.language)
     } catch {
-      roots = []
-      if let readerError = error as? SourceTreeBookmarksReader.ReaderError {
-        lastBookmarkReaderError = readerError
-        errorMessage = readerError.localizedMessage(language: AppLanguageStore.shared.language)
-      } else {
-        lastBookmarkReaderError = nil
-        errorMessage = error.localizedDescription
+      lastBookmarkReaderError = nil
+      errorMessage = error.localizedDescription
+    }
+  }
+
+  /// Подтягивает новые репозитории из SourceTree в локальную иерархию (без перезаписи дерева).
+  func refreshFromSourceTree() {
+    isLoading = true
+    defer { isLoading = false }
+
+    refreshSourceTreePathRegistry()
+    let plistURL = SourceTreeBookmarksReader.defaultPlistURL
+    guard FileManager.default.fileExists(atPath: plistURL.path) else {
+      let language = AppLanguageStore.shared.language
+      errorMessage = L10n.string(.errorBrowserPlistMissing, language: language)
+      return
+    }
+
+    do {
+      let sourceTreeRoots = try SourceTreeBookmarksReader.load(from: plistURL)
+      let addedCount = SourceTreeBookmarkSync.mergeMissingRepositories(
+        from: sourceTreeRoots,
+        into: &roots
+      )
+      let deduped = BookmarkTreeSupport.deduplicatedHierarchy(roots)
+      if deduped != roots {
+        roots = deduped
       }
+      persistHierarchy()
+      syncFavoriteBookmarkState()
+      syncRepositoryTagState()
+      syncGitSnapshotCache()
+      errorMessage = nil
+      lastBookmarkReaderError = nil
+      _ = addedCount
+    } catch let readerError as SourceTreeBookmarksReader.ReaderError {
+      lastBookmarkReaderError = readerError
+      errorMessage = readerError.localizedMessage(language: AppLanguageStore.shared.language)
+    } catch {
+      errorMessage = error.localizedDescription
+    }
+  }
+
+  func isRegisteredInSourceTree(bookmarkID: String) -> Bool {
+    guard let path = repository(bookmarkID: bookmarkID)?.path else { return true }
+    return isRegisteredInSourceTree(path: path)
+  }
+
+  func isRegisteredInSourceTree(path: String) -> Bool {
+    let target = RepositoryBookmarkPaths.normalizedStoredPath(path)
+    return sourceTreeRepositoryPaths.contains { RepositoryBookmarkPaths.pathsEqual($0, target) }
+  }
+
+  private func refreshSourceTreePathRegistry() {
+    let plistURL = SourceTreeBookmarksReader.defaultPlistURL
+    guard FileManager.default.fileExists(atPath: plistURL.path),
+          let sourceTreeRoots = try? SourceTreeBookmarksReader.load(from: plistURL)
+    else {
+      sourceTreeRepositoryPaths = []
+      return
+    }
+    sourceTreeRepositoryPaths = SourceTreeBookmarkSync.normalizedRepositoryPaths(in: sourceTreeRoots)
+  }
+
+  private func persistHierarchy() {
+    HelpersPersistence.Hierarchy.save(roots)
+  }
+
+  func suppressListInsertionLineBriefly() {
+    suppressListInsertionLine = true
+    listInsertionLineSuppressTask?.cancel()
+    listInsertionLineSuppressTask = Task { @MainActor [weak self] in
+      try? await Task.sleep(for: .milliseconds(450))
+      guard !Task.isCancelled else { return }
+      self?.suppressListInsertionLine = false
     }
   }
 
@@ -271,6 +345,139 @@ final class SidecarStore: ObservableObject {
 
   func openInSourceTree(_ path: String) {
     SourcetreeLauncher.openRepository(at: path)
+  }
+
+  func moveDisplayedBookmarks(
+    parentFolderID: String?,
+    displayed: [BookmarkItem],
+    from source: IndexSet,
+    to destination: Int
+  ) {
+    var reordered = displayed
+    reordered.move(fromOffsets: source, toOffset: destination)
+    let merged = mergedVisibleSiblingOrder(parentFolderID: parentFolderID, reorderedVisible: reordered)
+    SidecarHierarchyEditor.setChildren(merged, parentFolderID: parentFolderID, in: &roots)
+    persistHierarchy()
+  }
+
+  private func mergedVisibleSiblingOrder(
+    parentFolderID: String?,
+    reorderedVisible: [BookmarkItem]
+  ) -> [BookmarkItem] {
+    let full = fullBookmarkSiblings(parentFolderID: parentFolderID)
+    let visibleRows = Set(reorderedVisible.map(\.rowInstanceID))
+    var queue = reorderedVisible
+    return full.map { item in
+      guard visibleRows.contains(item.rowInstanceID), !queue.isEmpty else {
+        return item
+      }
+      return queue.removeFirst()
+    }
+  }
+
+  private func visibleBookmarkSiblings(parentFolderID: String?) -> [BookmarkItem] {
+    if let parentFolderID, let folder = bookmark(bookmarkID: parentFolderID) {
+      return BookmarkTreeSupport.excludingFavoriteRepositories(
+        from: folder.children,
+        favorites: favoriteBookmarkIDs
+      )
+    }
+    return browseRoots
+  }
+
+  private func fullBookmarkSiblings(parentFolderID: String?) -> [BookmarkItem] {
+    if let parentFolderID, let folder = bookmark(bookmarkID: parentFolderID) {
+      return folder.children
+    }
+    return roots
+  }
+
+  @discardableResult
+  func moveRepository(bookmarkID: String, insertion: BookmarkListInsertionTarget) -> Bool {
+    guard insertion.anchorBookmarkID != bookmarkID else { return false }
+    let moved = SidecarHierarchyEditor.moveRepository(bookmarkID: bookmarkID, insertion: insertion, in: &roots)
+    guard moved else { return false }
+    persistHierarchy()
+    revealImportedRepository(bookmarkID: bookmarkID)
+    return true
+  }
+
+  @discardableResult
+  func importRepositoryFromFinder(url: URL, insertion: BookmarkListInsertionTarget) -> Bool {
+    guard !isHandlingHierarchyFinderDrop else { return false }
+    isHandlingHierarchyFinderDrop = true
+    defer { isHandlingHierarchyFinderDrop = false }
+
+    let directoryURL = url.resolvingSymlinksInPath()
+
+    if let existingID = repositoryBookmarkID(forFileURL: directoryURL) {
+      let moved = moveRepository(bookmarkID: existingID, insertion: insertion)
+      if moved {
+        revealImportedRepository(bookmarkID: existingID)
+      }
+      return moved
+    }
+
+    let expandedPath = NSString(string: directoryURL.path).expandingTildeInPath
+    if !RepositoryGitStatusReader.isGitWorkingTree(at: expandedPath) {
+      guard BookmarkDropImportPrompt.shouldAddNonGitDirectory(at: directoryURL) else { return false }
+      RepositoryGitStatusReader.initializeRepository(at: expandedPath)
+    }
+
+    let standardized = RepositoryBookmarkPaths.normalizedDirectoryPath(for: directoryURL)
+    if SidecarHierarchyEditor.repositoryExists(normalizedPath: standardized, in: roots) {
+      if let existingID = repositoryBookmarkID(forFileURL: directoryURL) {
+        revealImportedRepository(bookmarkID: existingID)
+        return true
+      }
+      return false
+    }
+
+    let bookmarkID = SidecarHierarchyEditor.addRepository(
+      at: directoryURL,
+      displayName: nil,
+      insertion: insertion,
+      in: &roots
+    )
+    persistHierarchy()
+    revealImportedRepository(bookmarkID: bookmarkID)
+    refreshGitStatus(bookmarkID: bookmarkID)
+    return true
+  }
+
+  private func revealImportedRepository(bookmarkID: String) {
+    guard bookmark(bookmarkID: bookmarkID) != nil else { return }
+    expandAncestors(of: bookmarkID)
+    expandedBookmarkIDs.insert(bookmarkID)
+    if repository(bookmarkID: bookmarkID) != nil {
+      listKeyboardFocusRepositoryID = bookmarkID
+      clearRepositoryListSelection(keepingListFocusOn: bookmarkID)
+    }
+  }
+
+  private func expandAncestors(of bookmarkID: String) {
+    func parentIDs(of id: String, in items: [BookmarkItem], chain: inout [String]) -> Bool {
+      for item in items {
+        if item.id == id {
+          return true
+        }
+        if !item.isRepository {
+          if parentIDs(of: id, in: item.children, chain: &chain) {
+            chain.append(item.id)
+            return true
+          }
+        }
+      }
+      return false
+    }
+
+    var chain: [String] = []
+    for root in roots {
+      if parentIDs(of: bookmarkID, in: [root], chain: &chain) { break }
+    }
+    for folderID in chain {
+      expandedBookmarkIDs.insert(folderID)
+    }
   }
 
   func toggleFavorite(bookmarkID: String) {
@@ -625,7 +832,7 @@ final class SidecarStore: ObservableObject {
 
     let filteredChildren = item.children.compactMap { filter($0, query: query) }
     if nameMatches || !filteredChildren.isEmpty {
-      return .folder(id: item.id, name: item.name, children: filteredChildren)
+      return item.withChildren(filteredChildren)
     }
     return nil
   }

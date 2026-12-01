@@ -6,7 +6,7 @@ struct RefreshBookmarksSection: View {
 
   var body: some View {
     Button {
-      store.reload()
+      store.refreshFromSourceTree()
     } label: {
       HStack(alignment: .center, spacing: 12) {
         RefreshBookmarksIcon(isLoading: store.isLoading)

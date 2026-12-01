@@ -10,97 +10,18 @@ private enum RepositoryListGitStatusChrome {
   static var statusStripWidth: CGFloat { statusClusterMaxWidth }
 }
 
-struct BookmarkTreeView: View {
-  let items: [BookmarkItem]
-  @ObservedObject var store: SidecarStore
-  var expandAllFolders = false
-  var nestingDepth = 0
-
-  var body: some View {
-    ForEach(items) { item in
-      BookmarkTreeNode(item: item, store: store, expandAllFolders: expandAllFolders, nestingDepth: nestingDepth)
-    }
-  }
-}
-
-private struct BookmarkTreeNode: View {
-  let item: BookmarkItem
-  @ObservedObject var store: SidecarStore
-  var expandAllFolders = false
-  var nestingDepth = 0
-
-  var body: some View {
-    if item.isRepository, let path = item.path {
-      BookmarkOutlineRow(item: item, store: store)
-        .moveDisabled(true)
-    } else {
-      DisclosureGroup(isExpanded: isExpanded) {
-        if !item.children.isEmpty {
-          BookmarkTreeView(
-            items: item.children,
-            store: store,
-            expandAllFolders: expandAllFolders,
-            nestingDepth: nestingDepth + 1
-          )
-            .padding(.leading, 2)
-        }
-      } label: {
-        BookmarkFolderRow(item: item, store: store)
-      }
-      .bookmarkContextMenuListRowHighlight(bookmarkID: item.id, store: store)
-      .moveDisabled(true)
-    }
-  }
-
-  private var isExpanded: Binding<Bool> {
-    if expandAllFolders {
-      return .constant(true)
-    }
-    return Binding(
-      get: { store.expandedBookmarkIDs.contains(item.id) },
-      set: { expanded in
-        if expanded {
-          store.expandedBookmarkIDs.insert(item.id)
-        } else {
-          store.expandedBookmarkIDs.remove(item.id)
-        }
-      }
-    )
-  }
-}
-
 enum BookmarkRowInteraction {
-  /// Drag папки в другие приложения + меню через AppKit overlay.
-  case tree
-  /// Drag reorder в `List` + SwiftUI context menu / onDrag.
+  /// Список закладок: reorder в `List`, Finder drop — узкие полоски вставки.
+  case bookmarksList
+  /// Избранное: reorder в `List`, группировка drop на группах.
   case favoritesList
-}
-
-struct BookmarkFolderRow: View {
-  let item: BookmarkItem
-  @ObservedObject var store: SidecarStore
-
-  var body: some View {
-    BookmarkRowLabel(
-      title: item.name,
-      systemImage: "folder.fill",
-      style: .folder,
-      tag: store.tag(for: item.id)
-    )
-    .bookmarkListRowInteractiveFrame()
-    .bookmarkListTapAdjustsRepositorySelection(store: store)
-    .overlay {
-      BookmarkTagContextOverlay(store: store, bookmarkID: item.id)
-        .frame(maxWidth: .infinity, maxHeight: .infinity)
-    }
-  }
 }
 
 struct BookmarkOutlineRow: View {
   let item: BookmarkItem
   @ObservedObject var store: SidecarStore
   @ObservedObject private var languageStore = AppLanguageStore.shared
-  var interaction: BookmarkRowInteraction = .tree
+  var interaction: BookmarkRowInteraction = .bookmarksList
 
   var body: some View {
     if item.isRepository, let path = item.path {
@@ -112,6 +33,7 @@ struct BookmarkOutlineRow: View {
         snapshot: gitSnapshot,
         language: languageStore.language
       )
+      let absentFromSourceTree = !store.isRegisteredInSourceTree(bookmarkID: item.id)
       let rowLabel = BookmarkRowLabel(
         title: item.name,
         systemImage: "arrow.triangle.branch",
@@ -119,39 +41,23 @@ struct BookmarkOutlineRow: View {
         tag: store.tag(for: item.id),
         showsFavoriteStar: store.favoritesLayout == .byTag && isFavorite,
         gitSnapshot: gitSnapshot,
-        isGitStatusLoading: isGitLoading
+        isGitStatusLoading: isGitLoading,
+        absentFromSourceTree: absentFromSourceTree,
+        absentFromSourceTreeNote: absentFromSourceTree ? languageStore.t(.repositoryAbsentFromSourceTree) : nil
       )
 
-      Group {
-        switch interaction {
-        case .tree:
-          rowLabel
-            .overlay {
-              BookmarkFileDragSource(
-                store: store,
-                bookmarkID: item.id,
-                path: path,
-                isFavorite: isFavorite
-              )
-              .frame(maxWidth: .infinity, maxHeight: .infinity)
-              .padding(.trailing, RepositoryListGitStatusChrome.statusStripWidth)
-            }
-
-        case .favoritesList:
-          rowLabel
-            .overlay {
-              BookmarkFileDragSource(
-                store: store,
-                bookmarkID: item.id,
-                path: path,
-                isFavorite: isFavorite,
-                mode: .contextMenuOnly
-              )
-              .frame(maxWidth: .infinity, maxHeight: .infinity)
-              .padding(.trailing, RepositoryListGitStatusChrome.statusStripWidth)
-            }
+      rowLabel
+        .overlay {
+          BookmarkFileDragSource(
+            store: store,
+            bookmarkID: item.id,
+            path: path,
+            isFavorite: isFavorite,
+            mode: .contextMenuOnly
+          )
+          .frame(maxWidth: .infinity, maxHeight: .infinity)
+          .padding(.trailing, RepositoryListGitStatusChrome.statusStripWidth)
         }
-      }
       .bookmarkListRowInteractiveFrame()
       .overlay(alignment: .trailing) {
         RepositoryGitStatusTooltipHost(
@@ -185,6 +91,8 @@ struct BookmarkRowLabel: View {
   var showsFavoriteStar = false
   var gitSnapshot: RepositoryGitSnapshot?
   var isGitStatusLoading = false
+  var absentFromSourceTree = false
+  var absentFromSourceTreeNote: String?
 
   var body: some View {
     switch style {
@@ -228,13 +136,7 @@ struct BookmarkRowLabel: View {
     HStack(alignment: .center, spacing: RepositoryListGitStatusChrome.titleBranchGap) {
       HStack(alignment: .center, spacing: 8) {
         icon
-        Text(title)
-          .font(.system(size: 13))
-          .foregroundStyle(.primary)
-          .lineLimit(1)
-          .truncationMode(.tail)
-          .layoutPriority(-1)
-          .frame(minWidth: 0, maxWidth: .infinity, alignment: .leading)
+        repositoryTitleCluster
         if showsFavoriteStar || tag != nil {
           tagOrFavoriteIcons
         }
@@ -249,6 +151,33 @@ struct BookmarkRowLabel: View {
         .multilineTextAlignment(.trailing)
         .layoutPriority(0)
         .frame(minWidth: 0, alignment: .trailing)
+    }
+  }
+
+  @ViewBuilder
+  private var repositoryTitleCluster: some View {
+    if absentFromSourceTree, let absentFromSourceTreeNote {
+      HStack(spacing: 6) {
+        Text(title)
+          .font(.system(size: 13))
+          .foregroundStyle(.secondary)
+          .lineLimit(1)
+          .truncationMode(.tail)
+        Text(absentFromSourceTreeNote)
+          .font(.system(size: 11))
+          .foregroundStyle(.tertiary)
+          .lineLimit(1)
+      }
+      .layoutPriority(-1)
+      .frame(minWidth: 0, maxWidth: .infinity, alignment: .leading)
+    } else {
+      Text(title)
+        .font(.system(size: 13))
+        .foregroundStyle(.primary)
+        .lineLimit(1)
+        .truncationMode(.tail)
+        .layoutPriority(-1)
+        .frame(minWidth: 0, maxWidth: .infinity, alignment: .leading)
     }
   }
 
@@ -542,3 +471,4 @@ struct RepositoryRemoteUnavailableIcon: View {
       .accessibilityLabel(AppLanguageStore.shared.t(.detailRemoteUnavailable))
   }
 }
+

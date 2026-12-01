@@ -186,8 +186,7 @@ struct ContentView: View {
   }
 
   private var browseTreeRows: some View {
-    BookmarkTreeView(items: store.browseRoots, store: store)
-      .bookmarkListRowStyle()
+    BookmarksListSection(store: store, roots: store.browseRoots)
   }
 
   private var browseManualHeader: some View {
@@ -210,8 +209,13 @@ struct ContentView: View {
     } else {
       List {
         Section {
-          BookmarkTreeView(items: store.searchResults, store: store, expandAllFolders: true)
-            .bookmarkListRowStyle()
+          BookmarksListSection(
+            store: store,
+            roots: store.searchResults,
+            allowsReorder: false,
+            allowsFinderImport: false,
+            expandAllFolders: true
+          )
         } header: {
           searchResultsSectionHeader
         }

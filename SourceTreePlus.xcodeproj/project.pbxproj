@@ -38,6 +38,15 @@
 		AD5860C06689705DA2B582A6 /* AppLanguageStore.swift in Sources */ = {isa = PBXBuildFile; fileRef = CAA423999B5353E5151FC08C /* AppLanguageStore.swift */; };
 		AE570FFF7A9A55FF0C926739 /* FavoriteListItem.swift in Sources */ = {isa = PBXBuildFile; fileRef = A8D32556FEAB11B4DA7A4419 /* FavoriteListItem.swift */; };
 		B3DA46964977A301525EB23E /* SourceTreeBookmarksReader.swift in Sources */ = {isa = PBXBuildFile; fileRef = DE8F87DF50D0034DA6984D47 /* SourceTreeBookmarksReader.swift */; };
+		B1C2D3E4F5061728394A5B6C /* SourceTreeBookmarksWriter.swift in Sources */ = {isa = PBXBuildFile; fileRef = A1B2C3D4E5F60718293A4B5C /* SourceTreeBookmarksWriter.swift */; };
+		E8F9A0B1C2D3E4F506172839 /* BrowserPlistFileAccess.swift in Sources */ = {isa = PBXBuildFile; fileRef = F9A0B1C2D3E4F5061728394A /* BrowserPlistFileAccess.swift */; };
+		A0B1C2D3E4F5061728394A5E /* RepositoryBookmarkPaths.swift in Sources */ = {isa = PBXBuildFile; fileRef = B1C2D3E4F5061728394A5B70 /* RepositoryBookmarkPaths.swift */; };
+		E1F2A3B4C5D60718293A4B5D1 /* BookmarkPlistStableID.swift in Sources */ = {isa = PBXBuildFile; fileRef = F2A3B4C5D6E70718293A4B5E2 /* BookmarkPlistStableID.swift */; };
+		A5B6C7D8E9F0111213141516 /* SidecarHierarchyMigration.swift in Sources */ = {isa = PBXBuildFile; fileRef = B6C7D8E9F011121314151617 /* SidecarHierarchyMigration.swift */; };
+		C7D8E9F01112131415161718 /* SourceTreeBookmarkSync.swift in Sources */ = {isa = PBXBuildFile; fileRef = D8E9F011121314151617182 /* SourceTreeBookmarkSync.swift */; };
+		E9F01112131415161718293 /* SidecarHierarchyEditor.swift in Sources */ = {isa = PBXBuildFile; fileRef = F01112131415161718293A4 /* SidecarHierarchyEditor.swift */; };
+		D3E4F5061728394A5B6C7D8E /* BookmarkHierarchyDrop.swift in Sources */ = {isa = PBXBuildFile; fileRef = C2D3E4F5061728394A5B6C7D /* BookmarkHierarchyDrop.swift */; };
+		C3D4E5F60718293A4B5C6D8E /* BookmarkListDropTargetChrome.swift in Sources */ = {isa = PBXBuildFile; fileRef = D4E5F60718293A4B5C6D7E9F /* BookmarkListDropTargetChrome.swift */; };
 		BCF0F410F3FA549381A04165 /* AppDelegate.swift in Sources */ = {isa = PBXBuildFile; fileRef = 390C4AB3DFFD0ABEF34E3DFB /* AppDelegate.swift */; };
 		BF5B52BF90515EA77D1A7256 /* GlassChrome.swift in Sources */ = {isa = PBXBuildFile; fileRef = D20E6EA5DCE7AF53D19844DB /* GlassChrome.swift */; };
 		C44D818C8CAC7B3A02F0B506 /* RepositoryDragAccess.swift in Sources */ = {isa = PBXBuildFile; fileRef = EC7CA5CEEBD7F98F9BE37A32 /* RepositoryDragAccess.swift */; };
@@ -45,6 +54,7 @@
 		C718DD60FFA5102E6C15B4D5 /* L10n.swift in Sources */ = {isa = PBXBuildFile; fileRef = EE2404007EEF42CE831C3C66 /* L10n.swift */; };
 		D0A7EAAB0D4DD2A89BEB8377 /* FavoriteGroupContextOverlay.swift in Sources */ = {isa = PBXBuildFile; fileRef = 93DFF910879BF4628A535D0C /* FavoriteGroupContextOverlay.swift */; };
 		D0BCFA6CA9235CDA12E403AF /* FavoritesListSection.swift in Sources */ = {isa = PBXBuildFile; fileRef = 5D58F4E724C4EDEE927D68E4 /* FavoritesListSection.swift */; };
+		B0BB1E5D6F708192A3B4C5D7 /* BookmarksListSection.swift in Sources */ = {isa = PBXBuildFile; fileRef = A1AA0E4C5E60708192A3B4C6 /* BookmarksListSection.swift */; };
 		D63FC41C9AC719C07107EB4F /* SourceTreeCustomActionsReader.swift in Sources */ = {isa = PBXBuildFile; fileRef = DE8231CF308D92623D575086 /* SourceTreeCustomActionsReader.swift */; };
 		D7C535DB1D8FA7FA143EDE43 /* BookmarkRepositoryContextMenu.swift in Sources */ = {isa = PBXBuildFile; fileRef = D3532CF287AECAC352999F07 /* BookmarkRepositoryContextMenu.swift */; };
 		DC1B25720297360139CB3800 /* RepositoryActionRunner.swift in Sources */ = {isa = PBXBuildFile; fileRef = A13ABFE7AE1D9F4F634ACB4C /* RepositoryActionRunner.swift */; };
@@ -94,6 +104,7 @@
 		5C5B15C45EE5D0A5A3589F13 /* SearchEmptyResultsView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = SearchEmptyResultsView.swift; sourceTree = "<group>"; };
 		5D1CFBCF27C942DF34E49964 /* FavoritesLayoutMode.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = FavoritesLayoutMode.swift; sourceTree = "<group>"; };
 		5D58F4E724C4EDEE927D68E4 /* FavoritesListSection.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = FavoritesListSection.swift; sourceTree = "<group>"; };
+		A1AA0E4C5E60708192A3B4C6 /* BookmarksListSection.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = BookmarksListSection.swift; sourceTree = "<group>"; };
 		5F3EA38B01D85C06DD24B8AA /* HelpersPersistence.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = HelpersPersistence.swift; sourceTree = "<group>"; };
 		60393356E58C064969AF7343 /* BookmarkTreeSupport.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = BookmarkTreeSupport.swift; sourceTree = "<group>"; };
 		643403CB734A2FA1992BF8F2 /* FloatingPanelController.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = FloatingPanelController.swift; sourceTree = "<group>"; };
@@ -120,6 +131,15 @@
 		D503E128DDEC41F6ADED7C7A /* FavoriteGroupsContextMenu.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = FavoriteGroupsContextMenu.swift; sourceTree = "<group>"; };
 		DE8231CF308D92623D575086 /* SourceTreeCustomActionsReader.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = SourceTreeCustomActionsReader.swift; sourceTree = "<group>"; };
 		DE8F87DF50D0034DA6984D47 /* SourceTreeBookmarksReader.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = SourceTreeBookmarksReader.swift; sourceTree = "<group>"; };
+		A1B2C3D4E5F60718293A4B5C /* SourceTreeBookmarksWriter.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = SourceTreeBookmarksWriter.swift; sourceTree = "<group>"; };
+		F9A0B1C2D3E4F5061728394A /* BrowserPlistFileAccess.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = BrowserPlistFileAccess.swift; sourceTree = "<group>"; };
+		B1C2D3E4F5061728394A5B70 /* RepositoryBookmarkPaths.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = RepositoryBookmarkPaths.swift; sourceTree = "<group>"; };
+		F2A3B4C5D6E70718293A4B5E2 /* BookmarkPlistStableID.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = BookmarkPlistStableID.swift; sourceTree = "<group>"; };
+		B6C7D8E9F011121314151617 /* SidecarHierarchyMigration.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = SidecarHierarchyMigration.swift; sourceTree = "<group>"; };
+		D8E9F011121314151617182 /* SourceTreeBookmarkSync.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = SourceTreeBookmarkSync.swift; sourceTree = "<group>"; };
+		F01112131415161718293A4 /* SidecarHierarchyEditor.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = SidecarHierarchyEditor.swift; sourceTree = "<group>"; };
+		C2D3E4F5061728394A5B6C7D /* BookmarkHierarchyDrop.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = BookmarkHierarchyDrop.swift; sourceTree = "<group>"; };
+		D4E5F60718293A4B5C6D7E9F /* BookmarkListDropTargetChrome.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = BookmarkListDropTargetChrome.swift; sourceTree = "<group>"; };
 		E1974CA0FFADF13B6E7F2B7F /* RepositoryGitSnapshot.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = RepositoryGitSnapshot.swift; sourceTree = "<group>"; };
 		E276B80BDC810D0BFAA2252D /* AppBranding.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = AppBranding.swift; sourceTree = "<group>"; };
 		EA22DED959C9C80AE0F2C543 /* BookmarkListRepositorySelection.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = BookmarkListRepositorySelection.swift; sourceTree = "<group>"; };
@@ -189,10 +209,14 @@
 			isa = PBXGroup;
 			children = (
 				A13ABFE7AE1D9F4F634ACB4C /* RepositoryActionRunner.swift */,
+				F9A0B1C2D3E4F5061728394A /* BrowserPlistFileAccess.swift */,
 				EC7CA5CEEBD7F98F9BE37A32 /* RepositoryDragAccess.swift */,
 				107A7B5035BEE1CDEADDCBF3 /* RepositoryGitStatusReader.swift */,
 				A6FCC8B9C7FE8B1E6E9307D2 /* SourcetreeApp.swift */,
 				DE8F87DF50D0034DA6984D47 /* SourceTreeBookmarksReader.swift */,
+				A1B2C3D4E5F60718293A4B5C /* SourceTreeBookmarksWriter.swift */,
+				B6C7D8E9F011121314151617 /* SidecarHierarchyMigration.swift */,
+				D8E9F011121314151617182 /* SourceTreeBookmarkSync.swift */,
 				DE8231CF308D92623D575086 /* SourceTreeCustomActionsReader.swift */,
 				3A74ABC1E877B2188D6DD807 /* SourcetreeLauncher.swift */,
 				4D088541EF8FF66F523C4421 /* SourcetreeNewMenuActions.swift */,
@@ -205,6 +229,8 @@
 			children = (
 				FCCB5C864D5420F122CF01F3 /* BookmarkDetailPanel.swift */,
 				1CFC66A08B88E91AFAD9871B /* BookmarkFileDragSource.swift */,
+				C2D3E4F5061728394A5B6C7D /* BookmarkHierarchyDrop.swift */,
+				D4E5F60718293A4B5C6D7E9F /* BookmarkListDropTargetChrome.swift */,
 				B1DDE96BD0B65374F82FA153 /* BookmarkListKeyboardMonitor.swift */,
 				7C72FA687D2FB14DDD4F8173 /* BookmarkListRowHoverSupport.swift */,
 				D3532CF287AECAC352999F07 /* BookmarkRepositoryContextMenu.swift */,
@@ -218,6 +244,7 @@
 				93DFF910879BF4628A535D0C /* FavoriteGroupContextOverlay.swift */,
 				D503E128DDEC41F6ADED7C7A /* FavoriteGroupsContextMenu.swift */,
 				5D58F4E724C4EDEE927D68E4 /* FavoritesListSection.swift */,
+				A1AA0E4C5E60708192A3B4C6 /* BookmarksListSection.swift */,
 				D20E6EA5DCE7AF53D19844DB /* GlassChrome.swift */,
 				6FAE838C86AD754FC485056D /* LanguageSettingsSection.swift */,
 				0A1F9336885C586DC5BC8AD3 /* RefreshBookmarksSection.swift */,
@@ -237,6 +264,7 @@
 				988FCA169FDD89801213B317 /* BookmarkItem.swift */,
 				60393356E58C064969AF7343 /* BookmarkTreeSupport.swift */,
 				1FE1A22F183312DDE068559B /* FavoriteListEditor.swift */,
+				F01112131415161718293A4 /* SidecarHierarchyEditor.swift */,
 				A8D32556FEAB11B4DA7A4419 /* FavoriteListItem.swift */,
 				5D1CFBCF27C942DF34E49964 /* FavoritesLayoutMode.swift */,
 				454FF0A7F50D6F3760AA32B2 /* FavoriteTagSection.swift */,
@@ -273,6 +301,8 @@
 				3BE4E017C805CAF2B480AB5B /* KeyedPlistObjectResolver.swift */,
 				0515C31E6314C928B4A7404A /* LegacyPreferencesMigration.swift */,
 				322FCEACF58B8E50FD5D3DE2 /* MacTextInputAlert.swift */,
+				B1C2D3E4F5061728394A5B70 /* RepositoryBookmarkPaths.swift */,
+				F2A3B4C5D6E70718293A4B5E2 /* BookmarkPlistStableID.swift */,
 			);
 			path = Support;
 			sourceTree = "<group>";
@@ -371,10 +401,14 @@
 				D0A7EAAB0D4DD2A89BEB8377 /* FavoriteGroupContextOverlay.swift in Sources */,
 				092F94524E1CF4176087C697 /* FavoriteGroupsContextMenu.swift in Sources */,
 				32F32B3FAB9F9F7DAB353EE4 /* FavoriteListEditor.swift in Sources */,
+				E9F01112131415161718293 /* SidecarHierarchyEditor.swift in Sources */,
+				A5B6C7D8E9F0111213141516 /* SidecarHierarchyMigration.swift in Sources */,
+				C7D8E9F01112131415161718 /* SourceTreeBookmarkSync.swift in Sources */,
 				AE570FFF7A9A55FF0C926739 /* FavoriteListItem.swift in Sources */,
 				02762B823A70364A08007FC1 /* FavoriteTagSection.swift in Sources */,
 				1A894F8AC4C9B22B40EEA177 /* FavoritesLayoutMode.swift in Sources */,
 				D0BCFA6CA9235CDA12E403AF /* FavoritesListSection.swift in Sources */,
+				B0BB1E5D6F708192A3B4C5D7 /* BookmarksListSection.swift in Sources */,
 				0CBD2C7E9CA86CD5A5410798 /* FloatingPanelController.swift in Sources */,
 				BF5B52BF90515EA77D1A7256 /* GlassChrome.swift in Sources */,
 				24B9ED08A0888EE431A502C2 /* GlassPanelBackingView.swift in Sources */,
@@ -398,6 +432,12 @@
 				C567DD990B342C94251FA978 /* SidecarStore.swift in Sources */,
 				6A802C3999169CE9484969A1 /* SidecarWindowLayout.swift in Sources */,
 				B3DA46964977A301525EB23E /* SourceTreeBookmarksReader.swift in Sources */,
+				B1C2D3E4F5061728394A5B6C /* SourceTreeBookmarksWriter.swift in Sources */,
+				E8F9A0B1C2D3E4F506172839 /* BrowserPlistFileAccess.swift in Sources */,
+				A0B1C2D3E4F5061728394A5E /* RepositoryBookmarkPaths.swift in Sources */,
+				E1F2A3B4C5D60718293A4B5D1 /* BookmarkPlistStableID.swift in Sources */,
+				D3E4F5061728394A5B6C7D8E /* BookmarkHierarchyDrop.swift in Sources */,
+				C3D4E5F60718293A4B5C6D8E /* BookmarkListDropTargetChrome.swift in Sources */,
 				91F0E7E35348E7F8DF752957 /* SourceTreeCustomAction.swift in Sources */,
 				D63FC41C9AC719C07107EB4F /* SourceTreeCustomActionsReader.swift in Sources */,
 				44C15FBFCA65777D3980AD76 /* SourcetreeApp.swift in Sources */,
@@ -474,7 +514,7 @@
 				CODE_SIGN_IDENTITY = "Apple Development";
 				CODE_SIGN_STYLE = Automatic;
 				COMBINE_HIDPI_IMAGES = YES;
-				CURRENT_PROJECT_VERSION = 1;
+				CURRENT_PROJECT_VERSION = 2;
 				DEVELOPMENT_TEAM = S7U77ASGBL;
 				ENABLE_HARDENED_RUNTIME = NO;
 				GENERATE_INFOPLIST_FILE = YES;
@@ -486,7 +526,7 @@
 					"$(inherited)",
 					"@executable_path/../Frameworks",
 				);
-				MARKETING_VERSION = 0.1.0;
+				MARKETING_VERSION = 0.2.0;
 				PRODUCT_BUNDLE_IDENTIFIER = com.local.SourceTreePlus;
 				PRODUCT_NAME = "Sourcetree+";
 				SDKROOT = macosx;
@@ -502,7 +542,7 @@
 				CODE_SIGN_INJECT_BASE_ENTITLEMENTS = NO;
 				CODE_SIGN_STYLE = Manual;
 				COMBINE_HIDPI_IMAGES = YES;
-				CURRENT_PROJECT_VERSION = 1;
+				CURRENT_PROJECT_VERSION = 2;
 				DEVELOPMENT_TEAM = S7U77ASGBL;
 				ENABLE_HARDENED_RUNTIME = YES;
 				OTHER_CODE_SIGN_FLAGS = "--timestamp";
@@ -515,7 +555,7 @@
 					"$(inherited)",
 					"@executable_path/../Frameworks",
 				);
-				MARKETING_VERSION = 0.1.0;
+				MARKETING_VERSION = 0.2.0;
 				PRODUCT_BUNDLE_IDENTIFIER = com.local.SourceTreePlus;
 				PRODUCT_NAME = "Sourcetree+";
 				SDKROOT = macosx;

@@ -7,8 +7,8 @@ SCHEME="SourceTreePlus"
 DERIVED="$ROOT/build/DerivedData"
 APP="$DERIVED/Build/Products/Release/Sourcetree+.app"
 STAGING="$ROOT/build/dmg-staging"
-VERSION="$(/usr/libexec/PlistBuddy -c 'Print :CFBundleShortVersionString' "$ROOT/SourceTreePlus.xcodeproj/project.pbxproj" 2>/dev/null || echo "0.1.0")"
-if [[ "$VERSION" == *"Print"* ]] || [[ -z "$VERSION" ]]; then
+VERSION="$(awk -F'= ' '/MARKETING_VERSION/ {print $2; exit}' "$ROOT/SourceTreePlus.xcodeproj/project.pbxproj" | tr -d '";')"
+if [[ -z "$VERSION" ]]; then
   VERSION="0.1.0"
 fi
 OUT="$ROOT/build/Sourcetree+-${VERSION}.dmg"

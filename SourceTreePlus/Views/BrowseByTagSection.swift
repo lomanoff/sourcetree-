@@ -7,7 +7,7 @@ struct BrowseByTagSection: View {
     ForEach(Array(store.tagGroupedSections.enumerated()), id: \.element.id) { index, section in
       Section {
         ForEach(store.repositories(in: section), id: \.id) { item in
-          BookmarkOutlineRow(item: item, store: store, interaction: .tree)
+          BookmarkOutlineRow(item: item, store: store, interaction: .bookmarksList)
             .bookmarkListRowStyle()
         }
       } header: {

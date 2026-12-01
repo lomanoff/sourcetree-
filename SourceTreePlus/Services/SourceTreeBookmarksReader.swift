@@ -71,13 +71,8 @@ enum SourceTreeBookmarksReader {
         name: String,
         path: String?
     ) -> String {
-        if let resolved = resolver.resolve(dict["hashValue"]) {
-            if let value = resolved as? Int { return "st:\(value)" }
-            if let value = resolved as? NSNumber { return "st:\(value.intValue)" }
-            if let value = resolved as? String, !value.isEmpty { return "st:\(value)" }
-        }
-        if let path { return "path:\(path)" }
-        return "folder:\(name)"
+        let hash = resolver.resolve(dict["hashValue"])
+        return BookmarkPlistStableID.make(hashValue: hash, name: name, path: path)
     }
 
     private static func dictionaryPayload(_ value: Any?) -> [String: Any]? {

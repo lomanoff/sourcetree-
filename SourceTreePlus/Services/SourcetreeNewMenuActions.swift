@@ -44,6 +44,7 @@ enum SourcetreeNewMenuActions {
         message: L10n.string(.promptPickLocalRepo, language: lang)
       ) else { return }
       SourcetreeLauncher.openRepository(at: directory.path)
+      store.refreshFromSourceTree()
       store.reload()
     }
   }
@@ -72,6 +73,7 @@ enum SourcetreeNewMenuActions {
         try FileManager.default.createDirectory(at: repoURL, withIntermediateDirectories: false)
         runGit(arguments: ["init"], in: repoURL.path)
         SourcetreeLauncher.openRepository(at: repoURL.path)
+        store.refreshFromSourceTree()
         store.reload()
       } catch {
         presentError(L10n.format(.promptCreateFolderFailed, language: lang, error.localizedDescription))

@@ -130,6 +130,16 @@ enum L10n {
   case detailGroupRepositories
   case detailGroupEmpty
   case detailGroupFavoritesCount
+  case dropImportNotGitTitle
+  case dropImportNotGitMessage
+  case dropImportCreateRepo
+  case dropImportAlreadyInTree
+  case dropImportTargetMissing
+  case errorBookmarksWriteFailed
+  case errorBrowserPlistSourceTreeRunning
+  case dropImportNotVisibleAfterWrite
+  case repositoryAbsentFromSourceTree
+  case bookmarksSyncAddedCount
   }
 
   static func string(_ key: Key, language: AppLanguage) -> String {
@@ -157,10 +167,10 @@ enum L10n {
     .settingsLanguage: "Language",
     .settingsLanguageHint: "Interface language",
     .repositoryCount: "%d repositories",
-    .helpRefreshBookmarks: "Refresh from browser.plist",
+    .helpRefreshBookmarks: "Sync new repositories from SourceTree",
     .helpDockingSettings: "Settings",
-    .settingsRefresh: "Refresh bookmarks",
-    .settingsRefreshHint: "Reload from browser.plist",
+    .settingsRefresh: "Sync from SourceTree",
+    .settingsRefreshHint: "Add repositories that exist in SourceTree but not in your tree",
     .settingsRefreshGitStatus: "Refresh git status",
     .settingsRefreshGitStatusHint: "Update branch and sync state for all repositories",
     .settingsGitStatusOnLaunch: "Refresh git status on launch",
@@ -281,6 +291,16 @@ enum L10n {
     .detailGroupRepositories: "In this group",
     .detailGroupEmpty: "No repositories in this group",
     .detailGroupFavoritesCount: "In favorites",
+    .dropImportNotGitTitle: "Not a Git repository",
+    .dropImportNotGitMessage: "“%@” is not a git repository. Create one and add it to SourceTree bookmarks?",
+    .dropImportCreateRepo: "Create Repository",
+    .dropImportAlreadyInTree: "This folder is already in the bookmark tree.",
+    .dropImportTargetMissing: "Could not find the destination folder in browser.plist.",
+    .errorBookmarksWriteFailed: "Could not save browser.plist.",
+    .errorBrowserPlistSourceTreeRunning: "SourceTree is open and may have overwritten browser.plist. The repository was sent to SourceTree — reload bookmarks or quit SourceTree and try again.",
+    .dropImportNotVisibleAfterWrite: "browser.plist was updated but the new bookmark did not appear. Use Refresh in settings.",
+    .repositoryAbsentFromSourceTree: "Not in Sourcetree",
+    .bookmarksSyncAddedCount: "Added %lld new repositories from SourceTree.",
   ]
 
   private static let russian: [Key: String] = [
@@ -288,10 +308,10 @@ enum L10n {
     .settingsLanguage: "Язык",
     .settingsLanguageHint: "Язык интерфейса",
     .repositoryCount: "%d репозиториев",
-    .helpRefreshBookmarks: "Обновить из browser.plist",
+    .helpRefreshBookmarks: "Подтянуть новые репозитории из SourceTree",
     .helpDockingSettings: "Настройки",
-    .settingsRefresh: "Обновить закладки",
-    .settingsRefreshHint: "Перечитать browser.plist",
+    .settingsRefresh: "Синхронизация с SourceTree",
+    .settingsRefreshHint: "Добавить репозитории, которые есть в SourceTree, но отсутствуют в вашем дереве",
     .settingsRefreshGitStatus: "Обновить git-состояние",
     .settingsRefreshGitStatusHint: "Обновить ветку и статусы для всех репозиториев",
     .settingsGitStatusOnLaunch: "Обновлять git-состояние при запуске",
@@ -412,5 +432,15 @@ enum L10n {
     .detailGroupRepositories: "В группе",
     .detailGroupEmpty: "В группе нет репозиториев",
     .detailGroupFavoritesCount: "В избранном",
+    .dropImportNotGitTitle: "Не Git-репозиторий",
+    .dropImportNotGitMessage: "«%@» — не git-репозиторий. Создать репозиторий и добавить в закладки SourceTree?",
+    .dropImportCreateRepo: "Создать репозиторий",
+    .dropImportAlreadyInTree: "Эта папка уже есть в дереве закладок.",
+    .dropImportTargetMissing: "Не удалось найти папку назначения в browser.plist.",
+    .errorBookmarksWriteFailed: "Не удалось сохранить browser.plist.",
+    .errorBrowserPlistSourceTreeRunning: "SourceTree запущен и мог перезаписать browser.plist. Репозиторий отправлен в SourceTree — обновите закладки или закройте SourceTree и повторите.",
+    .dropImportNotVisibleAfterWrite: "browser.plist обновлён, но закладка не появилась. Нажмите «Обновить» в настройках.",
+    .repositoryAbsentFromSourceTree: "Нет в Sourcetree",
+    .bookmarksSyncAddedCount: "Добавлено репозиториев из SourceTree: %lld.",
   ]
 }
