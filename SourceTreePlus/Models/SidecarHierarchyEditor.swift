@@ -33,6 +33,19 @@ enum SidecarHierarchyEditor {
   }
 
   @discardableResult
+  static func renameFolder(id: String, title: String, in roots: inout [BookmarkItem]) -> String? {
+    let trimmed = title.trimmingCharacters(in: .whitespacesAndNewlines)
+    guard !trimmed.isEmpty else { return nil }
+    var newID: String?
+    guard mutateFolder(id: id, in: &roots, mutate: { folder in
+      let renamed = folder.renamedFolder(to: trimmed)
+      newID = renamed.id
+      folder = renamed
+    }) else { return nil }
+    return newID
+  }
+
+  @discardableResult
   static func moveRepository(
     bookmarkID: String,
     insertion: BookmarkListInsertionTarget,

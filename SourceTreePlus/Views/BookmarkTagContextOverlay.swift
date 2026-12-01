@@ -87,6 +87,16 @@ final class TagContextHostView: NSView {
       bookmarkID: bookmarkID,
       language: language
     )
+    if store.bookmark(bookmarkID: bookmarkID)?.isRepository == false {
+      menu.addItem(.separator())
+      let rename = NSMenuItem(
+        title: L10n.string(.bookmarkFolderMenuRename, language: language),
+        action: #selector(BookmarkTagMenuActions.renameFolder),
+        keyEquivalent: ""
+      )
+      rename.target = handler
+      menu.addItem(rename)
+    }
     ContextMenuPresentation.popUp(menu, with: event, for: self, store: store, contextBookmarkID: bookmarkID)
   }
 }

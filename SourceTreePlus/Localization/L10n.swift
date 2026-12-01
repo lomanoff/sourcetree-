@@ -24,6 +24,8 @@ enum L10n {
   case favoriteGroupRenameConfirm
   case favoriteGroupRenameCancel
   case favoriteGroupCreatePromptTitle
+  case bookmarkFolderMenuRename
+  case bookmarkFolderRenamePromptTitle
   case favoriteRepoMenuPlaceInGroup
   case favoriteRepoMenuNewGroupItem
   case searchPlaceholder
@@ -185,6 +187,8 @@ enum L10n {
     .favoriteGroupRenameConfirm: "OK",
     .favoriteGroupRenameCancel: "Cancel",
     .favoriteGroupCreatePromptTitle: "New favorites folder",
+    .bookmarkFolderMenuRename: "Rename Folder",
+    .bookmarkFolderRenamePromptTitle: "Folder name",
     .favoriteRepoMenuPlaceInGroup: "Place in Group",
     .favoriteRepoMenuNewGroupItem: "New Group…",
     .bookmarksSection: "Bookmarks",
@@ -326,6 +330,8 @@ enum L10n {
     .favoriteGroupRenameConfirm: "OK",
     .favoriteGroupRenameCancel: "Отмена",
     .favoriteGroupCreatePromptTitle: "Новая папка в избранном",
+    .bookmarkFolderMenuRename: "Переименовать папку",
+    .bookmarkFolderRenamePromptTitle: "Название папки",
     .favoriteRepoMenuPlaceInGroup: "Поместить в группу",
     .favoriteRepoMenuNewGroupItem: "Новая группа…",
     .bookmarksSection: "Закладки",

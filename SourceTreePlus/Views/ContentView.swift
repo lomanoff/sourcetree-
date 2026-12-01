@@ -64,6 +64,10 @@ struct ContentView: View {
 
       Spacer(minLength: 4)
 
+      if showsBookmarksLayoutPicker {
+        BookmarksLayoutPicker(selection: $store.favoritesLayout)
+      }
+
       HStack(spacing: 6) {
         Menu {
           Button(SourceTreeNewMenuCopy.cloneFromURL(lang)) {
@@ -111,6 +115,10 @@ struct ContentView: View {
     .padding(.horizontal, 14)
     .padding(.top, 12)
     .padding(.bottom, 10)
+  }
+
+  private var showsBookmarksLayoutPicker: Bool {
+    !store.isLoading && !store.isSearchActive && store.repositoryCount > 0
   }
 
   private func errorBanner(_ message: String) -> some View {
@@ -163,14 +171,12 @@ struct ContentView: View {
         if store.showsFavoritesSection {
           FavoritesListSection(store: store)
         }
-        if !store.showsFavoritesSection, !store.browseRoots.isEmpty {
+        if !store.browseRoots.isEmpty {
           Section {
             browseTreeRows
           } header: {
             browseManualHeader
           }
-        } else {
-          browseTreeRows
         }
       } else {
         BrowseByTagSection(store: store)
@@ -190,14 +196,10 @@ struct ContentView: View {
   }
 
   private var browseManualHeader: some View {
-    HStack(spacing: 6) {
-      Text(languageStore.t(.bookmarksSection))
-        .font(.caption.weight(.semibold))
-        .foregroundStyle(.secondary)
-      Spacer(minLength: 4)
-      BookmarksLayoutPicker(selection: $store.favoritesLayout)
-    }
-    .textCase(nil)
+    Text(languageStore.t(.bookmarksSection))
+      .font(.caption.weight(.semibold))
+      .foregroundStyle(.secondary)
+      .textCase(nil)
   }
 
   @ViewBuilder

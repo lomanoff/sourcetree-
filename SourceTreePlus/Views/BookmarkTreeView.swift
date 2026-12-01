@@ -213,8 +213,7 @@ struct BookmarkRowLabel: View {
     case .folder:
       Image(systemName: systemImage)
         .font(.system(size: 15, weight: .medium))
-        .symbolRenderingMode(.hierarchical)
-        .foregroundStyle(Color.accentColor, Color.accentColor.opacity(0.45))
+        .foregroundStyle(Color.secondary)
         .frame(width: 18, alignment: .center)
     case .repository:
       Image(systemName: systemImage)

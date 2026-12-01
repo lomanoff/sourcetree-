@@ -97,6 +97,19 @@ enum SourceTreeBookmarksWriter {
   }
 
   /// Переставляет видимые в UI соседей по индексам в `NS.objects`, не трогая остальные слоты plist.
+  /// Переименование группы в `browser.plist` (если папка найдена).
+  static func renameFolder(
+    bookmarkID: String,
+    title: String,
+    plistURL: URL = SourceTreeBookmarksReader.defaultPlistURL
+  ) throws {
+    let trimmed = title.trimmingCharacters(in: .whitespacesAndNewlines)
+    guard !trimmed.isEmpty else { return }
+    try mutatePlist(plistURL: plistURL) { graph, _ in
+      try graph.renameFolderNode(bookmarkID: bookmarkID, title: trimmed)
+    }
+  }
+
   static func reorderVisibleChildSlots(
     parentFolderID: String?,
     visibleSlotIndexes: [Int],
@@ -297,6 +310,17 @@ private final class KeyedPlistGraph {
     case .after:
       return (placement, anchorChildIndex + 1)
     }
+  }
+
+  func renameFolderNode(bookmarkID: String, title: String) throws {
+    let index = try nodeIndex(forBookmarkID: bookmarkID, expectRepository: false)
+    guard let node = objects[index] as? NSMutableDictionary else {
+      throw SourceTreeBookmarksWriter.WriterError.invalidFormat
+    }
+    guard let nameRef = node["name"], let nameIndex = uidIndex(nameRef) else {
+      throw SourceTreeBookmarksWriter.WriterError.invalidFormat
+    }
+    objects[nameIndex] = title
   }
 
   func moveNode(bookmarkID: String, insertion: BookmarkListInsertionTarget) throws {

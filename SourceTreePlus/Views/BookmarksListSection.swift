@@ -102,7 +102,7 @@ private struct BookmarkBrowseFolderLabel: View {
   var body: some View {
     BookmarkRowLabel(
       title: item.name,
-      systemImage: "folder.fill",
+      systemImage: "folder",
       style: .folder,
       tag: store.tag(for: item.id)
     )

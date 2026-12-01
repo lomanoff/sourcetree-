@@ -54,6 +54,13 @@ struct BookmarkItem: Identifiable, Hashable, Codable {
         return BookmarkItem(rowInstanceID: rowInstanceID, id: id, name: name, path: nil, children: children)
     }
 
+    /// Папка с новым именем и обновлённым `folder:…` id (для локальной иерархии).
+    func renamedFolder(to name: String) -> BookmarkItem {
+        guard !isRepository else { return self }
+        let newID = BookmarkPlistStableID.make(hashValue: nil, name: name, path: nil)
+        return BookmarkItem(rowInstanceID: rowInstanceID, id: newID, name: name, path: nil, children: children)
+    }
+
     static func withStableRowInstanceIDs(_ items: [BookmarkItem]) -> [BookmarkItem] {
         items.map { item in
             if item.isRepository {

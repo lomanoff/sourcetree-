@@ -1,4 +1,39 @@
+import AppKit
 import SwiftUI
+import UniformTypeIdentifiers
+
+/// Id репозитория для drag между строками избранного (drop на группу / другой репозиторий).
+private struct FavoriteRepositoryBookmarkID: Codable, Transferable, Hashable {
+  let raw: String
+
+  static var transferRepresentation: some TransferRepresentation {
+    CodableRepresentation(contentType: .plainText)
+    ProxyRepresentation(exporting: \.raw)
+  }
+
+  init(_ bookmarkID: String) {
+    raw = bookmarkID
+  }
+}
+
+private struct FavoriteRepositoryDragModifier: ViewModifier {
+  let bookmarkID: String
+
+  func body(content: Content) -> some View {
+    content
+      .draggable(FavoriteRepositoryBookmarkID(bookmarkID))
+      .onDrag {
+        NSItemProvider(object: bookmarkID as NSString)
+      }
+  }
+}
+
+private extension View {
+  func favoriteListRepositoryDrag(bookmarkID: String) -> some View {
+    modifier(FavoriteRepositoryDragModifier(bookmarkID: bookmarkID))
+  }
+}
+
 struct FavoritesListSection: View {
   @ObservedObject var store: SidecarStore
   @ObservedObject private var languageStore = AppLanguageStore.shared
@@ -23,10 +58,27 @@ struct FavoritesListSection: View {
           .font(.system(size: 11, weight: .medium))
           .foregroundStyle(Color.secondary.opacity(0.72))
           .accessibilityHidden(true)
-        BookmarksLayoutPicker(selection: $store.favoritesLayout)
       }
       .textCase(nil)
+    } footer: {
+      if !store.browseRoots.isEmpty, store.favoritesLayout == .manual, !store.isSearchActive {
+        favoritesSectionDivider
+      }
     }
+  }
+
+  private var favoritesSectionDivider: some View {
+    Rectangle()
+      .fill(
+        LinearGradient(
+          colors: [Color.secondary.opacity(0.05), Color.secondary.opacity(0.28), Color.secondary.opacity(0.05)],
+          startPoint: .leading,
+          endPoint: .trailing
+        )
+      )
+      .frame(height: 1)
+      .padding(.top, 10)
+      .padding(.bottom, 2)
   }
 }
 
@@ -46,20 +98,22 @@ private struct FavoriteListNodeView: View {
           FavoriteListNodeView(node: child, store: store)
         }
         .onMove { source, destination in
-          withAnimation(.spring(response: 0.32, dampingFraction: 0.86)) {
+          withAnimation(BookmarkListDropSpring.reorder) {
             store.moveFavorites(inGroup: node.id, from: source, to: destination)
           }
         }
+        .padding(.leading, 2)
       } label: {
         FavoriteGroupLabel(title: title)
           .bookmarkListRowInteractiveFrame()
           .bookmarkListTapAdjustsRepositorySelection(store: store)
-          .favoriteDropTarget(targetID: node.id, store: store)
           .overlay {
             FavoriteGroupContextOverlay(store: store, groupID: node.id, groupTitle: title)
               .frame(maxWidth: .infinity, maxHeight: .infinity)
           }
       }
+      .contentShape(Rectangle())
+      .favoriteDropTarget(targetID: node.id, store: store)
       .bookmarkContextMenuListRowHighlight(bookmarkID: node.id, store: store)
     }
   }
@@ -80,6 +134,7 @@ private struct FavoriteListNodeView: View {
   private func favoriteRepositoryRow(_ item: BookmarkItem) -> some View {
     BookmarkOutlineRow(item: item, store: store, interaction: .favoritesList)
       .bookmarkListRowStyle()
+      .favoriteListRepositoryDrag(bookmarkID: item.id)
       .favoriteDropTarget(targetID: item.id, store: store)
   }
 }
@@ -89,10 +144,9 @@ private struct FavoriteGroupLabel: View {
 
   var body: some View {
     HStack(spacing: 8) {
-      Image(systemName: "folder.fill")
+      Image(systemName: "folder")
         .font(.system(size: 15, weight: .medium))
-        .symbolRenderingMode(.hierarchical)
-        .foregroundStyle(Color.accentColor, Color.accentColor.opacity(0.45))
+        .foregroundStyle(Color.secondary)
         .frame(width: 18, alignment: .center)
       Text(title)
         .font(.system(size: 13))
@@ -119,8 +173,11 @@ private struct FavoriteDropTargetModifier: ViewModifier {
       .dropDestination(for: URL.self, action: { urls, _ in
         performGroupDrop(draggedRepositoryID: urls.first.flatMap { store.repositoryBookmarkID(forFileURL: $0) })
       }, isTargeted: { setTargeted($0) })
+      .dropDestination(for: FavoriteRepositoryBookmarkID.self, action: { items, _ in
+        performGroupDrop(draggedRepositoryID: items.first?.raw)
+      }, isTargeted: { setTargeted($0) })
       .dropDestination(for: String.self, action: { ids, _ in
-        guard let draggedID = ids.first, store.repository(bookmarkID: draggedID) != nil else { return false }
+        guard let draggedID = ids.first, store.isFavorite(bookmarkID: draggedID) else { return false }
         return performGroupDrop(draggedRepositoryID: draggedID)
       }, isTargeted: { setTargeted($0) })
       .onDisappear { isTargeted = false }
@@ -136,8 +193,13 @@ private struct FavoriteDropTargetModifier: ViewModifier {
   private func performGroupDrop(draggedRepositoryID: String?) -> Bool {
     defer { isTargeted = false }
     guard let draggedRepositoryID, draggedRepositoryID != targetID else { return false }
-    withAnimation(.spring(response: 0.32, dampingFraction: 0.86)) {
-      store.groupFavorites(draggedRepositoryID: draggedRepositoryID, onto: targetID)
+    guard store.isFavorite(bookmarkID: draggedRepositoryID) else { return false }
+    withAnimation(BookmarkListDropSpring.reorder) {
+      if store.favoriteGroup(withID: targetID) != nil {
+        store.moveFavoriteRepositoryToGroup(bookmarkID: draggedRepositoryID, groupID: targetID)
+      } else {
+        store.groupFavorites(draggedRepositoryID: draggedRepositoryID, onto: targetID)
+      }
     }
     return true
   }

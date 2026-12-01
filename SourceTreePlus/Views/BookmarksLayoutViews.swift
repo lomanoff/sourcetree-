@@ -155,9 +155,7 @@ struct BookmarksLayoutPicker: View {
 }
 
 struct BookmarkTagSectionHeader: View {
-  @ObservedObject var store: SidecarStore
   let tag: RepositoryTagColor?
-  var showsLayoutPicker = false
   @ObservedObject private var languageStore = AppLanguageStore.shared
 
   var body: some View {
@@ -169,10 +167,6 @@ struct BookmarkTagSectionHeader: View {
         Image(systemName: "minus.circle")
           .font(.system(size: 10, weight: .semibold))
         Text(languageStore.t(.tagSectionUntagged))
-      }
-      Spacer(minLength: 4)
-      if showsLayoutPicker {
-        BookmarksLayoutPicker(selection: $store.favoritesLayout)
       }
     }
     .font(.caption.weight(.semibold))

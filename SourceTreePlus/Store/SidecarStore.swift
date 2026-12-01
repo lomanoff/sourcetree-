@@ -105,6 +105,29 @@ final class SidecarStore: ObservableObject {
   }
 
   func moveFavorites(from source: IndexSet, to destination: Int) {
+    guard let from = source.first, source.count == 1, from < favoriteList.count else {
+      FavoriteListEditor.move(&favoriteList, parentGroupID: nil, from: source, to: destination)
+      return
+    }
+
+    guard case let .repository(bookmarkID) = favoriteList[from].kind else {
+      FavoriteListEditor.move(&favoriteList, parentGroupID: nil, from: source, to: destination)
+      return
+    }
+
+    var preview = favoriteList
+    preview.move(fromOffsets: source, toOffset: destination)
+    if let newIndex = preview.firstIndex(where: { $0.id == bookmarkID }),
+       newIndex + 1 < preview.count,
+       preview[newIndex + 1].isGroup
+    {
+      let groupID = preview[newIndex + 1].id
+      if FavoriteListEditor.moveRepository(bookmarkID: bookmarkID, toGroupID: groupID, in: &favoriteList) {
+        expandedFavoriteGroupIDs.insert(groupID)
+        return
+      }
+    }
+
     FavoriteListEditor.move(&favoriteList, parentGroupID: nil, from: source, to: destination)
   }
 
@@ -114,6 +137,26 @@ final class SidecarStore: ObservableObject {
 
   func renameFavoriteGroup(groupID: String, title: String) {
     _ = FavoriteListEditor.renameGroup(id: groupID, title: title, in: &favoriteList)
+  }
+
+  func renameBookmarkFolder(bookmarkID: String, title: String) {
+    let trimmed = title.trimmingCharacters(in: .whitespacesAndNewlines)
+    guard !trimmed.isEmpty else { return }
+    guard let newID = SidecarHierarchyEditor.renameFolder(id: bookmarkID, title: trimmed, in: &roots) else { return }
+
+    if newID != bookmarkID {
+      if expandedBookmarkIDs.remove(bookmarkID) != nil {
+        expandedBookmarkIDs.insert(newID)
+      }
+      if let tag = repositoryTagByBookmarkID.removeValue(forKey: bookmarkID) {
+        repositoryTagByBookmarkID[newID] = tag
+      }
+      if case let .bookmarkFolder(id) = detailSelection, id == bookmarkID {
+        detailSelection = .bookmarkFolder(bookmarkID: newID)
+      }
+    }
+    persistHierarchy()
+    try? SourceTreeBookmarksWriter.renameFolder(bookmarkID: bookmarkID, title: trimmed)
   }
 
   func dissolveFavoriteGroup(groupID: String) {

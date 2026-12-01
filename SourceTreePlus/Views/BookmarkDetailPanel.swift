@@ -205,13 +205,27 @@ struct BookmarkDetailPanel: View {
     let stats = store.favoriteGroupStats(groupID: groupID)
     let repos = store.repositories(inFavoriteGroup: groupID)
 
-    return groupFolderContent(title: title, stats: stats, repos: repos, favoriteGroupID: groupID, favoriteGroupTitle: title)
+    return groupFolderContent(
+      title: title,
+      stats: stats,
+      repos: repos,
+      favoriteGroupID: groupID,
+      favoriteGroupTitle: title,
+      bookmarkFolderID: nil
+    )
   }
 
   private func bookmarkFolderDetail(_ folder: BookmarkItem, bookmarkID: String) -> some View {
     let stats = store.bookmarkFolderStats(bookmarkID: bookmarkID)
     let repos = store.repositories(inBookmarkFolder: bookmarkID)
-    return groupFolderContent(title: folder.name, stats: stats, repos: repos, favoriteGroupID: nil, favoriteGroupTitle: nil)
+    return groupFolderContent(
+      title: folder.name,
+      stats: stats,
+      repos: repos,
+      favoriteGroupID: nil,
+      favoriteGroupTitle: nil,
+      bookmarkFolderID: bookmarkID
+    )
   }
 
   @ViewBuilder
@@ -220,9 +234,10 @@ struct BookmarkDetailPanel: View {
     stats: GroupDetailStats,
     repos: [BookmarkItem],
     favoriteGroupID: String?,
-    favoriteGroupTitle: String?
+    favoriteGroupTitle: String?,
+    bookmarkFolderID: String? = nil
   ) -> some View {
-    hero(title: title, systemImage: "folder.fill", subtitle: nil)
+    hero(title: title, systemImage: "folder", subtitle: nil)
 
     detailCapsule {
       VStack(alignment: .leading, spacing: 8) {
@@ -308,15 +323,30 @@ struct BookmarkDetailPanel: View {
         store.closeDetailPanel()
       }
     }
+
+    if let bookmarkFolderID {
+      sectionTitle(languageStore.t(.detailActionsSection))
+      detailActionRow(title: languageStore.t(.bookmarkFolderMenuRename), systemImage: "pencil") {
+        renameBookmarkFolder(bookmarkID: bookmarkFolderID, currentTitle: title)
+      }
+    }
   }
 
   private func hero(title: String, systemImage: String, subtitle: String?) -> some View {
     VStack(alignment: .leading, spacing: 6) {
       HStack(alignment: .top, spacing: 10) {
-        Image(systemName: systemImage)
-          .font(.system(size: 22, weight: .semibold))
-          .symbolRenderingMode(.hierarchical)
-          .foregroundStyle(Color.accentColor, Color.accentColor.opacity(0.45))
+        Group {
+          if systemImage == "folder" {
+            Image(systemName: systemImage)
+              .font(.system(size: 22, weight: .semibold))
+              .foregroundStyle(Color.secondary)
+          } else {
+            Image(systemName: systemImage)
+              .font(.system(size: 22, weight: .semibold))
+              .symbolRenderingMode(.hierarchical)
+              .foregroundStyle(Color.accentColor, Color.accentColor.opacity(0.45))
+          }
+        }
         VStack(alignment: .leading, spacing: 3) {
           Text(title)
             .font(.system(size: 15, weight: .semibold))
@@ -522,6 +552,19 @@ struct BookmarkDetailPanel: View {
       )
     else { return }
     store.renameFavoriteGroup(groupID: groupID, title: title)
+  }
+
+  private func renameBookmarkFolder(bookmarkID: String, currentTitle: String) {
+    guard
+      let title = MacTextInputAlert.prompt(
+        title: L10n.string(.bookmarkFolderRenamePromptTitle, language: lang),
+        message: "",
+        defaultText: currentTitle,
+        okTitle: L10n.string(.favoriteGroupRenameConfirm, language: lang),
+        cancelTitle: L10n.string(.favoriteGroupRenameCancel, language: lang)
+      )
+    else { return }
+    store.renameBookmarkFolder(bookmarkID: bookmarkID, title: title)
   }
 }
 

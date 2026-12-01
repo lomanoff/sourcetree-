@@ -28,6 +28,22 @@ final class BookmarkTagMenuActions: NSObject {
       store.selectBookmarkFolderDetail(bookmarkID: bookmarkID)
     }
   }
+
+  @objc func renameFolder() {
+    guard let store else { return }
+    guard let folder = store.bookmark(bookmarkID: bookmarkID), !folder.isRepository else { return }
+    let language = AppLanguageStore.shared.language
+    guard
+      let title = MacTextInputAlert.prompt(
+        title: L10n.string(.bookmarkFolderRenamePromptTitle, language: language),
+        message: "",
+        defaultText: folder.name,
+        okTitle: L10n.string(.favoriteGroupRenameConfirm, language: language),
+        cancelTitle: L10n.string(.favoriteGroupRenameCancel, language: language)
+      )
+    else { return }
+    store.renameBookmarkFolder(bookmarkID: bookmarkID, title: title)
+  }
 }
 
 enum RepositoryTagsContextMenu {
