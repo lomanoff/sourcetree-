@@ -27,6 +27,111 @@ enum FavoriteListEditor {
     items.compactMap { prune(item: $0, validRepositoryIDs: validRepositoryIDs) }
   }
 
+  static func legacyIDToPathMap(in roots: [BookmarkItem]) -> [String: String] {
+    var map: [String: String] = [:]
+    for repo in BookmarkTreeSupport.repositories(in: roots, where: { _ in true }) {
+      guard let path = repo.path else { continue }
+      map[repo.id] = RepositoryBookmarkPaths.normalizedStoredPath(path)
+    }
+    return map
+  }
+
+  /// Сопоставляет устаревшие bookmark id избранного с актуальными id в sidecar по пути репозитория.
+  static func remapRepositoryIDs(
+    _ items: [FavoriteListItem],
+    validRepositoryIDs: Set<String>,
+    pathToCurrentID: [String: String],
+    legacyIDToPath: [String: String],
+    idSubstitutions: [String: String] = [:]
+  ) -> [FavoriteListItem] {
+    func remap(_ item: FavoriteListItem) -> FavoriteListItem {
+      switch item.kind {
+      case let .repository(bookmarkID):
+        let resolved = resolvedRepositoryID(
+          bookmarkID,
+          validRepositoryIDs: validRepositoryIDs,
+          pathToCurrentID: pathToCurrentID,
+          legacyIDToPath: legacyIDToPath,
+          idSubstitutions: idSubstitutions
+        )
+        return FavoriteListItem.repository(resolved)
+      case let .group(title, children):
+        return FavoriteListItem(
+          id: item.id,
+          kind: .group(title: title, children: children.map(remap))
+        )
+      }
+    }
+    return items.map(remap)
+  }
+
+  private static func resolvedRepositoryID(
+    _ bookmarkID: String,
+    validRepositoryIDs: Set<String>,
+    pathToCurrentID: [String: String],
+    legacyIDToPath: [String: String],
+    idSubstitutions: [String: String]
+  ) -> String {
+    if validRepositoryIDs.contains(bookmarkID) { return bookmarkID }
+    if let substituted = idSubstitutions[bookmarkID], validRepositoryIDs.contains(substituted) {
+      return substituted
+    }
+    guard let path = legacyIDToPath[bookmarkID], let currentID = pathToCurrentID[path] else {
+      return bookmarkID
+    }
+    return currentID
+  }
+
+  /// Сопоставляет устаревшие bookmark id (Sidecar / старый plist) с актуальными по git-снимкам из SourceTreeSidecar.
+  static func obsoleteIDSubstitutions(
+    obsoleteIDs: Set<String>,
+    validRepositoryIDs: Set<String>,
+    currentSnapshots: [String: RepositoryGitSnapshot]
+  ) -> [String: String] {
+    guard !obsoleteIDs.isEmpty else { return [:] }
+
+    let legacySnapshots = HelpersPersistence.RepositoryGitSnapshots.loadLegacySidecar()
+    guard !legacySnapshots.isEmpty else { return [:] }
+
+    var currentByFull: [String: [String]] = [:]
+    var currentByPartial: [String: [String]] = [:]
+    for (id, snap) in currentSnapshots where validRepositoryIDs.contains(id) {
+      currentByFull[snapshotFingerprint(snap), default: []].append(id)
+      currentByPartial[partialFingerprint(snap), default: []].append(id)
+    }
+
+    var result: [String: String] = [:]
+    for obsoleteID in obsoleteIDs where !validRepositoryIDs.contains(obsoleteID) {
+      guard let legacySnap = legacySnapshots[obsoleteID] else { continue }
+
+      if let match = currentByFull[snapshotFingerprint(legacySnap)], match.count == 1 {
+        result[obsoleteID] = match[0]
+        continue
+      }
+      if let match = currentByPartial[partialFingerprint(legacySnap)], match.count == 1 {
+        result[obsoleteID] = match[0]
+      }
+    }
+    return result
+  }
+
+  private static func snapshotFingerprint(_ snap: RepositoryGitSnapshot) -> String {
+    [
+      snap.isGitRepository ? "1" : "0",
+      snap.branch ?? "",
+      String(snap.dirtyFileCount),
+      String(snap.stashEntryCount),
+      String(snap.ahead),
+      String(snap.behind),
+      snap.remoteAvailability.rawValue,
+      snap.hasUpstream ? "1" : "0",
+    ].joined(separator: "|")
+  }
+
+  private static func partialFingerprint(_ snap: RepositoryGitSnapshot) -> String {
+    [snap.branch ?? "", String(snap.stashEntryCount), String(snap.dirtyFileCount)].joined(separator: "|")
+  }
+
   static func move(
     _ items: inout [FavoriteListItem],
     parentGroupID: String?,

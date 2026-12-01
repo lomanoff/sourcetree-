@@ -59,6 +59,7 @@
 		D7C535DB1D8FA7FA143EDE43 /* BookmarkRepositoryContextMenu.swift in Sources */ = {isa = PBXBuildFile; fileRef = D3532CF287AECAC352999F07 /* BookmarkRepositoryContextMenu.swift */; };
 		DC1B25720297360139CB3800 /* RepositoryActionRunner.swift in Sources */ = {isa = PBXBuildFile; fileRef = A13ABFE7AE1D9F4F634ACB4C /* RepositoryActionRunner.swift */; };
 		DD0048F4E38C0072D783C629 /* FavoriteGroupContextMenu.swift in Sources */ = {isa = PBXBuildFile; fileRef = A75FD831F430113946213AA2 /* FavoriteGroupContextMenu.swift */; };
+		BF9A70D1E4C2B83F0190A7E3 /* BookmarkFolderContextMenu.swift in Sources */ = {isa = PBXBuildFile; fileRef = BF9A70D0E4C2B83F0190A7E3 /* BookmarkFolderContextMenu.swift */; };
 		DE98FA72C0BD88C0F626A5E1 /* BookmarkTagContextOverlay.swift in Sources */ = {isa = PBXBuildFile; fileRef = 7BEFF7E1295C56AA415BAFB7 /* BookmarkTagContextOverlay.swift */; };
 		E072B73D3C11CA38900DA322 /* LegacyPreferencesMigration.swift in Sources */ = {isa = PBXBuildFile; fileRef = 0515C31E6314C928B4A7404A /* LegacyPreferencesMigration.swift */; };
 		E4FA1745F7D258BF7850382A /* BookmarkTreeSupport.swift in Sources */ = {isa = PBXBuildFile; fileRef = 60393356E58C064969AF7343 /* BookmarkTreeSupport.swift */; };
@@ -123,6 +124,7 @@
 		A55E27A682DD3F1C155B962D /* RepositoryTagDot.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = RepositoryTagDot.swift; sourceTree = "<group>"; };
 		A6FCC8B9C7FE8B1E6E9307D2 /* SourcetreeApp.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = SourcetreeApp.swift; sourceTree = "<group>"; };
 		A75FD831F430113946213AA2 /* FavoriteGroupContextMenu.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = FavoriteGroupContextMenu.swift; sourceTree = "<group>"; };
+		BF9A70D0E4C2B83F0190A7E3 /* BookmarkFolderContextMenu.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = BookmarkFolderContextMenu.swift; sourceTree = "<group>"; };
 		A8D32556FEAB11B4DA7A4419 /* FavoriteListItem.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = FavoriteListItem.swift; sourceTree = "<group>"; };
 		B1DDE96BD0B65374F82FA153 /* BookmarkListKeyboardMonitor.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = BookmarkListKeyboardMonitor.swift; sourceTree = "<group>"; };
 		CAA423999B5353E5151FC08C /* AppLanguageStore.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = AppLanguageStore.swift; sourceTree = "<group>"; };
@@ -241,6 +243,7 @@
 				146945F43B5C989583BE27C5 /* ContentView.swift */,
 				80F706C164B16CA6421A06D8 /* ContextMenuPresentation.swift */,
 				A75FD831F430113946213AA2 /* FavoriteGroupContextMenu.swift */,
+				BF9A70D0E4C2B83F0190A7E3 /* BookmarkFolderContextMenu.swift */,
 				93DFF910879BF4628A535D0C /* FavoriteGroupContextOverlay.swift */,
 				D503E128DDEC41F6ADED7C7A /* FavoriteGroupsContextMenu.swift */,
 				5D58F4E724C4EDEE927D68E4 /* FavoritesListSection.swift */,
@@ -398,6 +401,7 @@
 				0CE95967173761F610D1E818 /* ContentView.swift in Sources */,
 				EA717B69B67AD869B3F82444 /* ContextMenuPresentation.swift in Sources */,
 				DD0048F4E38C0072D783C629 /* FavoriteGroupContextMenu.swift in Sources */,
+				BF9A70D1E4C2B83F0190A7E3 /* BookmarkFolderContextMenu.swift in Sources */,
 				D0A7EAAB0D4DD2A89BEB8377 /* FavoriteGroupContextOverlay.swift in Sources */,
 				092F94524E1CF4176087C697 /* FavoriteGroupsContextMenu.swift in Sources */,
 				32F32B3FAB9F9F7DAB353EE4 /* FavoriteListEditor.swift in Sources */,
@@ -514,7 +518,7 @@
 				CODE_SIGN_IDENTITY = "Apple Development";
 				CODE_SIGN_STYLE = Automatic;
 				COMBINE_HIDPI_IMAGES = YES;
-				CURRENT_PROJECT_VERSION = 3;
+				CURRENT_PROJECT_VERSION = 4;
 				DEVELOPMENT_TEAM = S7U77ASGBL;
 				ENABLE_HARDENED_RUNTIME = NO;
 				GENERATE_INFOPLIST_FILE = YES;
@@ -526,7 +530,7 @@
 					"$(inherited)",
 					"@executable_path/../Frameworks",
 				);
-				MARKETING_VERSION = 0.3.0;
+				MARKETING_VERSION = 0.3.1;
 				PRODUCT_BUNDLE_IDENTIFIER = com.local.SourceTreePlus;
 				PRODUCT_NAME = "Sourcetree+";
 				SDKROOT = macosx;
@@ -542,7 +546,7 @@
 				CODE_SIGN_INJECT_BASE_ENTITLEMENTS = NO;
 				CODE_SIGN_STYLE = Manual;
 				COMBINE_HIDPI_IMAGES = YES;
-				CURRENT_PROJECT_VERSION = 3;
+				CURRENT_PROJECT_VERSION = 4;
 				DEVELOPMENT_TEAM = S7U77ASGBL;
 				ENABLE_HARDENED_RUNTIME = YES;
 				OTHER_CODE_SIGN_FLAGS = "--timestamp";
@@ -555,7 +559,7 @@
 					"$(inherited)",
 					"@executable_path/../Frameworks",
 				);
-				MARKETING_VERSION = 0.3.0;
+				MARKETING_VERSION = 0.3.1;
 				PRODUCT_BUNDLE_IDENTIFIER = com.local.SourceTreePlus;
 				PRODUCT_NAME = "Sourcetree+";
 				SDKROOT = macosx;

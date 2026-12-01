@@ -2,38 +2,6 @@ import AppKit
 import SwiftUI
 import UniformTypeIdentifiers
 
-/// Id репозитория для drag между строками избранного (drop на группу / другой репозиторий).
-private struct FavoriteRepositoryBookmarkID: Codable, Transferable, Hashable {
-  let raw: String
-
-  static var transferRepresentation: some TransferRepresentation {
-    CodableRepresentation(contentType: .plainText)
-    ProxyRepresentation(exporting: \.raw)
-  }
-
-  init(_ bookmarkID: String) {
-    raw = bookmarkID
-  }
-}
-
-private struct FavoriteRepositoryDragModifier: ViewModifier {
-  let bookmarkID: String
-
-  func body(content: Content) -> some View {
-    content
-      .draggable(FavoriteRepositoryBookmarkID(bookmarkID))
-      .onDrag {
-        NSItemProvider(object: bookmarkID as NSString)
-      }
-  }
-}
-
-private extension View {
-  func favoriteListRepositoryDrag(bookmarkID: String) -> some View {
-    modifier(FavoriteRepositoryDragModifier(bookmarkID: bookmarkID))
-  }
-}
-
 struct FavoritesListSection: View {
   @ObservedObject var store: SidecarStore
   @ObservedObject private var languageStore = AppLanguageStore.shared
@@ -44,7 +12,7 @@ struct FavoritesListSection: View {
         FavoriteListNodeView(node: node, store: store)
       }
       .onMove { source, destination in
-        withAnimation(.spring(response: 0.32, dampingFraction: 0.86)) {
+        withAnimation(BookmarkListDropSpring.reorder) {
           store.moveFavorites(from: source, to: destination)
         }
       }
@@ -134,7 +102,6 @@ private struct FavoriteListNodeView: View {
   private func favoriteRepositoryRow(_ item: BookmarkItem) -> some View {
     BookmarkOutlineRow(item: item, store: store, interaction: .favoritesList)
       .bookmarkListRowStyle()
-      .favoriteListRepositoryDrag(bookmarkID: item.id)
       .favoriteDropTarget(targetID: item.id, store: store)
   }
 }
@@ -170,37 +137,110 @@ private struct FavoriteDropTargetModifier: ViewModifier {
 
   func body(content: Content) -> some View {
     content
-      .dropDestination(for: URL.self, action: { urls, _ in
-        performGroupDrop(draggedRepositoryID: urls.first.flatMap { store.repositoryBookmarkID(forFileURL: $0) })
-      }, isTargeted: { setTargeted($0) })
-      .dropDestination(for: FavoriteRepositoryBookmarkID.self, action: { items, _ in
-        performGroupDrop(draggedRepositoryID: items.first?.raw)
-      }, isTargeted: { setTargeted($0) })
-      .dropDestination(for: String.self, action: { ids, _ in
-        guard let draggedID = ids.first, store.isFavorite(bookmarkID: draggedID) else { return false }
-        return performGroupDrop(draggedRepositoryID: draggedID)
-      }, isTargeted: { setTargeted($0) })
+      .onDrop(
+        of: [.plainText, .fileURL],
+        delegate: FavoriteGroupDropDelegate(
+          targetID: targetID,
+          store: store,
+          isTargeted: $isTargeted
+        )
+      )
+      .onChange(of: store.favoriteList) { _, _ in
+        isTargeted = false
+      }
+      .onChange(of: store.suppressListInsertionLine) { _, suppressed in
+        if suppressed { isTargeted = false }
+      }
       .onDisappear { isTargeted = false }
       .overlay {
         BookmarkListDropTargetOverlay(isTargeted: isTargeted)
       }
   }
+}
 
-  private func setTargeted(_ targeted: Bool) {
-    isTargeted = targeted
+private struct FavoriteGroupDropDelegate: DropDelegate {
+  let targetID: String
+  @ObservedObject var store: SidecarStore
+  @Binding var isTargeted: Bool
+
+  func validateDrop(info: DropInfo) -> Bool {
+    info.hasItemsConforming(to: [.plainText, .fileURL])
+  }
+
+  func dropEntered(info: DropInfo) {
+    isTargeted = true
+  }
+
+  func dropUpdated(info: DropInfo) -> DropProposal? {
+    isTargeted = true
+    return DropProposal(operation: .move)
+  }
+
+  func dropExited(info: DropInfo) {
+    isTargeted = false
+  }
+
+  func dropEnded(info: DropInfo) {
+    isTargeted = false
+  }
+
+  func performDrop(info: DropInfo) -> Bool {
+    isTargeted = false
+    store.suppressListInsertionLineBriefly()
+
+    var draggedRepositoryID = Self.readFavoriteRepositoryID(from: info, store: store)
+    if draggedRepositoryID == nil, let url = Self.readFileURL(from: info) {
+      draggedRepositoryID = store.repositoryBookmarkID(forFileURL: url)
+    }
+    return performGroupDrop(draggedRepositoryID: draggedRepositoryID)
   }
 
   private func performGroupDrop(draggedRepositoryID: String?) -> Bool {
-    defer { isTargeted = false }
     guard let draggedRepositoryID, draggedRepositoryID != targetID else { return false }
     guard store.isFavorite(bookmarkID: draggedRepositoryID) else { return false }
+    var succeeded = false
     withAnimation(BookmarkListDropSpring.reorder) {
       if store.favoriteGroup(withID: targetID) != nil {
         store.moveFavoriteRepositoryToGroup(bookmarkID: draggedRepositoryID, groupID: targetID)
+        succeeded = true
       } else {
         store.groupFavorites(draggedRepositoryID: draggedRepositoryID, onto: targetID)
+        succeeded = true
       }
     }
-    return true
+    return succeeded
+  }
+
+  private static func readFavoriteRepositoryID(from info: DropInfo, store: SidecarStore) -> String? {
+    let providers = info.itemProviders(for: [.plainText])
+    guard let provider = providers.first else { return nil }
+    var value: String?
+    let group = DispatchGroup()
+    group.enter()
+    provider.loadItem(forTypeIdentifier: UTType.plainText.identifier, options: nil) { item, _ in
+      defer { group.leave() }
+      if let string = item as? String {
+        value = string
+      } else if let data = item as? Data, let string = String(data: data, encoding: .utf8) {
+        value = string
+      }
+    }
+    guard group.wait(timeout: .now() + 1) == .success else { return nil }
+    guard let value, store.isFavorite(bookmarkID: value) else { return nil }
+    return value
+  }
+
+  private static func readFileURL(from info: DropInfo) -> URL? {
+    let providers = info.itemProviders(for: [.fileURL])
+    guard let provider = providers.first else { return nil }
+    var url: URL?
+    let group = DispatchGroup()
+    group.enter()
+    _ = provider.loadObject(ofClass: URL.self) { loaded, _ in
+      url = loaded as? URL
+      group.leave()
+    }
+    guard group.wait(timeout: .now() + 2) == .success else { return nil }
+    return url
   }
 }

@@ -88,16 +88,81 @@ enum HelpersPersistence {
 
     static func loadList() -> [FavoriteListItem] {
       if let data = UserDefaults.standard.data(forKey: listKey),
-         let list = try? JSONDecoder().decode([FavoriteListItem].self, from: data)
+         let list = try? JSONDecoder().decode([FavoriteListItem].self, from: data),
+         !FavoriteListEditor.allRepositoryIDs(list).isEmpty
       {
         return list
       }
+      if let sidecar = importFavoriteListFromLegacySidecarPlist(),
+         !FavoriteListEditor.allRepositoryIDs(sidecar).isEmpty
+      {
+        return sidecar
+      }
       return loadLegacyOrder().map { FavoriteListItem.repository($0) }
+    }
+
+    private static let legacySidecarPreferencesName = "com.local.SourceTreeSidecar.plist"
+
+    static func importFavoriteListFromLegacySidecarPlist() -> [FavoriteListItem]? {
+      let url = FileManager.default.homeDirectoryForCurrentUser
+        .appendingPathComponent("Library/Preferences/\(legacySidecarPreferencesName)")
+      guard let dict = NSDictionary(contentsOf: url) as? [String: Any] else { return nil }
+      guard let payload = dict[listKey] else { return nil }
+
+      let data: Data?
+      if let raw = payload as? Data {
+        data = raw
+      } else if let string = payload as? String {
+        data = string.data(using: .utf8)
+      } else {
+        data = nil
+      }
+      guard let data,
+            let list = try? JSONDecoder().decode([FavoriteListItem].self, from: data),
+            !FavoriteListEditor.allRepositoryIDs(list).isEmpty
+      else {
+        return nil
+      }
+      return list
     }
 
     static func saveList(_ items: [FavoriteListItem]) {
       guard let data = try? JSONEncoder().encode(items) else { return }
       UserDefaults.standard.set(data, forKey: listKey)
+    }
+
+    /// Подставляет список из Sidecar, если в Plus сохранён пустой `favoriteListV1`.
+    static func repairEmptyListFromLegacySidecarIfNeeded() {
+      guard let sidecar = importFavoriteListFromLegacySidecarPlist(),
+            !FavoriteListEditor.allRepositoryIDs(sidecar).isEmpty
+      else {
+        return
+      }
+      if let data = UserDefaults.standard.data(forKey: listKey),
+         let list = try? JSONDecoder().decode([FavoriteListItem].self, from: data),
+         !FavoriteListEditor.allRepositoryIDs(list).isEmpty
+      {
+        return
+      }
+      saveList(sidecar)
+    }
+
+    /// Восстановление избранного, если новый список пуст, но в UserDefaults остался legacy-порядок.
+    static func recoveredListCandidate() -> [FavoriteListItem] {
+      if let data = UserDefaults.standard.data(forKey: listKey),
+         let list = try? JSONDecoder().decode([FavoriteListItem].self, from: data),
+         !FavoriteListEditor.allRepositoryIDs(list).isEmpty
+      {
+        return list
+      }
+      if let sidecar = importFavoriteListFromLegacySidecarPlist(),
+         !FavoriteListEditor.allRepositoryIDs(sidecar).isEmpty
+      {
+        return sidecar
+      }
+      let legacy = loadLegacyOrder()
+      guard !legacy.isEmpty else { return [] }
+      return legacy.map { FavoriteListItem.repository($0) }
     }
 
     private static func loadLegacyOrder() -> [String] {
@@ -238,6 +303,17 @@ enum HelpersPersistence {
 
     static func load() -> [String: RepositoryGitSnapshot] {
       guard let data = try? Data(contentsOf: storageURL) else { return [:] }
+      guard let payload = try? JSONDecoder().decode(FilePayload.self, from: data) else { return [:] }
+      guard payload.schemaVersion == schemaVersion else { return [:] }
+      return payload.snapshotsByBookmarkID
+    }
+
+    static func loadLegacySidecar() -> [String: RepositoryGitSnapshot] {
+      let base = FileManager.default.urls(for: .applicationSupportDirectory, in: .userDomainMask).first!
+      let url = base
+        .appendingPathComponent(legacyAppSupportFolder, isDirectory: true)
+        .appendingPathComponent(snapshotsFileName)
+      guard let data = try? Data(contentsOf: url) else { return [:] }
       guard let payload = try? JSONDecoder().decode(FilePayload.self, from: data) else { return [:] }
       guard payload.schemaVersion == schemaVersion else { return [:] }
       return payload.snapshotsByBookmarkID

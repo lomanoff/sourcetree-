@@ -329,6 +329,10 @@ struct BookmarkDetailPanel: View {
       detailActionRow(title: languageStore.t(.bookmarkFolderMenuRename), systemImage: "pencil") {
         renameBookmarkFolder(bookmarkID: bookmarkFolderID, currentTitle: title)
       }
+      detailActionRow(title: languageStore.t(.bookmarkFolderMenuDelete), systemImage: "folder.badge.minus", role: .destructive) {
+        store.dissolveBookmarkFolder(bookmarkID: bookmarkFolderID)
+        store.closeDetailPanel()
+      }
     }
   }
 

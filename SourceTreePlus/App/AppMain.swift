@@ -4,6 +4,7 @@ import AppKit
 enum AppMain {
   static func main() {
     LegacyPreferencesMigration.runIfNeeded()
+    HelpersPersistence.Favorites.repairEmptyListFromLegacySidecarIfNeeded()
 
     if let bundleID = Bundle.main.bundleIdentifier {
       let others = NSRunningApplication.runningApplications(withBundleIdentifier: bundleID)

@@ -64,6 +64,8 @@ private struct BookmarkBrowseNodeView: View {
             store: store
           ))
       }
+      .contentShape(Rectangle())
+      .bookmarkFolderDropTarget(folderID: item.id, store: store)
       .bookmarkContextMenuListRowHighlight(bookmarkID: item.id, store: store)
     }
   }
@@ -109,7 +111,7 @@ private struct BookmarkBrowseFolderLabel: View {
     .bookmarkListRowInteractiveFrame()
     .bookmarkListTapAdjustsRepositorySelection(store: store)
     .overlay {
-      BookmarkTagContextOverlay(store: store, bookmarkID: item.id)
+      BookmarkFolderContextOverlay(store: store, folderID: item.id, folderTitle: item.name)
         .frame(maxWidth: .infinity, maxHeight: .infinity)
     }
   }

@@ -73,6 +73,73 @@ enum SidecarHierarchyEditor {
     return id
   }
 
+  struct FolderMenuEntry: Identifiable {
+    let id: String
+    let title: String
+    let depth: Int
+  }
+
+  static func allFolderMenuEntries(in roots: [BookmarkItem]) -> [FolderMenuEntry] {
+    var result: [FolderMenuEntry] = []
+    collectFolderMenuEntries(roots, depth: 0, into: &result)
+    return result
+  }
+
+  static func parentFolderID(containingRepository bookmarkID: String, in roots: [BookmarkItem]) -> String? {
+    parentFolderID(containingRepository: bookmarkID, in: roots, parentID: nil)
+  }
+
+  @discardableResult
+  static func dissolveFolder(id: String, in roots: inout [BookmarkItem]) -> Bool {
+    if let index = roots.firstIndex(where: { $0.id == id && !$0.isRepository }) {
+      let folder = roots.remove(at: index)
+      roots.insert(contentsOf: folder.children, at: index)
+      return true
+    }
+    for index in roots.indices where !roots[index].isRepository {
+      var children = roots[index].children
+      if dissolveFolder(id: id, in: &children) {
+        roots[index] = roots[index].withChildren(children)
+        return true
+      }
+    }
+    return false
+  }
+
+  @discardableResult
+  static func moveRepositoryToFolder(
+    bookmarkID: String,
+    folderID: String,
+    in roots: inout [BookmarkItem]
+  ) -> Bool {
+    guard bookmarkID != folderID else { return false }
+    if parentFolderID(containingRepository: bookmarkID, in: roots) == folderID { return false }
+    guard let repo = removeRepository(bookmarkID: bookmarkID, from: &roots) else { return false }
+    guard appendChild(repo, toFolderID: folderID, in: &roots) else {
+      insertItem(repo, relativeTo: folderID, after: true, in: &roots)
+      return false
+    }
+    return true
+  }
+
+  @discardableResult
+  static func wrapRepositoryInNewFolder(
+    bookmarkID: String,
+    folderTitle: String,
+    in roots: inout [BookmarkItem]
+  ) -> String? {
+    let trimmed = folderTitle.trimmingCharacters(in: .whitespacesAndNewlines)
+    guard !trimmed.isEmpty else { return nil }
+    let folderID = BookmarkPlistStableID.make(hashValue: nil, name: trimmed, path: nil)
+    guard wrapRepositoryInNewFolderAtLevel(
+      bookmarkID: bookmarkID,
+      folderTitle: trimmed,
+      folderID: folderID,
+      in: &roots
+    ) else { return nil }
+    return folderID
+  }
+
   static func repositoryExists(normalizedPath: String, in roots: [BookmarkItem]) -> Bool {
     let target = RepositoryBookmarkPaths.normalizedStoredPath(normalizedPath)
     return BookmarkTreeSupport.repositories(in: roots) { item in
@@ -153,6 +220,77 @@ enum SidecarHierarchyEditor {
       }
     }
     return nil
+  }
+
+  private static func collectFolderMenuEntries(
+    _ items: [BookmarkItem],
+    depth: Int,
+    into result: inout [FolderMenuEntry]
+  ) {
+    for item in items where !item.isRepository {
+      result.append(FolderMenuEntry(id: item.id, title: item.name, depth: depth))
+      collectFolderMenuEntries(item.children, depth: depth + 1, into: &result)
+    }
+  }
+
+  private static func parentFolderID(
+    containingRepository bookmarkID: String,
+    in items: [BookmarkItem],
+    parentID: String?
+  ) -> String? {
+    for item in items {
+      if item.isRepository, item.id == bookmarkID { return parentID }
+      if !item.isRepository {
+        if let found = parentFolderID(containingRepository: bookmarkID, in: item.children, parentID: item.id) {
+          return found
+        }
+      }
+    }
+    return nil
+  }
+
+  @discardableResult
+  private static func appendChild(
+    _ child: BookmarkItem,
+    toFolderID folderID: String,
+    in roots: inout [BookmarkItem]
+  ) -> Bool {
+    var appended = false
+    guard mutateFolder(id: folderID, in: &roots, mutate: { folder in
+      guard !folder.children.contains(where: { $0.id == child.id }) else { return }
+      folder = folder.withChildren(folder.children + [child])
+      appended = true
+    }) else { return false }
+    return appended
+  }
+
+  @discardableResult
+  private static func wrapRepositoryInNewFolderAtLevel(
+    bookmarkID: String,
+    folderTitle: String,
+    folderID: String,
+    in items: inout [BookmarkItem]
+  ) -> Bool {
+    for index in items.indices {
+      if items[index].id == bookmarkID, items[index].isRepository {
+        let repository = items[index]
+        items[index] = BookmarkItem.folder(id: folderID, name: folderTitle, children: [repository])
+        return true
+      }
+      if !items[index].isRepository {
+        var children = items[index].children
+        if wrapRepositoryInNewFolderAtLevel(
+          bookmarkID: bookmarkID,
+          folderTitle: folderTitle,
+          folderID: folderID,
+          in: &children
+        ) {
+          items[index] = items[index].withChildren(children)
+          return true
+        }
+      }
+    }
+    return false
   }
 
   @discardableResult

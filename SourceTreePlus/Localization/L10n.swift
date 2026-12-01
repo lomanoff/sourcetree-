@@ -26,6 +26,10 @@ enum L10n {
   case favoriteGroupCreatePromptTitle
   case bookmarkFolderMenuRename
   case bookmarkFolderRenamePromptTitle
+  case bookmarkFolderMenuDelete
+  case bookmarkFolderCreatePromptTitle
+  case bookmarkRepoMenuPlaceInFolder
+  case bookmarkRepoMenuNewFolderItem
   case favoriteRepoMenuPlaceInGroup
   case favoriteRepoMenuNewGroupItem
   case searchPlaceholder
@@ -189,6 +193,10 @@ enum L10n {
     .favoriteGroupCreatePromptTitle: "New favorites folder",
     .bookmarkFolderMenuRename: "Rename Folder",
     .bookmarkFolderRenamePromptTitle: "Folder name",
+    .bookmarkFolderMenuDelete: "Remove Folder",
+    .bookmarkFolderCreatePromptTitle: "New folder name",
+    .bookmarkRepoMenuPlaceInFolder: "Move to Folder",
+    .bookmarkRepoMenuNewFolderItem: "New Folder…",
     .favoriteRepoMenuPlaceInGroup: "Place in Group",
     .favoriteRepoMenuNewGroupItem: "New Group…",
     .bookmarksSection: "Bookmarks",
@@ -332,6 +340,10 @@ enum L10n {
     .favoriteGroupCreatePromptTitle: "Новая папка в избранном",
     .bookmarkFolderMenuRename: "Переименовать папку",
     .bookmarkFolderRenamePromptTitle: "Название папки",
+    .bookmarkFolderMenuDelete: "Убрать папку",
+    .bookmarkFolderCreatePromptTitle: "Название новой папки",
+    .bookmarkRepoMenuPlaceInFolder: "Переместить в папку",
+    .bookmarkRepoMenuNewFolderItem: "Новая папка…",
     .favoriteRepoMenuPlaceInGroup: "Поместить в группу",
     .favoriteRepoMenuNewGroupItem: "Новая группа…",
     .bookmarksSection: "Закладки",

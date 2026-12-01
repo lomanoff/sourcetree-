@@ -129,12 +129,27 @@ final class BookmarkRepositoryMenuActions: NSObject {
   }
 
   @objc func wrapInNewFavoriteGroup() {
-    store?.wrapFavoriteRepositoryInNewGroup(bookmarkID: bookmarkID)
+    guard let store else { return }
+    let ids = store.favoriteRepositoryContextMenuTargetIDs(primaryBookmarkID: bookmarkID)
+    store.wrapFavoriteRepositoriesInNewGroup(bookmarkIDs: ids)
   }
 
   @objc func placeInFavoriteGroup(_ sender: NSMenuItem) {
-    guard let token = sender.representedObject as? FavoriteGroupPlacementToken else { return }
-    store?.moveFavoriteRepositoryToGroup(bookmarkID: bookmarkID, groupID: token.groupID)
+    guard let store, let token = sender.representedObject as? FavoriteGroupPlacementToken else { return }
+    let ids = store.favoriteRepositoryContextMenuTargetIDs(primaryBookmarkID: bookmarkID)
+    store.moveFavoriteRepositoriesToGroup(bookmarkIDs: ids, groupID: token.groupID)
+  }
+
+  @objc func wrapInNewBookmarkFolder() {
+    guard let store else { return }
+    let ids = store.bookmarkRepositoryContextMenuTargetIDs(primaryBookmarkID: bookmarkID)
+    store.wrapRepositoriesInNewBookmarkFolder(bookmarkIDs: ids)
+  }
+
+  @objc func placeInBookmarkFolder(_ sender: NSMenuItem) {
+    guard let store, let token = sender.representedObject as? BookmarkFolderPlacementToken else { return }
+    let ids = store.bookmarkRepositoryContextMenuTargetIDs(primaryBookmarkID: bookmarkID)
+    store.moveRepositoriesToBookmarkFolder(bookmarkIDs: ids, folderID: token.folderID)
   }
 
   @objc func copyPath() {
@@ -291,6 +306,14 @@ enum BookmarkRepositoryContextMenu {
 
     if isFavorite {
       FavoriteGroupsContextMenu.appendPlaceInGroupSubmenu(
+        to: menu,
+        handler: handler,
+        store: store,
+        bookmarkID: bookmarkID,
+        language: language
+      )
+    } else if store.repository(bookmarkID: bookmarkID) != nil {
+      BookmarkFoldersContextMenu.appendMoveToFolderSubmenu(
         to: menu,
         handler: handler,
         store: store,

@@ -36,6 +36,12 @@ extension SidecarStore {
     return [primaryBookmarkID]
   }
 
+  /// Избранные репозитории для контекстного меню (подмножество `repositoryContextMenuTargetIDs`).
+  func favoriteRepositoryContextMenuTargetIDs(primaryBookmarkID: String) -> [String] {
+    repositoryContextMenuTargetIDs(primaryBookmarkID: primaryBookmarkID)
+      .filter { isFavorite(bookmarkID: $0) }
+  }
+
   func prepareRepositoryContextMenu(for bookmarkID: String) {
     if selectedRepositoryBookmarkIDs.contains(bookmarkID), selectedRepositoryBookmarkIDs.count > 1 {
       listKeyboardFocusRepositoryID = bookmarkID

@@ -105,29 +105,6 @@ final class SidecarStore: ObservableObject {
   }
 
   func moveFavorites(from source: IndexSet, to destination: Int) {
-    guard let from = source.first, source.count == 1, from < favoriteList.count else {
-      FavoriteListEditor.move(&favoriteList, parentGroupID: nil, from: source, to: destination)
-      return
-    }
-
-    guard case let .repository(bookmarkID) = favoriteList[from].kind else {
-      FavoriteListEditor.move(&favoriteList, parentGroupID: nil, from: source, to: destination)
-      return
-    }
-
-    var preview = favoriteList
-    preview.move(fromOffsets: source, toOffset: destination)
-    if let newIndex = preview.firstIndex(where: { $0.id == bookmarkID }),
-       newIndex + 1 < preview.count,
-       preview[newIndex + 1].isGroup
-    {
-      let groupID = preview[newIndex + 1].id
-      if FavoriteListEditor.moveRepository(bookmarkID: bookmarkID, toGroupID: groupID, in: &favoriteList) {
-        expandedFavoriteGroupIDs.insert(groupID)
-        return
-      }
-    }
-
     FavoriteListEditor.move(&favoriteList, parentGroupID: nil, from: source, to: destination)
   }
 
@@ -163,7 +140,78 @@ final class SidecarStore: ObservableObject {
     _ = FavoriteListEditor.dissolveGroup(id: groupID, in: &favoriteList)
   }
 
+  func dissolveBookmarkFolder(bookmarkID: String) {
+    guard SidecarHierarchyEditor.dissolveFolder(id: bookmarkID, in: &roots) else { return }
+    expandedBookmarkIDs.remove(bookmarkID)
+    if case let .bookmarkFolder(id) = detailSelection, id == bookmarkID {
+      detailSelection = nil
+    }
+    persistHierarchy()
+  }
+
+  func wrapRepositoriesInNewBookmarkFolder(bookmarkIDs: [String]) {
+    let ids = bookmarkIDs.filter { repository(bookmarkID: $0) != nil && !isFavorite(bookmarkID: $0) }
+    guard let first = ids.first else { return }
+    let language = AppLanguageStore.shared.language
+    let defaultTitle = L10n.string(.favoriteGroupDefault, language: language)
+    guard
+      let title = MacTextInputAlert.prompt(
+        title: L10n.string(.bookmarkFolderCreatePromptTitle, language: language),
+        message: "",
+        defaultText: defaultTitle,
+        okTitle: L10n.string(.favoriteGroupRenameConfirm, language: language),
+        cancelTitle: L10n.string(.favoriteGroupRenameCancel, language: language)
+      )
+    else { return }
+    let trimmed = title.trimmingCharacters(in: .whitespacesAndNewlines)
+    guard !trimmed.isEmpty else { return }
+    guard let folderID = SidecarHierarchyEditor.wrapRepositoryInNewFolder(
+      bookmarkID: first,
+      folderTitle: trimmed,
+      in: &roots
+    ) else { return }
+    expandedBookmarkIDs.insert(folderID)
+    for bookmarkID in ids.dropFirst() {
+      _ = SidecarHierarchyEditor.moveRepositoryToFolder(bookmarkID: bookmarkID, folderID: folderID, in: &roots)
+    }
+    persistHierarchy()
+  }
+
+  func moveRepositoriesToBookmarkFolder(bookmarkIDs: [String], folderID: String) {
+    var moved = false
+    for bookmarkID in bookmarkIDs where repository(bookmarkID: bookmarkID) != nil && !isFavorite(bookmarkID: bookmarkID) {
+      if SidecarHierarchyEditor.moveRepositoryToFolder(bookmarkID: bookmarkID, folderID: folderID, in: &roots) {
+        moved = true
+      }
+    }
+    if moved {
+      expandedBookmarkIDs.insert(folderID)
+      persistHierarchy()
+    }
+  }
+
+  func refreshGitStatus(inBookmarkFolder bookmarkID: String) {
+    let bookmarkIDs = repositories(inBookmarkFolder: bookmarkID)
+      .map(\.id)
+      .filter { repository(bookmarkID: $0)?.path != nil }
+    guard !bookmarkIDs.isEmpty else { return }
+    refreshGitStatus(bookmarkIDs: bookmarkIDs)
+  }
+
+  /// Репозитории закладок (не избранное) для «Переместить в папку» в контекстном меню.
+  func bookmarkRepositoryContextMenuTargetIDs(primaryBookmarkID: String) -> [String] {
+    repositoryContextMenuTargetIDs(primaryBookmarkID: primaryBookmarkID)
+      .filter { repository(bookmarkID: $0) != nil && !isFavorite(bookmarkID: $0) }
+  }
+
   func wrapFavoriteRepositoryInNewGroup(bookmarkID: String) {
+    wrapFavoriteRepositoriesInNewGroup(bookmarkIDs: [bookmarkID])
+  }
+
+  func wrapFavoriteRepositoriesInNewGroup(bookmarkIDs: [String]) {
+    let ids = bookmarkIDs.filter { isFavorite(bookmarkID: $0) }
+    guard let first = ids.first else { return }
+
     let language = AppLanguageStore.shared.language
     let defaultTitle = L10n.string(.favoriteGroupDefault, language: language)
     guard
@@ -181,20 +229,33 @@ final class SidecarStore: ObservableObject {
 
     guard
       let groupID = FavoriteListEditor.wrapRepositoryInNewGroup(
-        bookmarkID: bookmarkID,
+        bookmarkID: first,
         groupTitle: trimmed,
         in: &favoriteList
       )
     else { return }
 
+    for bookmarkID in ids.dropFirst() {
+      _ = FavoriteListEditor.moveRepository(bookmarkID: bookmarkID, toGroupID: groupID, in: &favoriteList)
+    }
+
     expandedFavoriteGroupIDs.insert(groupID)
   }
 
   func moveFavoriteRepositoryToGroup(bookmarkID: String, groupID: String) {
-    guard FavoriteListEditor.moveRepository(bookmarkID: bookmarkID, toGroupID: groupID, in: &favoriteList) else {
-      return
+    moveFavoriteRepositoriesToGroup(bookmarkIDs: [bookmarkID], groupID: groupID)
+  }
+
+  func moveFavoriteRepositoriesToGroup(bookmarkIDs: [String], groupID: String) {
+    var moved = false
+    for bookmarkID in bookmarkIDs where isFavorite(bookmarkID: bookmarkID) {
+      if FavoriteListEditor.moveRepository(bookmarkID: bookmarkID, toGroupID: groupID, in: &favoriteList) {
+        moved = true
+      }
     }
-    expandedFavoriteGroupIDs.insert(groupID)
+    if moved {
+      expandedFavoriteGroupIDs.insert(groupID)
+    }
   }
 
   func groupFavorites(draggedRepositoryID: String, onto targetID: String) {
@@ -250,7 +311,8 @@ final class SidecarStore: ObservableObject {
   }
 
   var browseRoots: [BookmarkItem] {
-    BookmarkTreeSupport.excludingFavoriteRepositories(from: roots, favorites: favoriteBookmarkIDs)
+    let hideFromBrowse = favoriteBookmarkIDs.filter { repository(bookmarkID: $0) != nil }
+    return BookmarkTreeSupport.excludingFavoriteRepositories(from: roots, favorites: Set(hideFromBrowse))
   }
 
   var searchResults: [BookmarkItem] {
@@ -748,12 +810,81 @@ final class SidecarStore: ObservableObject {
   }
 
   private func syncFavoriteBookmarkState() {
+    var workingList = favoriteList
+    if FavoriteListEditor.allRepositoryIDs(workingList).isEmpty {
+      let recovered = HelpersPersistence.Favorites.recoveredListCandidate()
+      if !recovered.isEmpty {
+        workingList = recovered
+      }
+    }
+
     let repoIDs = BookmarkTreeSupport.allRepositoryIDs(in: roots)
-    let pruned = FavoriteListEditor.prune(favoriteList, validRepositoryIDs: repoIDs)
+    let pathToCurrentID = repositoryPathToBookmarkID()
+    let legacyIDToPath = mergedLegacyRepositoryIDToPath()
+    let snapshotSubstitutions = favoriteIDSubstitutions(for: workingList, validRepositoryIDs: repoIDs)
+    let remapped = FavoriteListEditor.remapRepositoryIDs(
+      workingList,
+      validRepositoryIDs: repoIDs,
+      pathToCurrentID: pathToCurrentID,
+      legacyIDToPath: legacyIDToPath,
+      idSubstitutions: snapshotSubstitutions
+    )
+    var pruned = FavoriteListEditor.prune(remapped, validRepositoryIDs: repoIDs)
+
+    if !FavoriteListEditor.allRepositoryIDs(workingList).isEmpty,
+       FavoriteListEditor.allRepositoryIDs(pruned).isEmpty
+    {
+      let legacy = HelpersPersistence.Favorites.recoveredListCandidate()
+      if !legacy.isEmpty, legacy != workingList {
+        let legacyRemapped = FavoriteListEditor.remapRepositoryIDs(
+          legacy,
+          validRepositoryIDs: repoIDs,
+          pathToCurrentID: pathToCurrentID,
+          legacyIDToPath: legacyIDToPath,
+          idSubstitutions: snapshotSubstitutions
+        )
+        let legacyPruned = FavoriteListEditor.prune(legacyRemapped, validRepositoryIDs: repoIDs)
+        if !FavoriteListEditor.allRepositoryIDs(legacyPruned).isEmpty {
+          pruned = legacyPruned
+        }
+      }
+    }
+
     if pruned != favoriteList {
       favoriteList = pruned
     }
     syncExpandedFavoriteGroupState()
+  }
+
+  private func repositoryPathToBookmarkID() -> [String: String] {
+    BookmarkTreeSupport.repositories(in: roots, where: { _ in true }).reduce(into: [:]) { result, item in
+      guard let path = item.path else { return }
+      result[RepositoryBookmarkPaths.normalizedStoredPath(path)] = item.id
+    }
+  }
+
+  private func mergedLegacyRepositoryIDToPath() -> [String: String] {
+    var map = FavoriteListEditor.legacyIDToPathMap(in: roots)
+    if let plistRoots = try? SourceTreeBookmarksReader.load() {
+      for (id, path) in FavoriteListEditor.legacyIDToPathMap(in: plistRoots) where map[id] == nil {
+        map[id] = path
+      }
+    }
+    return map
+  }
+
+  private func favoriteIDSubstitutions(for list: [FavoriteListItem], validRepositoryIDs: Set<String>) -> [String: String] {
+    let obsolete = Set(FavoriteListEditor.repositoryIDsInOrder(list)).subtracting(validRepositoryIDs)
+    guard !obsolete.isEmpty else { return [:] }
+    var currentSnapshots = HelpersPersistence.RepositoryGitSnapshots.load()
+    for (id, snap) in gitStatusByBookmarkID where validRepositoryIDs.contains(id) {
+      currentSnapshots[id] = snap
+    }
+    return FavoriteListEditor.obsoleteIDSubstitutions(
+      obsoleteIDs: obsolete,
+      validRepositoryIDs: validRepositoryIDs,
+      currentSnapshots: currentSnapshots
+    )
   }
 
   private func syncExpandedFavoriteGroupState() {
