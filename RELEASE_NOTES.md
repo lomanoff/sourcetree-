@@ -1,3 +1,30 @@
+## Sourcetree+ 0.3.0
+
+Сборка **Developer ID**, нотаризация Apple, универсальный бинарник (Apple Silicon + Intel).
+
+### Новое
+
+- Улучшенный раздел **Избранное**: контекстное меню, теги репозиториев, быстрые действия
+- Детальная панель закладки: редактирование иерархии sidecar, синхронизация с Sourcetree
+- Контекстные меню для тегов репозиториев и оверлеи в дереве закладок
+- Локализация новых строк (RU / EN)
+
+### Как в 0.2.0
+
+- Редактирование иерархии закладок, двусторонняя синхронизация с plist Sourcetree
+- Git-статус в строке списка, группы, теги, custom actions
+
+### Системные требования
+
+- macOS 14.0+
+- Установленный Sourcetree с закладками
+
+### Установка
+
+Скачайте DMG с [страницы проекта](https://lomanoff.github.io/sourcetree-/) или [GitHub Releases](https://github.com/lomanoff/sourcetree-/releases/latest). Проверка целостности — SHA-256 на [странице скачивания](https://lomanoff.github.io/sourcetree-/#download).
+
+---
+
 ## Sourcetree+ 0.2.0
 
 Сборка **Developer ID**, нотаризация Apple, универсальный бинарник (Apple Silicon + Intel).
