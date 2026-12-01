@@ -7,3 +7,5 @@ fastlane/test_output
 *.xcodeproj/xcuserdata/
 *.xcworkspace/xcuserdata/
 .DS_Store
+clc/node_modules/
+clc/dist/
