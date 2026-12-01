@@ -1,11 +1,17 @@
-## Sourcetree+ 0.1.0
+## Sourcetree+ 0.2.0
 
-Первая публичная сборка для распространения в интернете.
+Сборка **Developer ID**, нотаризация Apple, универсальный бинарник (Apple Silicon + Intel).
 
-### Возможности
+### Новое
 
-- Панель закладок Sourcetree с git-статусом в строке списка
-- Избранное, группы, цветовые теги
+- Редактирование иерархии закладок в панели: перетаскивание, вложенность, раздел **Bookmarks**
+- Двусторонняя синхронизация с закладками Sourcetree (чтение и запись в plist)
+- Миграция и стабильные идентификаторы закладок при переносе иерархии sidecar
+- Улучшения дерева и списка закладок, обновления локализации
+
+### Как в 0.1.0
+
+- Git-статус в строке списка, избранное, группы, теги
 - Открытие в Sourcetree, Finder, Terminal; custom actions
 - Русский и English
 
@@ -16,4 +22,8 @@
 
 ### Установка
 
-Скачайте DMG с [страницы проекта](https://lomanoff.github.io/sourcetree-/) или [GitHub Releases](https://github.com/lomanoff/sourcetree-/releases).
+Скачайте DMG с [страницы проекта](https://lomanoff.github.io/sourcetree-/) или [GitHub Releases](https://github.com/lomanoff/sourcetree-/releases/latest). Проверка целостности — SHA-256 на [странице скачивания](https://lomanoff.github.io/sourcetree-/#download).
+
+### Для разработчиков
+
+- Исправлено определение версии DMG в `Scripts/package-dmg.sh` (берётся `MARKETING_VERSION` из проекта).

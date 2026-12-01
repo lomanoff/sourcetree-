@@ -22,21 +22,19 @@ if [[ ! -f "$DMG" ]]; then
 fi
 
 NOTES="$ROOT/docs/RELEASE_NOTES.md"
+NOTES_HEADER="## Sourcetree+ ${VERSION}"
 if [[ ! -f "$NOTES" ]]; then
-  NOTES="$(mktemp)"
-  cat >"$NOTES" <<EOF
-## Sourcetree+ ${VERSION}
-
-- Подпись Developer ID, нотаризация Apple
-- Универсальный бинарник (Apple Silicon + Intel)
-- macOS ${MIN_MAC:-14.0}+
-
-См. [инструкцию по установке](https://lomanoff.github.io/sourcetree-/#install).
-EOF
+  echo "Missing $NOTES — add release notes for v${VERSION}." >&2
+  exit 1
+fi
+if ! grep -qF "$NOTES_HEADER" "$NOTES"; then
+  echo "RELEASE_NOTES.md must contain line: $NOTES_HEADER" >&2
+  exit 1
 fi
 
 if gh release view "$TAG" >/dev/null 2>&1; then
-  echo "Release $TAG exists — uploading assets…"
+  echo "Release $TAG exists — refreshing notes and assets…"
+  gh release edit "$TAG" --title "Sourcetree+ ${VERSION}" --notes-file "$NOTES"
   gh release upload "$TAG" "$DMG" "docs/release.json" --clobber
 else
   gh release create "$TAG" "$DMG" "docs/release.json" \
