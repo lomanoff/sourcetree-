@@ -1,3 +1,23 @@
+## Sourcetree+ 0.3.2
+
+Сборка **Developer ID**, нотаризация Apple, универсальный бинарник (Apple Silicon + Intel).
+
+### Новое
+
+- Единая строка репозитория (`RepositoryListRow`) в избранном, закладках и списке по тегам
+- Общий **drag наружу**: перетаскивание папки репозитория в Finder, Xcode и другие приложения без конфликта с reorder внутри списка
+- Улучшены drop/highlight в иерархии закладок и контекстные меню папок
+
+### Как в 0.3.1
+
+- Локальные папки в закладках, избранное, множественный перенос в группу/папку
+
+### Установка
+
+Скачайте DMG с [страницы проекта](https://lomanoff.github.io/sourcetree-/) или [GitHub Releases](https://github.com/lomanoff/sourcetree-/releases/latest). SHA-256 — на [странице скачивания](https://lomanoff.github.io/sourcetree-/#download).
+
+---
+
 ## Sourcetree+ 0.3.1
 
 Сборка **Developer ID**, нотаризация Apple, универсальный бинарник (Apple Silicon + Intel).
