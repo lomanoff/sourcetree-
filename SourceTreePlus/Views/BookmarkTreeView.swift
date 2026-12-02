@@ -1,83 +1,13 @@
 import AppKit
 import SwiftUI
 
-private enum RepositoryListGitStatusChrome {
+enum RepositoryListGitStatusChrome {
   static let titleBranchGap: CGFloat = 12
   static let branchStatusSpacing: CGFloat = 6
   static let statusItemSpacing: CGFloat = 4
   static let statusClusterMaxWidth: CGFloat = 88
   static let statusClusterMinWidth: CGFloat = 18
   static var statusStripWidth: CGFloat { statusClusterMaxWidth }
-}
-
-enum BookmarkRowInteraction {
-  /// Список закладок: reorder в `List`, Finder drop — узкие полоски вставки.
-  case bookmarksList
-  /// Избранное: reorder в `List`, группировка drop на группах.
-  case favoritesList
-}
-
-struct BookmarkOutlineRow: View {
-  let item: BookmarkItem
-  @ObservedObject var store: SidecarStore
-  @ObservedObject private var languageStore = AppLanguageStore.shared
-  var interaction: BookmarkRowInteraction = .bookmarksList
-
-  var body: some View {
-    if item.isRepository, let path = item.path {
-      let isFavorite = store.isFavorite(bookmarkID: item.id)
-      let isGitLoading = store.isGitStatusLoading(bookmarkID: item.id)
-      let gitSnapshot = store.gitStatusByBookmarkID[item.id]
-      let gitStatusTooltip = RepositoryListGitStatusTooltip.make(
-        isLoading: isGitLoading,
-        snapshot: gitSnapshot,
-        language: languageStore.language
-      )
-      let absentFromSourceTree = !store.isRegisteredInSourceTree(bookmarkID: item.id)
-      let rowLabel = BookmarkRowLabel(
-        title: item.name,
-        systemImage: "arrow.triangle.branch",
-        style: .repository,
-        tag: store.tag(for: item.id),
-        showsFavoriteStar: store.favoritesLayout == .byTag && isFavorite,
-        gitSnapshot: gitSnapshot,
-        isGitStatusLoading: isGitLoading,
-        absentFromSourceTree: absentFromSourceTree,
-        absentFromSourceTreeNote: absentFromSourceTree ? languageStore.t(.repositoryAbsentFromSourceTree) : nil
-      )
-
-      rowLabel
-        .overlay {
-          BookmarkFileDragSource(
-            store: store,
-            bookmarkID: item.id,
-            path: path,
-            isFavorite: isFavorite,
-            mode: .contextMenuOnly
-          )
-          .frame(maxWidth: .infinity, maxHeight: .infinity)
-          .padding(.trailing, RepositoryListGitStatusChrome.statusStripWidth)
-        }
-      .bookmarkListRowInteractiveFrame()
-      .overlay(alignment: .trailing) {
-        RepositoryGitStatusTooltipHost(
-          text: gitStatusTooltip,
-          store: store,
-          bookmarkID: item.id,
-          path: path,
-          isFavorite: isFavorite
-        )
-        .frame(width: RepositoryListGitStatusChrome.statusStripWidth)
-        .frame(maxHeight: .infinity)
-      }
-      .bookmarkContextMenuListRowHighlight(bookmarkID: item.id, store: store)
-      .bookmarkListTapAdjustsRepositorySelection(
-        store: store,
-        repositoryBookmarkID: interaction == .favoritesList ? item.id : nil
-      )
-      .bookmarkListDoubleClickOpensInSourceTree(store: store, repositoryPath: path)
-    }
-  }
 }
 
 /// Строка в духе Finder / sidebar macOS: текст primary, иконки читаемые на стекле.
@@ -353,102 +283,6 @@ enum RepositoryListGitStatusTooltip {
       && !snapshot.hasUnpushedCommits
       && !snapshot.hasUnpulledCommits
       && !snapshot.hasStashEntries
-  }
-}
-
-/// AppKit `toolTip` поверх drag-overlay: SwiftUI `.help()` сюда не доходит.
-struct RepositoryGitStatusTooltipHost: NSViewRepresentable {
-  let text: String
-  @ObservedObject var store: SidecarStore
-  let bookmarkID: String
-  let path: String
-  let isFavorite: Bool
-
-  func makeNSView(context: Context) -> RepositoryGitStatusTooltipView {
-    let view = RepositoryGitStatusTooltipView()
-    view.configure(
-      text: text,
-      store: store,
-      bookmarkID: bookmarkID,
-      path: path,
-      isFavorite: isFavorite
-    )
-    return view
-  }
-
-  func updateNSView(_ nsView: RepositoryGitStatusTooltipView, context: Context) {
-    nsView.configure(
-      text: text,
-      store: store,
-      bookmarkID: bookmarkID,
-      path: path,
-      isFavorite: isFavorite
-    )
-  }
-}
-
-final class RepositoryGitStatusTooltipView: NSView {
-  private weak var store: SidecarStore?
-  private var bookmarkID = ""
-  private var repositoryPath = ""
-  private var isFavorite = false
-
-  override init(frame frameRect: NSRect) {
-    super.init(frame: frameRect)
-    wantsLayer = true
-    layer?.backgroundColor = NSColor.clear.cgColor
-  }
-
-  @available(*, unavailable)
-  required init?(coder: NSCoder) { nil }
-
-  override func viewDidMoveToSuperview() {
-    super.viewDidMoveToSuperview()
-    autoresizingMask = [.height]
-  }
-
-  func configure(
-    text: String,
-    store: SidecarStore,
-    bookmarkID: String,
-    path: String,
-    isFavorite: Bool
-  ) {
-    self.store = store
-    self.bookmarkID = bookmarkID
-    self.repositoryPath = (path as NSString).expandingTildeInPath
-    self.isFavorite = isFavorite
-    let trimmed = text.trimmingCharacters(in: .whitespacesAndNewlines)
-    toolTip = trimmed.isEmpty ? nil : trimmed
-  }
-
-  override func hitTest(_ point: NSPoint) -> NSView? {
-    guard bounds.contains(point) else { return nil }
-    return self
-  }
-
-  override func mouseUp(with event: NSEvent) {
-    if event.clickCount >= 2 {
-      store?.clearRepositoryListHighlightAfterOpen()
-      store?.openInSourceTree(repositoryPath)
-      return
-    }
-    guard event.clickCount == 1, let store else { return }
-    let flags = event.modifierFlags.intersection(.deviceIndependentFlagsMask)
-    guard !flags.contains(.shift), !flags.contains(.command) else { return }
-    store.clearRepositoryListSelection(keepingListFocusOn: bookmarkID)
-  }
-
-  override func rightMouseDown(with event: NSEvent) {
-    guard let store else { return }
-    BookmarkRepositoryContextMenu.present(
-      store: store,
-      bookmarkID: bookmarkID,
-      path: repositoryPath,
-      isFavorite: isFavorite,
-      event: event,
-      for: self
-    )
   }
 }
 

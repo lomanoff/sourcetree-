@@ -87,13 +87,14 @@ private struct BookmarkBrowseNodeView: View {
   }
 
   private func bookmarkRepositoryRow(_ item: BookmarkItem, path: String) -> some View {
-    BookmarkOutlineRow(item: item, store: store, interaction: .bookmarksList)
+    RepositoryListRow(item: item, store: store)
       .bookmarkListRowStyle()
       .modifier(BookmarkBrowseFinderDropModifier(
         enabled: allowsFinderImport,
         bookmarkID: item.id,
         store: store
       ))
+      .repositoryExportDragOverlay(store: store, path: path)
   }
 }
 

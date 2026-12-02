@@ -25,7 +25,7 @@
 		5AC1BCE39F2A37149CAE11E6 /* BookmarksLayoutViews.swift in Sources */ = {isa = PBXBuildFile; fileRef = 3186CCA764F7053BC0BBD7E3 /* BookmarksLayoutViews.swift */; };
 		6A802C3999169CE9484969A1 /* SidecarWindowLayout.swift in Sources */ = {isa = PBXBuildFile; fileRef = A14786EA4B671C8F53B828A8 /* SidecarWindowLayout.swift */; };
 		704C30291B23D9E22772B801 /* BookmarkDetailSelection.swift in Sources */ = {isa = PBXBuildFile; fileRef = 9E358065705BDE8AEE982175 /* BookmarkDetailSelection.swift */; };
-		73014B01F9F25E9D91F1EF61 /* BookmarkFileDragSource.swift in Sources */ = {isa = PBXBuildFile; fileRef = 1CFC66A08B88E91AFAD9871B /* BookmarkFileDragSource.swift */; };
+		A4B5C6D7E8F9012345678A9 /* RepositoryListRowKit.swift in Sources */ = {isa = PBXBuildFile; fileRef = B5C6D7E8F90123456789ABC /* RepositoryListRowKit.swift */; };
 		731B2F035EDA01751A4D9642 /* Assets.xcassets in Resources */ = {isa = PBXBuildFile; fileRef = 87FF5143318C5E31AA0A30F3 /* Assets.xcassets */; };
 		77F073668987016C21F2E7B2 /* LanguageSettingsSection.swift in Sources */ = {isa = PBXBuildFile; fileRef = 6FAE838C86AD754FC485056D /* LanguageSettingsSection.swift */; };
 		79883FF8945B5A8794D599F7 /* RepositoryGitSnapshot.swift in Sources */ = {isa = PBXBuildFile; fileRef = E1974CA0FFADF13B6E7F2B7F /* RepositoryGitSnapshot.swift */; };
@@ -50,6 +50,7 @@
 		BCF0F410F3FA549381A04165 /* AppDelegate.swift in Sources */ = {isa = PBXBuildFile; fileRef = 390C4AB3DFFD0ABEF34E3DFB /* AppDelegate.swift */; };
 		BF5B52BF90515EA77D1A7256 /* GlassChrome.swift in Sources */ = {isa = PBXBuildFile; fileRef = D20E6EA5DCE7AF53D19844DB /* GlassChrome.swift */; };
 		C44D818C8CAC7B3A02F0B506 /* RepositoryDragAccess.swift in Sources */ = {isa = PBXBuildFile; fileRef = EC7CA5CEEBD7F98F9BE37A32 /* RepositoryDragAccess.swift */; };
+		E5F6A7B8C9D0012345678EF /* RepositoryExportDragService.swift in Sources */ = {isa = PBXBuildFile; fileRef = D6E7F8A9B0C1123456789FAB /* RepositoryExportDragService.swift */; };
 		C567DD990B342C94251FA978 /* SidecarStore.swift in Sources */ = {isa = PBXBuildFile; fileRef = 1470860B4AC0354B9F7378D3 /* SidecarStore.swift */; };
 		C718DD60FFA5102E6C15B4D5 /* L10n.swift in Sources */ = {isa = PBXBuildFile; fileRef = EE2404007EEF42CE831C3C66 /* L10n.swift */; };
 		D0A7EAAB0D4DD2A89BEB8377 /* FavoriteGroupContextOverlay.swift in Sources */ = {isa = PBXBuildFile; fileRef = 93DFF910879BF4628A535D0C /* FavoriteGroupContextOverlay.swift */; };
@@ -85,7 +86,7 @@
 		146945F43B5C989583BE27C5 /* ContentView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ContentView.swift; sourceTree = "<group>"; };
 		1470860B4AC0354B9F7378D3 /* SidecarStore.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = SidecarStore.swift; sourceTree = "<group>"; };
 		1AD064EA425A9DF5B32A2420 /* RepositoryTagsContextMenu.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = RepositoryTagsContextMenu.swift; sourceTree = "<group>"; };
-		1CFC66A08B88E91AFAD9871B /* BookmarkFileDragSource.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = BookmarkFileDragSource.swift; sourceTree = "<group>"; };
+		B5C6D7E8F90123456789ABC /* RepositoryListRowKit.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = RepositoryListRowKit.swift; sourceTree = "<group>"; };
 		1FE1A22F183312DDE068559B /* FavoriteListEditor.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = FavoriteListEditor.swift; sourceTree = "<group>"; };
 		2571B9A8F1497E0467176AA2 /* WindowPlacement.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = WindowPlacement.swift; sourceTree = "<group>"; };
 		3186CCA764F7053BC0BBD7E3 /* BookmarksLayoutViews.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = BookmarksLayoutViews.swift; sourceTree = "<group>"; };
@@ -146,6 +147,7 @@
 		E276B80BDC810D0BFAA2252D /* AppBranding.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = AppBranding.swift; sourceTree = "<group>"; };
 		EA22DED959C9C80AE0F2C543 /* BookmarkListRepositorySelection.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = BookmarkListRepositorySelection.swift; sourceTree = "<group>"; };
 		EC7CA5CEEBD7F98F9BE37A32 /* RepositoryDragAccess.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = RepositoryDragAccess.swift; sourceTree = "<group>"; };
+		D6E7F8A9B0C1123456789FAB /* RepositoryExportDragService.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = RepositoryExportDragService.swift; sourceTree = "<group>"; };
 		EE2404007EEF42CE831C3C66 /* L10n.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = L10n.swift; sourceTree = "<group>"; };
 		EE74433A2BEC8054744026DE /* AppLanguage.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = AppLanguage.swift; sourceTree = "<group>"; };
 		F3FE66A11890ABE707B68EA9 /* BrowseByTagSection.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = BrowseByTagSection.swift; sourceTree = "<group>"; };
@@ -213,6 +215,7 @@
 				A13ABFE7AE1D9F4F634ACB4C /* RepositoryActionRunner.swift */,
 				F9A0B1C2D3E4F5061728394A /* BrowserPlistFileAccess.swift */,
 				EC7CA5CEEBD7F98F9BE37A32 /* RepositoryDragAccess.swift */,
+				D6E7F8A9B0C1123456789FAB /* RepositoryExportDragService.swift */,
 				107A7B5035BEE1CDEADDCBF3 /* RepositoryGitStatusReader.swift */,
 				A6FCC8B9C7FE8B1E6E9307D2 /* SourcetreeApp.swift */,
 				DE8F87DF50D0034DA6984D47 /* SourceTreeBookmarksReader.swift */,
@@ -230,7 +233,7 @@
 			isa = PBXGroup;
 			children = (
 				FCCB5C864D5420F122CF01F3 /* BookmarkDetailPanel.swift */,
-				1CFC66A08B88E91AFAD9871B /* BookmarkFileDragSource.swift */,
+				B5C6D7E8F90123456789ABC /* RepositoryListRowKit.swift */,
 				C2D3E4F5061728394A5B6C7D /* BookmarkHierarchyDrop.swift */,
 				D4E5F60718293A4B5C6D7E9F /* BookmarkListDropTargetChrome.swift */,
 				B1DDE96BD0B65374F82FA153 /* BookmarkListKeyboardMonitor.swift */,
@@ -387,7 +390,7 @@
 				2B8E5E842CC63EEADF53C3E7 /* AppMain.swift in Sources */,
 				F598782A999FF38520635B39 /* BookmarkDetailPanel.swift in Sources */,
 				704C30291B23D9E22772B801 /* BookmarkDetailSelection.swift in Sources */,
-				73014B01F9F25E9D91F1EF61 /* BookmarkFileDragSource.swift in Sources */,
+				A4B5C6D7E8F9012345678A9 /* RepositoryListRowKit.swift in Sources */,
 				EAB99DBC4DD2360EBC6CCB52 /* BookmarkItem.swift in Sources */,
 				939D7B8E6035FE1F0DFBD805 /* BookmarkListKeyboardMonitor.swift in Sources */,
 				0C76E871796C7460D38E1E9D /* BookmarkListRepositorySelection.swift in Sources */,
@@ -425,6 +428,7 @@
 				E60B7EF6EB41496F512D6C0D /* RefreshBookmarksSection.swift in Sources */,
 				DC1B25720297360139CB3800 /* RepositoryActionRunner.swift in Sources */,
 				C44D818C8CAC7B3A02F0B506 /* RepositoryDragAccess.swift in Sources */,
+				E5F6A7B8C9D0012345678EF /* RepositoryExportDragService.swift in Sources */,
 				79883FF8945B5A8794D599F7 /* RepositoryGitSnapshot.swift in Sources */,
 				EC078E45B1866E899C9FA259 /* RepositoryGitStatusReader.swift in Sources */,
 				1CF1630B1070D872B135A527 /* RepositoryTagColor.swift in Sources */,

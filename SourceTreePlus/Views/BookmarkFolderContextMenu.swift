@@ -264,6 +264,7 @@ private struct BookmarkFolderDropModifier: ViewModifier {
       .onChange(of: store.suppressListInsertionLine) { _, suppressed in
         if suppressed { isTargeted = false }
       }
+      .repositoryListClearsDropHighlightOnExportEnd(store: store, isTargeted: $isTargeted)
       .onDisappear { isTargeted = false }
       .overlay {
         BookmarkListDropTargetOverlay(isTargeted: isTargeted)
@@ -271,20 +272,30 @@ private struct BookmarkFolderDropModifier: ViewModifier {
   }
 }
 
+@MainActor
 private struct BookmarkFolderDropDelegate: DropDelegate {
   let folderID: String
   @ObservedObject var store: SidecarStore
   @Binding var isTargeted: Bool
 
   func validateDrop(info: DropInfo) -> Bool {
-    info.hasItemsConforming(to: [.plainText])
+    RepositoryListDropGuard.acceptsInternalDrop(
+      isRepositoryExportDragInProgress: store.isRepositoryExportDragInProgress,
+      info: info,
+      types: [.plainText]
+    )
   }
 
   func dropEntered(info: DropInfo) {
+    guard validateDrop(info: info) else { return }
     isTargeted = true
   }
 
   func dropUpdated(info: DropInfo) -> DropProposal? {
+    guard validateDrop(info: info) else {
+      isTargeted = false
+      return nil
+    }
     isTargeted = true
     return DropProposal(operation: .move)
   }

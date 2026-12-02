@@ -32,6 +32,8 @@ final class SidecarStore: ObservableObject {
   /// Скрывает линию вставки, пока система ещё шлёт drag-события после drop.
   @Published private(set) var suppressListInsertionLine = false
   private var listInsertionLineSuppressTask: Task<Void, Never>?
+  /// Экспорт file URL из строки (Xcode и т.д.) — не путать с reorder / drop внутри списка.
+  @Published private(set) var isRepositoryExportDragInProgress = false
   /// Множественное выделение репозиториев (Shift+↑/↓).
   @Published var selectedRepositoryBookmarkIDs: Set<String> = []
   @Published var listKeyboardFocusRepositoryID: String?
@@ -444,12 +446,39 @@ final class SidecarStore: ObservableObject {
     }
   }
 
+  func setRepositoryExportDragInProgress(_ inProgress: Bool) {
+    isRepositoryExportDragInProgress = inProgress
+  }
+
   func openInFinder(_ path: String) {
     NSWorkspace.shared.selectFile(nil, inFileViewerRootedAtPath: path)
   }
 
   func openInSourceTree(_ path: String) {
     SourcetreeLauncher.openRepository(at: path)
+  }
+
+  func moveTagSectionRepositories(
+    section _: BookmarkTagSection,
+    displayed: [BookmarkItem],
+    from source: IndexSet,
+    to destination: Int
+  ) {
+    var reordered = displayed
+    reordered.move(fromOffsets: source, toOffset: destination)
+    guard let from = source.first, from < displayed.count else { return }
+    let movedID = displayed[from].id
+    let destIndex = destination > from ? destination - 1 : destination
+
+    let insertion: BookmarkListInsertionTarget
+    if destIndex == 0 {
+      guard let anchor = reordered.dropFirst().first?.id else { return }
+      insertion = .before(bookmarkID: anchor)
+    } else {
+      insertion = .after(bookmarkID: reordered[destIndex - 1].id)
+    }
+    guard insertion.anchorBookmarkID != movedID else { return }
+    _ = moveRepository(bookmarkID: movedID, insertion: insertion)
   }
 
   func moveDisplayedBookmarks(

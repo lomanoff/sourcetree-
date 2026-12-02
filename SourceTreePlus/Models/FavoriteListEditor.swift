@@ -203,7 +203,7 @@ enum FavoriteListEditor {
         items[index] = .group(title: groupTitle, children: [repository])
         return true
       }
-      if case var .group(title, children) = items[index].kind {
+      if case .group(let title, var children) = items[index].kind {
         if wrapRepositoryInNewGroupAtLevel(bookmarkID: bookmarkID, groupTitle: groupTitle, in: &children) {
           items[index].kind = .group(title: title, children: children)
           return true
@@ -316,7 +316,7 @@ enum FavoriteListEditor {
       if items[index].id == targetID {
         return mergeOntoNode(dragged: dragged, target: &items[index], defaultGroupTitle: defaultGroupTitle)
       }
-      if case var .group(title, children) = items[index].kind,
+      if case .group(let title, var children) = items[index].kind,
          insertIntoTarget(dragged: dragged, targetID: targetID, in: &children, defaultGroupTitle: defaultGroupTitle)
       {
         items[index].kind = .group(title: title, children: children)
@@ -350,7 +350,7 @@ enum FavoriteListEditor {
       if case .repository(let id) = items[index].kind, id == bookmarkID {
         return items.remove(at: index)
       }
-      if case var .group(title, children) = items[index].kind,
+      if case .group(let title, var children) = items[index].kind,
          let removed = removeRepository(bookmarkID: bookmarkID, from: &children)
       {
         children = normalize(children)
@@ -401,7 +401,7 @@ enum FavoriteListEditor {
       return true
     }
     for index in items.indices {
-      if case var .group(title, children) = items[index].kind,
+      if case .group(let title, var children) = items[index].kind,
          dissolveAtLevel(id: id, in: &children)
       {
         items[index].kind = .group(title: title, children: children)
@@ -420,7 +420,7 @@ enum FavoriteListEditor {
       if items[index].id == id {
         return body(&items[index])
       }
-      if case var .group(title, children) = items[index].kind,
+      if case .group(let title, var children) = items[index].kind,
          mutateItem(id: id, in: &children, body)
       {
         items[index].kind = .group(title: title, children: children)
@@ -436,12 +436,12 @@ enum FavoriteListEditor {
     _ body: (inout [FavoriteListItem]) -> Void
   ) -> Bool {
     for index in items.indices {
-      if items[index].id == id, case var .group(title, children) = items[index].kind {
+      if items[index].id == id, case .group(let title, var children) = items[index].kind {
         body(&children)
         items[index].kind = .group(title: title, children: children)
         return true
       }
-      if case var .group(title, children) = items[index].kind,
+      if case .group(let title, var children) = items[index].kind,
          mutateGroup(id: id, in: &children, body)
       {
         items[index].kind = .group(title: title, children: children)

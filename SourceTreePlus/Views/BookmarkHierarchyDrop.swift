@@ -2,6 +2,10 @@ import AppKit
 import SwiftUI
 import UniformTypeIdentifiers
 
+enum BookmarkListInsertionDropChrome {
+  static let bandHeight: CGFloat = 10
+}
+
 enum BookmarkDropImportPrompt {
   @MainActor
   static func shouldAddNonGitDirectory(at url: URL) -> Bool {
@@ -41,7 +45,7 @@ private struct BookmarkListInsertionDropModifier: ViewModifier {
   @State private var highlightsBefore = false
   @State private var highlightsAfter = false
 
-  private let bandHeight: CGFloat = 10
+  private let bandHeight = BookmarkListInsertionDropChrome.bandHeight
 
   func body(content: Content) -> some View {
     content
@@ -70,6 +74,12 @@ private struct BookmarkListInsertionDropModifier: ViewModifier {
           highlightsAfter = false
         }
       }
+      .onChange(of: store.isRepositoryExportDragInProgress) { _, exportDrag in
+        if exportDrag == false {
+          highlightsBefore = false
+          highlightsAfter = false
+        }
+      }
       .onDisappear {
         highlightsBefore = false
         highlightsAfter = false
@@ -93,6 +103,7 @@ private struct BookmarkListInsertionDropModifier: ViewModifier {
   }
 }
 
+@MainActor
 private struct BookmarkListInsertionDropDelegate: DropDelegate {
   let anchorBookmarkID: String
   let band: InsertionBand
@@ -100,10 +111,18 @@ private struct BookmarkListInsertionDropDelegate: DropDelegate {
   @ObservedObject var store: SidecarStore
 
   func validateDrop(info: DropInfo) -> Bool {
-    info.hasItemsConforming(to: [.fileURL, .plainText])
+    RepositoryListDropGuard.acceptsInternalDrop(
+      isRepositoryExportDragInProgress: store.isRepositoryExportDragInProgress,
+      info: info,
+      types: [.fileURL, .plainText]
+    )
   }
 
   func dropUpdated(info: DropInfo) -> DropProposal? {
+    guard validateDrop(info: info) else {
+      isHighlighted = false
+      return nil
+    }
     guard !store.suppressListInsertionLine else {
       isHighlighted = false
       return DropProposal(operation: .copy)
@@ -113,6 +132,7 @@ private struct BookmarkListInsertionDropDelegate: DropDelegate {
   }
 
   func dropEntered(info: DropInfo) {
+    guard validateDrop(info: info) else { return }
     guard !store.suppressListInsertionLine else {
       isHighlighted = false
       return
@@ -154,7 +174,7 @@ private struct BookmarkListInsertionDropDelegate: DropDelegate {
     let group = DispatchGroup()
     group.enter()
     _ = provider.loadObject(ofClass: URL.self) { url, _ in
-      directoryURL = url as? URL
+      directoryURL = url
       group.leave()
     }
     if group.wait(timeout: .now() + 2) != .success {

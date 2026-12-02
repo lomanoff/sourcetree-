@@ -99,10 +99,17 @@ private struct FavoriteListNodeView: View {
     )
   }
 
+  @ViewBuilder
   private func favoriteRepositoryRow(_ item: BookmarkItem) -> some View {
-    BookmarkOutlineRow(item: item, store: store, interaction: .favoritesList)
-      .bookmarkListRowStyle()
-      .favoriteDropTarget(targetID: item.id, store: store)
+    if let path = item.path {
+      RepositoryListRow(item: item, store: store)
+        .bookmarkListRowStyle()
+        .favoriteDropTarget(targetID: item.id, store: store)
+        .repositoryExportDragOverlay(store: store, path: path)
+    } else {
+      RepositoryListRow(item: item, store: store)
+        .bookmarkListRowStyle()
+    }
   }
 }
 
@@ -151,6 +158,7 @@ private struct FavoriteDropTargetModifier: ViewModifier {
       .onChange(of: store.suppressListInsertionLine) { _, suppressed in
         if suppressed { isTargeted = false }
       }
+      .repositoryListClearsDropHighlightOnExportEnd(store: store, isTargeted: $isTargeted)
       .onDisappear { isTargeted = false }
       .overlay {
         BookmarkListDropTargetOverlay(isTargeted: isTargeted)
@@ -158,20 +166,30 @@ private struct FavoriteDropTargetModifier: ViewModifier {
   }
 }
 
+@MainActor
 private struct FavoriteGroupDropDelegate: DropDelegate {
   let targetID: String
   @ObservedObject var store: SidecarStore
   @Binding var isTargeted: Bool
 
   func validateDrop(info: DropInfo) -> Bool {
-    info.hasItemsConforming(to: [.plainText, .fileURL])
+    RepositoryListDropGuard.acceptsInternalDrop(
+      isRepositoryExportDragInProgress: store.isRepositoryExportDragInProgress,
+      info: info,
+      types: [.plainText, .fileURL]
+    )
   }
 
   func dropEntered(info: DropInfo) {
+    guard validateDrop(info: info) else { return }
     isTargeted = true
   }
 
   func dropUpdated(info: DropInfo) -> DropProposal? {
+    guard validateDrop(info: info) else {
+      isTargeted = false
+      return nil
+    }
     isTargeted = true
     return DropProposal(operation: .move)
   }
@@ -237,7 +255,7 @@ private struct FavoriteGroupDropDelegate: DropDelegate {
     let group = DispatchGroup()
     group.enter()
     _ = provider.loadObject(ofClass: URL.self) { loaded, _ in
-      url = loaded as? URL
+      url = loaded
       group.leave()
     }
     guard group.wait(timeout: .now() + 2) == .success else { return nil }

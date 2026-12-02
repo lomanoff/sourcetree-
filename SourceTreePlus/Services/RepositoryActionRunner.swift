@@ -192,11 +192,15 @@ private final class QuickLookPreview: NSObject, QLPreviewPanelDataSource {
     panel.makeKeyAndOrderFront(nil)
   }
 
-  func numberOfPreviewItems(in panel: QLPreviewPanel!) -> Int {
-    url == nil ? 0 : 1
+  nonisolated func numberOfPreviewItems(in panel: QLPreviewPanel!) -> Int {
+    MainActor.assumeIsolated {
+      url == nil ? 0 : 1
+    }
   }
 
-  func previewPanel(_ panel: QLPreviewPanel!, previewItemAt index: Int) -> QLPreviewItem! {
-    url as QLPreviewItem?
+  nonisolated func previewPanel(_ panel: QLPreviewPanel!, previewItemAt index: Int) -> QLPreviewItem! {
+    MainActor.assumeIsolated {
+      url as QLPreviewItem?
+    }
   }
 }

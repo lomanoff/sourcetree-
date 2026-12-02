@@ -38,8 +38,8 @@ enum RepositoryDragAccess {
   }
 
   static func isPreparedForDrag(to repositoryPath: String) -> Bool {
-    hasCompletedAccessPrompt
-      && (canAccessRepository(at: repositoryPath) || hasBookmarkCovering(repositoryPath))
+    if canAccessRepository(at: repositoryPath) { return true }
+    return hasCompletedAccessPrompt && hasBookmarkCovering(repositoryPath)
   }
 
   private static func hasBookmarkCovering(_ repositoryPath: String) -> Bool {
@@ -62,6 +62,21 @@ enum RepositoryDragAccess {
     if hasCompletedAccessPrompt {
       _ = beginScopedAccessIfNeeded(for: repositoryPath)
     }
+  }
+
+  /// URL папки для SwiftUI `onDrag` / pasteboard file URL.
+  @MainActor
+  static func exportFolderURL(for repositoryPath: String) -> URL? {
+    let expanded = standardized(repositoryPath)
+    var isDirectory: ObjCBool = false
+    guard FileManager.default.fileExists(atPath: expanded, isDirectory: &isDirectory), isDirectory.boolValue else {
+      return nil
+    }
+    if hasCompletedAccessPrompt {
+      _ = beginScopedAccessIfNeeded(for: expanded)
+    }
+    beginAccessForActiveDrag(repositoryPath: expanded)
+    return URL(fileURLWithPath: expanded, isDirectory: true)
   }
 
   static func endAccessForActiveDrag() {
