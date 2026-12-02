@@ -1,17 +1,17 @@
 {
   "product": "Sourcetree+",
-  "version": "0.3.1",
-  "build": 4,
-  "released": "2026-12-01",
+  "version": "0.3.2",
+  "build": 5,
+  "released": "2026-12-02",
   "minMacOS": "14.0",
   "architectures": [
     "arm64",
     "x86_64"
   ],
-  "filename": "Sourcetree+-0.3.1.dmg",
-  "sha256": "9d16acb0f7e120ef4cf3727e211d1952eac0f5144e94db39f63f47531c73a9c8",
+  "filename": "Sourcetree+-0.3.2.dmg",
+  "sha256": "7826320d97601a6ca2fb931df4d1be522c51dddfb95678eb80f65851731fff73",
   "notarized": true,
   "bundleId": "com.local.SourceTreePlus",
   "repository": "lomanoff/sourcetree-",
-  "releaseAssetName": "Sourcetree+-0.3.1.dmg"
+  "releaseAssetName": "Sourcetree+-0.3.2.dmg"
 }
